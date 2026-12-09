@@ -34,7 +34,7 @@
       if (!p0) home();
       else if (p0 === 'm' && U.materia(p1)) materia(U.materia(p1), p2 || 'resumos', params);
       else if (p0 === 'r' && U.resumo(p1)) resumo(U.resumo(p1));
-      else if (p0 === 'deck' && U.deck(p1)) { const { d, m } = U.deck(p1); limpar = Deck.montar(d, m, main, { slide: Number(params.s || 1) - 1 }); }
+      else if (p0 === 'deck' && U.deck(p1)) { const { d, m } = U.deck(p1); limpar = Deck.montar(d, m, main, { slide: params.s !== undefined ? Number(params.s) || 0 : 0 }); }
       else if (p0 === 'simulado') Simulado.pagina(main);
       else if (p0 === 'discursivas') Disc.pagina(main, params);
       else if (p0 === 'revisar') revisar();
@@ -49,6 +49,20 @@
     document.title = (U.$('h1', main)?.textContent || 'Estudos') + ' · CC08';
   }
   window.addEventListener('hashchange', navegar);
+
+  // ---------- tema (segue o sistema; o botão alterna e guarda a escolha) ----------
+  const btnTema = document.querySelector('.tema');
+  const escuroSistema = window.matchMedia('(prefers-color-scheme: dark)');
+  function temaAtual() { return document.documentElement.dataset.tema || (escuroSistema.matches ? 'escuro' : 'claro'); }
+  function pintarBotaoTema() { if (btnTema) btnTema.textContent = temaAtual() === 'escuro' ? '☀ Tema claro' : '☾ Tema escuro'; }
+  if (btnTema) btnTema.addEventListener('click', () => {
+    const novo = temaAtual() === 'escuro' ? 'claro' : 'escuro';
+    document.documentElement.dataset.tema = novo;
+    try { localStorage.setItem('cc08-tema', novo); } catch (e) {}
+    pintarBotaoTema();
+  });
+  escuroSistema.addEventListener('change', pintarBotaoTema);
+  pintarBotaoTema();
   window.addEventListener('beforeunload', (ev) => { if (Simulado.emAndamento()) { ev.preventDefault(); ev.returnValue = ''; } });
 
   function naoAchei() {
@@ -66,22 +80,22 @@
     fracos.sort((a, b) => a.certas / a.resp - b.certas / b.resp);
     const ultimo = s.simulados[0];
     main.innerHTML = `<section class="hero">
-        <div><h1>Prova do Módulo 8 · CC</h1><p class="muted" style="margin:.3em 0 0">Inteli · turma 2026-2B-T15 · objetivas estilo ENADE + 2 discursivas</p></div>
+        <div><div class="eyebrow">Turma 2026-2B-T15 · revisão para a prova</div><h1>Prova do <span>Módulo 8</span></h1><p>Resumos, aulas animadas e questões estilo ENADE das sete matérias, com simulado cronometrado e as duas discursivas.</p></div>
         <div class="linha"><a class="btn prim grande" href="#/simulado">Simulado da prova</a><a class="btn grande" href="#/discursivas">Discursivas</a></div>
       </section>
       ${ms.length ? '' : '<p class="aviso">Nenhum arquivo de dados foi carregado. Confira a pasta <code>data/</code>.</p>'}
       <div class="estat">
-        <div class="card"><span class="muted">Questões respondidas</span><b>${tr} / ${tq}</b></div>
-        <div class="card"><span class="muted">Acerto</span><b>${tr ? U.pct(tc, tr) + '%' : '—'}</b></div>
-        <div class="card"><span class="muted">Decks vistos</span><b>${tdv} / ${td}</b></div>
-        <div class="card"><span class="muted">Para revisar</span><b><a href="#/revisar">${Object.keys(s.revisar).length}</a></b></div>
-        <div class="card"><span class="muted">Último simulado</span><b>${ultimo ? U.pct(ultimo.acertos, ultimo.total) + '%' : '—'}</b></div>
+        <div class="card"><span>Questões respondidas</span><b>${tr} / ${tq}</b></div>
+        <div class="card"><span>Acerto</span><b>${tr ? U.pct(tc, tr) + '%' : '—'}</b></div>
+        <div class="card"><span>Decks vistos</span><b>${tdv} / ${td}</b></div>
+        <div class="card"><span>Para revisar</span><b><a href="#/revisar">${Object.keys(s.revisar).length}</a></b></div>
+        <div class="card"><span>Último simulado</span><b>${ultimo ? U.pct(ultimo.acertos, ultimo.total) + '%' : '—'}</b></div>
       </div>
       <h2>Matérias</h2>
       <div class="grade">
         ${ms.map((m) => {
           const e = P.estatMateria(m);
-          return `<a class="card card-link materia-card" href="#/m/${esc(m.id)}">
+          return `<a class="card card-link materia-card" style="--cor-m:${esc(m.cor)}" href="#/m/${esc(m.id)}">
             <h3><span class="cor" style="background:${esc(m.cor)}"></span>${esc(m.curto)}</h3>
             <div class="muted peq">${esc(m.professor || '')}${m.peso > 1 ? ` · peso ${m.peso} no simulado` : ''}</div>
             <div class="nums"><span>${e.totalResumos} resumos</span><span>${e.totalDecks} decks</span><span>${e.total} questões</span></div>
@@ -101,7 +115,7 @@
     const e = P.estatMateria(m);
     const abas = [['resumos', `Resumos (${e.totalResumos})`], ['decks', `Decks (${e.totalDecks})`], ['questoes', `Questões (${e.total})`], ['desempenho', 'Desempenho']];
     main.innerHTML = `<div class="migalha"><a href="#/">Início</a> › ${esc(m.curto)}</div>
-      <h1><span class="cor" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(m.cor)};margin-right:8px"></span>${esc(m.nome)}</h1>
+      <h1 class="titulo-materia" style="--cor-m:${esc(m.cor)}">${esc(m.nome)}</h1>
       <p class="muted">${esc(m.professor || '')}</p>
       <div class="barra" style="max-width:420px"><span style="width:${U.pct(e.resp, e.total)}%"></span></div>
       <p class="muted peq">${e.resp}/${e.total} questões respondidas · ${e.resp ? U.pct(e.certas, e.resp) : 0}% de acerto · ${e.decks}/${e.totalDecks} decks · ${e.resumos}/${e.totalResumos} resumos</p>

@@ -8,7 +8,7 @@ window.DATA.arquitetura = {
   curto: 'Arquitetura e SO',
   professor: 'Prof. João Luisi',
   peso: 3,
-  cor: '#f5c26b',
+  cor: '#E08A00',
   semanas: [
     { n: 2, titulo: 'Fundamentos, desempenho, memória, pipelines e paralelismo' },
     { n: 3, titulo: 'Processos e threads' },
@@ -766,10 +766,10 @@ window.DATA.arquitetura.resumos.push({
 <figure class="diagrama"><svg viewBox="0 0 700 190">
   <circle class="node" cx="110" cy="95" r="28"/><text class="lbl" x="110" y="100" text-anchor="middle">P1</text>
   <rect class="node" x="270" y="20" width="60" height="44"/><text class="lbl" x="300" y="47" text-anchor="middle">R2</text>
-  <circle cx="290" cy="58" r="4" fill="#8792a6"/><circle cx="310" cy="58" r="4" fill="#8792a6"/>
+  <circle cx="290" cy="58" r="4" style="fill:var(--edge)"/><circle cx="310" cy="58" r="4" style="fill:var(--edge)"/>
   <circle class="node" cx="490" cy="95" r="28"/><text class="lbl" x="490" y="100" text-anchor="middle">P2</text>
   <rect class="node" x="270" y="128" width="60" height="44"/><text class="lbl" x="300" y="155" text-anchor="middle">R1</text>
-  <circle cx="300" cy="166" r="4" fill="#8792a6"/>
+  <circle cx="300" cy="166" r="4" style="fill:var(--edge)"/>
   <circle class="node ok" cx="630" cy="40" r="28"/><text class="lbl" x="630" y="45" text-anchor="middle">P3</text>
   <line class="edge err" x1="135" y1="82" x2="268" y2="45" marker-end="url(#seta-err)"/>
   <line class="edge err" x1="330" y1="45" x2="463" y2="85" marker-end="url(#seta-err)"/>

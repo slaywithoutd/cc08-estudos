@@ -7,7 +7,7 @@ window.DATA.embarcados = {
   curto: 'Embarcados',
   professor: 'Prof. Tomaz Sasaki',
   peso: 2,
-  cor: '#5fd39a',
+  cor: '#1F9E8C',
   semanas: [
     { n: 1, titulo: 'Qualidade do repositório de um projeto embarcado' },
     { n: 4, titulo: 'Web Serial, Serial do Arduino, millis() e UART' },

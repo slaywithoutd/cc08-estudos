@@ -2,9 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-  <link rel="icon" href="data:,">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudos · Prova do Módulo CC08</title>
+<script>try { var t = localStorage.getItem('cc08-tema'); if (t === 'claro' || t === 'escuro') document.documentElement.dataset.tema = t; } catch (e) {}</script>
+<!-- Fontes do guia do Inteli. Sem internet, o site usa as fontes do sistema. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,22 +19,28 @@
 <svg class="defs-globais" aria-hidden="true" focusable="false">
   <defs>
     <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#9aa4b5"/>
+      <path class="m-base" d="M0,0 L10,5 L0,10 z"/>
     </marker>
     <marker id="seta-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#7cc4ff"/>
+      <path class="m-hl" d="M0,0 L10,5 L0,10 z"/>
     </marker>
     <marker id="seta-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5fd39a"/>
+      <path class="m-ok" d="M0,0 L10,5 L0,10 z"/>
     </marker>
     <marker id="seta-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#ff8a8a"/>
+      <path class="m-err" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
 </svg>
 
 <header class="topo">
-  <a class="marca" href="#/">CC08 · Estudos</a>
+  <div class="topo-linha">
+    <div>
+      <div class="eyebrow">Inteli · Ciência da Computação · Módulo 8</div>
+      <a class="marca" href="#/">Estudos <span>CC08</span></a>
+    </div>
+    <button class="tema" type="button"></button>
+  </div>
   <nav class="menu" aria-label="Principal">
     <a href="#/">Início</a>
     <a href="#/simulado">Simulado</a>

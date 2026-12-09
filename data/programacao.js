@@ -10,7 +10,7 @@
     curto: 'Programação',
     professor: 'Prof. Fillipe Resina',
     peso: 3,
-    cor: '#7cc4ff',
+    cor: '#4F6BD8',
     semanas: [
       { n: 1, titulo: 'Linguagens formais, autômatos e hierarquia de Chomsky' },
       { n: 3, titulo: 'Análise léxica e gramáticas' },

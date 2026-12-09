@@ -5,7 +5,7 @@ window.DATA.design = {
   curto: 'Design/UX',
   professor: 'Prof. Bruno Rodilha',
   peso: 1,
-  cor: '#ff9ecf',
+  cor: '#E0457B',
   semanas: [
     { n: 1, titulo: 'Aula 1 — Acessibilidade e desenho universal' },
     { n: 2, titulo: 'Aula 2 — Prototipação exploratória' },
@@ -37,7 +37,7 @@ resposta é um <em>modelo</em> de deficiência, e cada modelo leva a uma interve
 </table></div>
 
 <figure class="diagrama"><svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg">
-<defs><marker id="sm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8792a6"/></marker></defs>
+<defs><marker id="sm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--edge)"/></marker></defs>
 <rect class="box" x="10" y="20" width="220" height="190" rx="10"/>
 <text class="lbl" x="120" y="45" text-anchor="middle">Médico</text>
 <circle class="node err" cx="120" cy="110" r="38"/>

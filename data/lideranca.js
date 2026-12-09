@@ -5,7 +5,7 @@ window.DATA.lideranca = {
   curto: 'Liderança',
   professor: 'Prof. Marcelo Gonçalves',
   peso: 1,
-  cor: '#9ee6ff',
+  cor: '#2E86C1',
   semanas: [
     { n: 1, titulo: 'Aula 1 — Poder, hierarquia e o caso Challenger' },
     { n: 2, titulo: 'Aula 2 — Team building e as 5 disfunções' }

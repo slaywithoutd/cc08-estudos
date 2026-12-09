@@ -5,7 +5,7 @@ window.DATA.negocios = {
   curto: 'Negócios',
   professor: 'Prof. Rafael Jacomossi',
   peso: 1,
-  cor: '#ffb37c',
+  cor: '#FF4545',
   semanas: [
     { n: 1, titulo: 'Aula 1 — Terceiro setor' },
     { n: 2, titulo: 'Aula 2 — Negócios sociais e tecnologia assistiva' },
