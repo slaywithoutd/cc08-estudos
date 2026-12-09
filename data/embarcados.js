@@ -105,7 +105,7 @@ window.DATA.embarcados.decks.push({
 <p data-s="8">Enquanto cada <code>await</code> espera, a <b>página continua viva</b>: o <code>await</code> suspende só esta função; o event loop segue atendendo cliques e desenhando a tela.</p></div>`,
       notas: 'requestPort só funciona dentro de um gesto do usuário e em contexto seguro (HTTPS ou localhost). Cada passo devolve uma Promise que fica pendente e depois resolve. Repare no último passo: reader.read() resolveu com "BOT", só um pedaço da mensagem. É isso que o próximo slide resolve.' },
 
-    { titulo: 'Montando a linha até o \\n',
+    { titulo: 'Montando a linha até o \\n', anima: true, // conta passo a passo: os passos explicam
       html: `<div class="emb-aw"><table class="linha">
 <tr><th>Pedaço lido</th><th>buffer depois de juntar</th><th>Linha entregue</th></tr>
 <tr data-s="1"><td><span class="buf">"BOT"</span></td><td><span class="buf">"BOT"</span></td><td><span class="pill">nenhum \\n: espera</span></td></tr>

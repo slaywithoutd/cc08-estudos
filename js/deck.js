@@ -2,12 +2,16 @@
    - Só o slide (1280 × 720 em escala). Controles discretos no canto, que somem enquanto ninguém mexe.
    - As animações tocam sozinhas; clicar (ou →, espaço) adianta um passo e, no fim do slide, passa de slide.
    - Dois formatos: um deck de tópico (Deck.montar) e a matéria inteira, aula por aula (Deck.materia).
-   Passos declarativos: data-s="n" (aparece), data-s-out="n" (some), data-s-cls="n:classe m:outra". */
+   Passos declarativos: data-s="n" (aparece), data-s-out="n" (some), data-s-cls="n:classe m:outra".
+   Animação só onde ela explica algo: um slide que apenas revelaria blocos de texto aparece inteiro.
+   Os passos ficam quando há mudança de estado (data-s-cls, data-s-out), passos dentro de um SVG,
+   células de tabela ou fita (pipeline, autômato), script, ou quando o slide pede (anima: true).
+   Num slide de pergunta (.quiz), só a resposta espera um pouco. */
 (function () {
   'use strict';
   const { esc } = U;
   const LARG = 1280, ALT = 720;
-  const FONTE = 23, FONTE_MIN = 12.5; // fonte do corpo: começa grande (como num projetor) e diminui até caber
+  const FONTE = 23, FONTE_MIN = 16; // fonte do corpo: começa grande (como num projetor) e diminui até caber, nunca abaixo de 16 px
   const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function nums(attr, el) {
@@ -43,6 +47,26 @@
     });
   }
 
+  // 'anim' (passos ficam), 'quiz' (só a resposta espera) ou 'estatico' (tudo aparece de uma vez)
+  function modoDoSlide(el, it) {
+    const s = it.s || {};
+    if (s.anima === true) return 'anim';
+    if (s.anima === false) return 'estatico';
+    if (typeof s.script === 'function' || (it.deck && typeof it.deck.script === 'function')) return 'anim';
+    if (U.$('[data-s-cls], [data-s-out]', el)) return 'anim';
+    if (U.$$('[data-s]', el).some((x) => x.closest('svg') || x.matches('td, th, .cel, .token') || x.closest('.fita, .pilha'))) return 'anim';
+    if (U.$('.quiz .r[data-s]', el)) return 'quiz';
+    return 'estatico';
+  }
+  function normalizar(el, modo) {
+    if (modo === 'anim') return;
+    if (modo === 'estatico') { U.$$('[data-s]', el).forEach((x) => x.removeAttribute('data-s')); return; }
+    // quiz: a pergunta e o que vem antes aparecem já; a resposta (e o que vem depois dela) num passo só
+    const r = U.$('.quiz .r[data-s]', el);
+    const nr = parseInt(r.getAttribute('data-s'), 10);
+    U.$$('[data-s]', el).forEach((x) => { if (parseInt(x.getAttribute('data-s'), 10) >= nr) x.setAttribute('data-s', '1'); else x.removeAttribute('data-s'); });
+  }
+
   const dois = (n) => String(n).padStart(2, '0');
   const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim().length : 0);
 
@@ -56,8 +80,8 @@
     const semana = U.semanaCurta(m, deck.semana);
     const secao = deck.topico || m.curto;
     return [
-      { tipo: 'capa', titulo: 'Capa', secao, kicker: `Aula · ${m.curto}`, num: semana.replace(/^S(?=\d)/, ''), h1: deck.titulo, sub: deck.descricao || '',
-        topicos: deck.slides.map((s) => s.titulo || ''), rodape: [`${m.professor || ''} · ${m.nome}`, `${U.nomeSemana(m, deck.semana)} · ${deck.slides.length} slides`] },
+      { tipo: 'capa', titulo: 'Capa', secao, kicker: `Animação · ${m.curto} · ${semana}`, num: '', h1: deck.titulo, sub: deck.descricao || '',
+        rotulo: `${deck.slides.length} slides`, topicos: deck.slides.map((s) => s.titulo || ''), rodape: [`${m.professor || ''} · ${m.nome}`, U.nomeSemana(m, deck.semana)] },
       ...slidesDeDeck(deck, { secao, rodapeDir: `${m.professor || m.curto} · ${semana}` }),
       { tipo: 'fim', titulo: 'Fim', secao, m, deck }
     ];
@@ -67,8 +91,8 @@
     const aulas = (m.aulas || []).slice().sort((a, b) => a.semana - b.semana);
     const decks = new Map((m.decks || []).map((d) => [d.id, d]));
     const seq = [{ tipo: 'capa', titulo: 'Capa', secao: m.curto, kicker: `Matéria inteira · ${m.professor || ''}`, num: '', h1: m.nome,
-      sub: `${aulas.length} aulas, do começo ao fim. As animações tocam sozinhas; clique para adiantar.`,
-      topicos: aulas.map((a) => a.titulo), rodape: ['Inteli · Ciência da Computação · Módulo 8', 'Use ← → para navegar · I abre o índice'] }];
+      sub: '', rotulo: `${aulas.length} aulas`, numerar: true,
+      topicos: aulas.map((a) => a.titulo), rodape: ['Inteli · Ciência da Computação · Módulo 8', 'Clique ou → para avançar · ← volta · I abre o índice'] }];
     aulas.forEach((a, ia) => {
       const semana = U.semanaCurta(m, a.semana);
       const secao = `Aula ${dois(ia + 1)} · ${a.titulo}`;
@@ -78,7 +102,7 @@
         else proprios.push({ tipo: 'conteudo', s, k: 0, titulo: s.titulo || '', secao, aula: a, rodapeDir: `${m.professor || m.curto} · ${semana}` });
       }
       seq.push({ tipo: 'secao', titulo: a.titulo, secao, aula: a, kicker: `Aula ${dois(ia + 1)} de ${dois(aulas.length)} · ${semana}`, num: dois(ia + 1), h1: a.titulo,
-        topicos: proprios.map((x) => x.titulo).filter(Boolean), rodape: [`${m.professor || ''} · ${m.curto}`, `${U.nomeSemana(m, a.semana)} · ${proprios.length} slides`] });
+        rotulo: `Nesta aula · ${proprios.length} slides`, topicos: proprios.map((x) => x.titulo).filter(Boolean), rodape: [`${m.professor || ''} · ${m.curto}`, U.nomeSemana(m, a.semana)] });
       seq.push(...proprios);
       if (a.resumo) seq.push({ tipo: 'fixar', titulo: 'Para fixar', secao, aula: a, resumo: a.resumo, rodapeDir: `${m.professor || m.curto} · ${semana}` });
     });
@@ -87,12 +111,22 @@
   }
 
   // ---------- HTML de cada tipo ----------
-  function htmlCapa(it) {
+  // No máximo 6 tópicos, espalhados pela aula (dá o roteiro sem virar parede de texto).
+  function amostra(lista, n) {
+    if (lista.length <= n) return lista.map((t, k) => [k, t]);
+    return Array.from({ length: n }, (_, j) => { const k = Math.round((j * (lista.length - 1)) / (n - 1)); return [k, lista[k]]; });
+  }
+  const CAPA_MAX = 6;
+  function htmlCapa(it, n) {
+    const tops = amostra(it.topicos.filter(Boolean), n === undefined ? (it.tipo === 'capa' ? 8 : CAPA_MAX) : n);
+    const linhas = Math.ceil(tops.length / 2); // lê de cima para baixo, uma coluna depois da outra
     return `<div class="kicker">${esc(it.kicker)}</div>
-      ${it.num ? `<div class="num-aula">${esc(it.num)}</div>` : ''}
-      <h1>${esc(it.h1)}</h1>
-      ${it.sub ? `<p class="sub">${esc(it.sub)}</p>` : ''}
-      <div class="topicos">${it.topicos.slice(0, 18).map((t, k) => `<span><b>${dois(k + 1)}</b>${esc(t)}</span>`).join('')}${it.topicos.length > 18 ? `<span>+ ${it.topicos.length - 18}</span>` : ''}</div>
+      <div class="capa-cab${it.num ? ' com-num' : ''}">
+        ${it.num ? `<div class="num-aula">${esc(it.num)}</div>` : ''}
+        <div class="capa-tit"><h1>${esc(it.h1)}</h1>${it.sub ? `<p class="sub">${esc(it.sub)}</p>` : ''}</div>
+      </div>
+      ${tops.length ? `<div class="capa-lista"><span class="lbl">${esc(it.rotulo || '')}</span>
+        <ol class="${it.numerar ? 'numerada' : ''}" style="grid-template-rows: repeat(${linhas}, auto)">${tops.map(([k, t]) => `<li>${it.numerar ? `<b>${dois(k + 1)}</b>` : ''}<span>${esc(t)}</span></li>`).join('')}</ol></div>` : ''}
       <div class="profs"><span>${esc(it.rodape[0])}</span><span>${esc(it.rodape[1])}</span></div>`;
   }
   function rodape(num, it, m) {
@@ -134,7 +168,7 @@
   function apresentar(seq, m, el, opts) {
     const total = seq.length;
     let i = Math.min(Math.max(0, opts.slide || 0), total - 1);
-    let p = 0, max = 0, timer = null, slideNoEndereco = i;
+    let p = 0, max = 0, timer = null, slideNoEndereco = i, modo = 'estatico';
     const rota = opts.rota; // ex.: '#/aula/programacao'
     el.dataset.titulo = opts.titulo || m.curto;
     const cssDecks = [...new Set(seq.filter((x) => x.deck && x.deck.css).map((x) => x.deck))].map((d) => d.css).join('\n');
@@ -176,11 +210,23 @@
       if (!corpo) return;
       corpo.style.fontSize = ''; corpo.style.zoom = '';
       if (fluido) return;
-      const estoura = () => corpo.scrollHeight > corpo.clientHeight + 2 || corpo.scrollWidth > corpo.clientWidth + 2;
+      // estoura se o corpo passa da altura ou da largura, ou se uma linha de código não cabe no bloco
+      const largos = U.$$('pre', corpo);
+      largos.forEach((x) => x.classList.remove('quebra'));
+      const codigoLargo = () => largos.some((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 2);
+      const estoura = () => corpo.scrollHeight > corpo.clientHeight + 2 || corpo.scrollWidth > corpo.clientWidth + 2 || codigoLargo();
       let f = FONTE;
       corpo.style.fontSize = f + 'px';
       while (estoura() && f > FONTE_MIN) { f -= 0.5; corpo.style.fontSize = f + 'px'; }
-      if (estoura()) corpo.style.zoom = Math.max(0.55, Math.min(corpo.clientHeight / corpo.scrollHeight, corpo.clientWidth / corpo.scrollWidth)).toFixed(3);
+      if (estoura() && codigoLargo()) {
+        // código que nem em 16 px cabe na largura: quebra a linha em vez de cortar, e mede de novo
+        largos.forEach((x) => x.classList.add('quebra'));
+        f = FONTE; corpo.style.fontSize = f + 'px';
+        while (estoura() && f > FONTE_MIN) { f -= 0.5; corpo.style.fontSize = f + 'px'; }
+      }
+      // último recurso (não deve acontecer: ferramentas/medir-slides.js acusa esses slides)
+      if (estoura()) { slide.dataset.naoCabe = '1'; corpo.style.zoom = Math.max(0.7, Math.min(corpo.clientHeight / corpo.scrollHeight, corpo.clientWidth / corpo.scrollWidth)).toFixed(3); }
+      else delete slide.dataset.naoCabe;
     }
 
     // ---------- desenho ----------
@@ -191,16 +237,29 @@
       const ehCapa = it.tipo === 'capa' || it.tipo === 'secao';
       slide.className = 'slide ' + (ehCapa ? 'capa' : it.tipo === 'fim' ? 'capa fim' : (i % 2 ? '' : 'par')) + (it.deck ? ' ' + it.deck.id : '');
       slide.innerHTML = ehCapa ? htmlCapa(it) : it.tipo === 'fim' ? htmlFim(it, m) : it.tipo === 'fixar' ? htmlFixar(it, m, num) : htmlConteudo(it, m, num);
+      if (ehCapa && !fluido) {
+        // a capa encolhe o roteiro (menos tópicos) até caber, sem cortar o título
+        let n = U.$$('.capa-lista li', slide).length;
+        while (n > 0 && capaNaoCabe()) { n = n > 3 ? n - 1 : 0; slide.innerHTML = htmlCapa(it, n); }
+      }
       // SVG solto no corpo ganha um cartão branco
       U.$$('.corpo > svg', slide).forEach((svg) => { const f = document.createElement('div'); f.className = 'diagram'; svg.replaceWith(f); f.appendChild(svg); });
       if (window.Glos) Glos.marcar(U.$('.corpo', slide), m);
-      max = it.tipo === 'conteudo' || it.tipo === 'fixar' ? totalPassos(slide, it.s) : 0;
+      modo = it.tipo === 'conteudo' ? modoDoSlide(slide, it) : 'estatico';
+      normalizar(slide, modo);
+      max = modo === 'estatico' ? 0 : totalPassos(slide, it.s);
       aplicar(slide, max); caber();               // mede com tudo visível
       p = irParaFim || reduzido() ? max : 0;
       aplicar(slide, p);
       rodarScripts();
       atualizar();
       if (p < max) agendar();
+    }
+    function capaNaoCabe() {
+      const r0 = slide.getBoundingClientRect(), k = r0.height / ALT || 1;
+      const topo = U.$('.kicker', slide).getBoundingClientRect().top;
+      const fim = (U.$('.capa-lista', slide) || U.$('.capa-cab', slide)).getBoundingClientRect().bottom;
+      return topo < r0.top + 28 * k || fim > U.$('.profs', slide).getBoundingClientRect().top - 18 * k;
     }
     function rodarScripts() {
       const it = seq[i];
@@ -219,16 +278,13 @@
     }
 
     // ---------- animação automática ----------
-    // O próximo passo espera o tempo de ler o que o passo atual acabou de mostrar.
+    // Ritmo: rápido. O próximo passo espera só o bastante para ver a mudança e ler a frase que veio com ela.
+    // Na pergunta, a resposta espera um pouco para dar tempo de pensar (clique mostra na hora).
     function espera(passoAtual) {
-      let chars;
-      if (passoAtual === 0) {
-        // o que já está visível: o título e o corpo menos o que ainda vai aparecer
-        const corpo = U.$('.corpo', slide);
-        const escondido = U.$$('[data-s]', corpo || slide).filter((x) => !x.parentElement.closest('[data-s]')).reduce((a, x) => a + txt(x), 0);
-        chars = Math.min(110, Math.max(0, txt(corpo) - escondido) + txt(U.$('h2', slide)) / 2);
-      } else chars = U.$$(`[data-s="${passoAtual}"]`, slide).reduce((a, x) => a + txt(x), 0);
-      return Math.max(900, Math.min(4800, 750 + chars * 28));
+      if (modo === 'quiz') return 3200;
+      if (passoAtual === 0) return 700;
+      const chars = U.$$(`[data-s="${passoAtual}"]`, slide).reduce((a, x) => a + txt(x), 0);
+      return Math.max(500, Math.min(1900, 350 + chars * 11));
     }
     function agendar() {
       pararTimer();

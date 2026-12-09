@@ -170,15 +170,21 @@ window.DATA.programacao.glossario = [
 ## Como um slide aparece
 
 - Palco de 1280 × 720. Em cima, uma linha pequena com a matéria e a aula (o site escreve); depois o
-  `titulo` em serifa grande; depois o `html`. A área do `html` tem cerca de 1150 × 480 px com fonte de 23 px;
-  se não couber, a fonte diminui até 12,5 px. Mire em caber com folga: no máximo ~70 palavras de texto
-  corrido, ou um diagrama + 2 a 4 blocos curtos.
+  `titulo` em serifa grande (no máximo 2 linhas); depois o `html`. A área do `html` tem cerca de
+  1150 × 480 px com fonte de 23 px; se não couber, a fonte diminui até **16 px, e não menos**. Linha de
+  código que não cabe na largura quebra. Mire em caber com folga: no máximo ~70 palavras de texto
+  corrido, ou um diagrama + 2 a 4 blocos curtos. Confira com `ferramentas/medir-slides.js` (instruções no
+  topo do arquivo): ele percorre todos os slides e aponta o que não coube.
 - **O título é uma afirmação**, não um rótulo: "O lexer transforma caracteres em tokens e descarta o
   resto", e não "Análise léxica".
-- **As animações tocam sozinhas**: ao entrar no slide, os passos `data-s="1"`, `"2"`, … aparecem um depois
-  do outro (o tempo de cada passo cresce com o texto que ele revela). A aluna clica só para adiantar.
-  Então organize cada slide como a fala do professor: primeiro a pergunta ou a situação, depois a peça
-  seguinte, por fim a conclusão. Quase todo slide deve ter passos (2 a 6 é o normal).
+- **Animação só quando ela explica algo.** Slide de texto aparece inteiro de uma vez: o site ignora
+  `data-s` que só revelaria blocos de texto. Os passos ficam (e tocam sozinhos, rápido; clique adianta)
+  quando há mudança de estado: `data-s-cls`/`data-s-out`, `data-s` dentro de um `<svg>`, em células de
+  tabela (`td`, `th`), em `.cel`/`.token`/`.fita`/`.pilha`, ou com `script`. Para uma conta passo a passo
+  feita de linhas de tabela ou parágrafos (ex.: exponenciação modular), ponha `anima: true` no slide;
+  `anima: false` desliga os passos de um slide.
+- Na pergunta para a turma (`.quiz` com `.r` em `data-s`), a pergunta aparece já e só a resposta espera
+  uns 3 s (clique mostra na hora).
 - Sem fala separada: tudo o que importa precisa estar no slide.
 
 ## Blocos prontos para o `html` dos slides
@@ -200,7 +206,7 @@ window.DATA.programacao.glossario = [
 | Código | `<pre><code>…</code></pre>` |
 | Já existentes | `.fita .cel`, `.pilha`, `.token`, `.pill`, `table.pipe`, `.destaque`, `.mono` |
 
-Qualquer bloco aceita `data-s`, `data-s-out` e `data-s-cls`.
+Qualquer bloco aceita `data-s`, `data-s-out` e `data-s-cls` (veja acima quando eles viram animação).
 
 ## Glossário
 

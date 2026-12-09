@@ -264,7 +264,7 @@ svg .mx-bit.dif { fill: var(--err); stroke: var(--err); }
           notas: `Agora qualquer um pode cifrar para o Bob usando (7, 55), e só o Bob decifra com 23.`
         },
         {
-          titulo: '5. Cifrar m = 8: c = 8⁷ mod 55',
+          titulo: '5. Cifrar m = 8: c = 8⁷ mod 55', anima: true, // conta passo a passo: os passos explicam
           html: `<p class="mx-centro">7 = 4 + 2 + 1. Tabela de quadrados sucessivos (reduzindo mod 55):</p>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>conta</th><th>mod 55</th></tr><tr data-s="1"><td>8<sup>1</sup></td><td>—</td><td>8</td></tr><tr data-s="2"><td>8<sup>2</sup></td><td>8² = 64 = 1 · 55 + 9</td><td>9</td></tr><tr data-s="3"><td>8<sup>4</sup></td><td>9² = 81 = 1 · 55 + 26</td><td>26</td></tr></table></div>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 8⁴ · 8² · 8¹</th></tr><tr data-s="4"><td>26 · 9 = 234 = 4 · 55 + 14 → 14</td></tr><tr data-s="5"><td>14 · 8 = 112 = 2 · 55 + 2 → 2</td></tr></table></div>
@@ -272,7 +272,7 @@ svg .mx-bit.dif { fill: var(--err); stroke: var(--err); }
           notas: `Nunca se calcula 8⁷ inteiro: cada quadrado é reduzido mod 55 antes do próximo. Depois multiplicam-se só as potências que somam 7 (4 + 2 + 1), reduzindo a cada produto.`
         },
         {
-          titulo: '6. Decifrar c = 2: m = 2²³ mod 55',
+          titulo: '6. Decifrar c = 2: m = 2²³ mod 55', anima: true, // conta passo a passo: os passos explicam
           html: `<p class="mx-centro">23 = 16 + 4 + 2 + 1</p>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>conta</th><th>mod 55</th></tr><tr data-s="1"><td>2<sup>1</sup></td><td>—</td><td>2</td></tr><tr data-s="2"><td>2<sup>2</sup></td><td>2² = 4</td><td>4</td></tr><tr data-s="3"><td>2<sup>4</sup></td><td>4² = 16</td><td>16</td></tr><tr data-s="4"><td>2<sup>8</sup></td><td>16² = 256 = 4 · 55 + 36</td><td>36</td></tr><tr data-s="5"><td>2<sup>16</sup></td><td>36² = 1296 = 23 · 55 + 31</td><td>31</td></tr></table></div>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 2¹⁶ · 2⁴ · 2² · 2¹</th></tr><tr data-s="6"><td>31 · 16 = 496 = 9 · 55 + 1 → 1</td></tr><tr data-s="7"><td>1 · 4 = 4 → 4</td></tr><tr data-s="8"><td>4 · 2 = 8 → 8</td></tr></table></div>
@@ -280,7 +280,7 @@ svg .mx-bit.dif { fill: var(--err); stroke: var(--err); }
           notas: `Com o expoente 23 = 10111 em binário, bastam 4 quadrados e 3 produtos. Funciona porque 7 · 23 = 1 + 4 · 40 e, pelo teorema de Euler, m^40 ≡ 1 (mod 55) para m coprimo com 55.`
         },
         {
-          titulo: '7. Assinar um resumo: s = H(M)ᵈ mod n',
+          titulo: '7. Assinar um resumo: s = H(M)ᵈ mod n', anima: true, // conta passo a passo: os passos explicam
           html: `<p class="mx-centro">O Bob assina uma mensagem com resumo H(M) = 4, usando a <b>privada</b> d = 23.</p>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>mod 55</th></tr><tr data-s="1"><td>4<sup>1</sup></td><td>4</td></tr><tr data-s="1"><td>4<sup>2</sup></td><td>16</td></tr><tr data-s="1"><td>4<sup>4</sup></td><td>36</td></tr><tr data-s="1"><td>4<sup>8</sup></td><td>31</td></tr><tr data-s="1"><td>4<sup>16</sup></td><td>26</td></tr></table></div>
 <div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 4¹⁶ · 4⁴ · 4² · 4¹</th></tr><tr data-s="2"><td>26 · 36 = 936 = 17 · 55 + 1 → 1</td></tr><tr data-s="3"><td>1 · 16 = 16 → 16</td></tr><tr data-s="4"><td>16 · 4 = 64 = 1 · 55 + 9 → 9</td></tr></table></div>
