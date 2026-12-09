@@ -61,7 +61,7 @@
 
   // ---------- progresso ----------
   const CHAVE = 'cc08-progresso-v1';
-  const VAZIO = () => ({ respostas: {}, revisar: {}, decks: {}, resumos: {}, discursivas: [], simulados: [] });
+  const VAZIO = () => ({ respostas: {}, revisar: {}, decks: {}, resumos: {}, checklist: {}, discursivas: [], simulados: [] });
   let estado = null;
   const P = {};
   P.carregar = () => {
@@ -92,6 +92,9 @@
   // Último slide visto no deck da matéria inteira (para "continuar de onde parei").
   P.posicaoAula = (id, i, total) => { const s = P.carregar(); s.aulaPos = s.aulaPos || {}; s.aulaPos[id] = { i, total, ts: Date.now() }; P.salvar(); };
   P.lerPosicaoAula = (id) => (P.carregar().aulaPos || {})[id] || null;
+  // Checklist de assuntos: id do item → quando marcou.
+  P.marcarChecklist = (id, on) => { const s = P.carregar(); s.checklist = s.checklist || {}; if (on) s.checklist[id] = Date.now(); else delete s.checklist[id]; P.salvar(); };
+  P.lerChecklist = () => P.carregar().checklist || {};
   P.resumoLido = (id) => { const s = P.carregar(); if (!s.resumos[id]) { s.resumos[id] = Date.now(); P.salvar(); } };
   P.salvarDiscursiva = (reg) => { const s = P.carregar(); s.discursivas.unshift(Object.assign({ ts: Date.now() }, reg)); s.discursivas = s.discursivas.slice(0, 200); P.salvar(); };
   P.salvarSimulado = (reg) => { const s = P.carregar(); s.simulados.unshift(Object.assign({ ts: Date.now() }, reg)); s.simulados = s.simulados.slice(0, 50); P.salvar(); };

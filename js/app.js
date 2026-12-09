@@ -44,6 +44,7 @@
       else if (p0 === 'simulado') Simulado.pagina(main);
       else if (p0 === 'discursivas') Disc.pagina(main, params);
       else if (p0 === 'revisar') revisar();
+      else if (p0 === 'checklist') paginaChecklist();
       else if (p0 === 'config') config();
       else naoAchei();
     } catch (e) {
@@ -85,6 +86,7 @@
     for (const m of ms) for (const t of P.porTopico(m)) if (t.resp >= 2 && t.certas / t.resp < 0.6) fracos.push({ m, ...t });
     fracos.sort((a, b) => a.certas / a.resp - b.certas / b.resp);
     const ultimo = s.simulados[0];
+    const ck = contarChecklist(ms);
     main.innerHTML = `<section class="hero">
         <div><div class="eyebrow">Turma 2026-2B-T15 · revisão para a prova</div><h1>Prova do <span>Módulo 8</span></h1><p>As sete matérias em aulas de slides, com resumo rápido, glossário e questões estilo ENADE, mais simulado cronometrado e as duas discursivas.</p></div>
         <div class="linha"><a class="btn prim grande" href="#/simulado">Simulado da prova</a><a class="btn grande" href="#/discursivas">Discursivas</a></div>
@@ -95,6 +97,7 @@
         <div class="card"><span>Acerto</span><b>${tr ? U.pct(tc, tr) + '%' : '—'}</b></div>
         <div class="card"><span>Questões certas</span><b>${tc}</b></div>
         <div class="card"><span>Para revisar</span><b><a href="#/revisar">${Object.keys(s.revisar).filter((id) => U.questao(id)).length}</a></b></div>
+        <div class="card"><span>Checklist</span><b><a href="#/checklist">${ck.feitos} / ${ck.total}</a></b></div>
         <div class="card"><span>Último simulado</span><b>${ultimo ? U.pct(ultimo.acertos, ultimo.total) + '%' : '—'}</b></div>
       </div>
       <h2>Matérias</h2>
@@ -120,7 +123,7 @@
   function materia(m, aba, params) {
     const e = P.estatMateria(m);
     const temAulas = (m.aulas || []).length > 0;
-    const abas = [['aulas', temAulas ? `Aulas (${m.aulas.length})` : `Animações (${e.totalDecks})`], ['resumo', 'Resumo rápido'], ['questoes', `Questões (${e.total})`], ['glossario', `Glossário (${(m.glossario || []).length})`], ['desempenho', 'Desempenho']];
+    const abas = [['aulas', temAulas ? `Aulas (${m.aulas.length})` : `Animações (${e.totalDecks})`], ['resumo', 'Resumo rápido'], ['questoes', `Questões (${e.total})`], ['glossario', `Glossário (${(m.glossario || []).length})`], ['checklist', 'Checklist'], ['desempenho', 'Desempenho']];
     main.innerHTML = `<div class="migalha"><a href="#/">Início</a> › ${esc(m.curto)}</div>
       <h1 class="titulo-materia" style="--cor-m:${esc(m.cor)}">${esc(m.nome)}</h1>
       <p class="muted">${esc(m.professor || '')}</p>
@@ -134,6 +137,7 @@
     else if (aba === 'desempenho') abaDesempenho(m, painel);
     else if (aba === 'resumo') abaResumoRapido(m, painel);
     else if (aba === 'glossario') abaGlossario(m, painel, params);
+    else if (aba === 'checklist') checklist([m], painel, { umaMateria: true });
     else abaAulas(m, painel);
   }
 
@@ -346,6 +350,77 @@
         </nav>
       </article>`;
     P.resumoLido(r.id);
+  }
+
+  // ---------- checklist de assuntos ----------
+  const itensChecklist = (m) => ((window.CHECKLIST || {})[m.id] || []).flatMap((g) => g.itens);
+  function contarChecklist(ms) {
+    const feito = P.lerChecklist();
+    const itens = ms.flatMap(itensChecklist);
+    return { total: itens.length, feitos: itens.filter(([id]) => feito[id]).length };
+  }
+  function paginaChecklist() {
+    main.innerHTML = `<div class="migalha"><a href="#/">Início</a> › Checklist</div>
+      <h1>Checklist da prova</h1>
+      <p class="muted">Todos os assuntos das sete matérias, aula por aula. Marque o que você já consegue explicar sem olhar. As marcações ficam salvas neste navegador.</p>
+      <div class="ck-todo"></div>`;
+    checklist(U.materias(), U.$('.ck-todo', main), {});
+  }
+  function checklist(ms, el, opts) {
+    const ck = window.CHECKLIST || {};
+    ms = ms.filter((m) => (ck[m.id] || []).length);
+    if (!ms.length) { el.innerHTML = '<p class="vazio">O checklist desta matéria ainda não está pronto.</p>'; return; }
+    const feito = P.lerChecklist();
+    const barra = (f, t) => `<div class="barra ok"><span style="width:${U.pct(f, t)}%"></span></div>`;
+    const geral = contarChecklist(ms);
+    el.innerHTML = `<div class="ck-geral">
+        <div class="ck-placar"><b class="ck-num">${geral.feitos} / ${geral.total}</b> <span class="muted">assuntos marcados</span>${barra(geral.feitos, geral.total)}</div>
+        <div class="ck-filtros">
+          <label><input type="checkbox" class="ck-ocultar"> Esconder o que já marquei</label>
+          <label><input type="checkbox" class="ck-auto"> Só o que vem do autoestudo</label>
+        </div>
+      </div>
+      <p class="muted peq"><span class="tag fonte-a">autoestudo</span> = assunto que não aparece nos slides das aulas, só no material de autoestudo.${ms.some((m) => m.id === 'embarcados') ? ' Embarcados não teve slides: a matéria inteira vem do autoestudo.' : ''}</p>
+      ${ms.map((m) => {
+        const aulas = (m.aulas || []).slice().sort((a, b) => a.semana - b.semana);
+        const info = aulas.length ? Deck.inicioDasAulas(m) : { inicio: {} };
+        const c = contarChecklist([m]);
+        const grupos = ck[m.id].map((g) => {
+          const k = aulas.findIndex((a) => a.semana === g.semana);
+          const a = aulas[k];
+          return `<div class="ck-aula">
+            <div class="ck-aula-cab"><h3>${a ? `Aula ${String(k + 1).padStart(2, '0')} · ` : ''}${esc(a ? a.titulo : U.nomeSemana(m, g.semana))} <span class="muted peq">${esc(U.semanaCurta(m, g.semana))}</span></h3>
+              ${a ? `<a class="btn peq" href="#/aula/${esc(m.id)}?s=${info.inicio[g.semana] || 0}">▶ Ver a aula</a>` : ''}</div>
+            <ul class="ck-lista">${g.itens.map(([id, t, f]) => `<li data-auto="${f === 'a' || m.id === 'embarcados' ? 1 : 0}"><label><input type="checkbox" value="${esc(id)}" ${feito[id] ? 'checked' : ''}><span>${esc(t)}${f === 'a' ? ' <span class="tag fonte-a">autoestudo</span>' : ''}</span></label></li>`).join('')}</ul>
+          </div>`;
+        }).join('');
+        return `<section class="ck-materia" data-m="${esc(m.id)}" style="--cor-m:${esc(m.cor)}">
+          ${opts.umaMateria ? '' : `<div class="ck-materia-cab"><h2><span class="cor" style="background:${esc(m.cor)}"></span><a href="#/m/${esc(m.id)}">${esc(m.curto)}</a></h2><span class="muted ck-cont">${c.feitos} / ${c.total}</span></div>`}
+          ${grupos}
+          <div class="linha"><a class="btn peq" href="#/m/${esc(m.id)}/questoes">Treinar as questões de ${esc(m.curto)} →</a><a class="btn peq" href="#/m/${esc(m.id)}/resumo">Resumo rápido →</a></div>
+        </section>`;
+      }).join('')}
+      <p class="vazio ck-vazio" hidden>Nada para mostrar com esses filtros.</p>`;
+    const filtrar = () => {
+      const ocultar = U.$('.ck-ocultar', el).checked, soAuto = U.$('.ck-auto', el).checked;
+      let algum = false;
+      U.$$('.ck-lista li', el).forEach((li) => { li.hidden = (ocultar && U.$('input', li).checked) || (soAuto && li.dataset.auto !== '1'); });
+      U.$$('.ck-aula', el).forEach((g) => { g.hidden = !U.$$('li', g).some((li) => !li.hidden); });
+      U.$$('.ck-materia', el).forEach((sec) => { sec.hidden = !U.$$('.ck-aula', sec).some((g) => !g.hidden); if (!sec.hidden) algum = true; });
+      U.$('.ck-vazio', el).hidden = algum;
+    };
+    el.addEventListener('change', (ev) => {
+      const inp = ev.target;
+      if (inp.classList.contains('ck-ocultar') || inp.classList.contains('ck-auto')) return filtrar();
+      if (!inp.value || inp.type !== 'checkbox') return;
+      P.marcarChecklist(inp.value, inp.checked);
+      const g = contarChecklist(ms);
+      U.$('.ck-num', el).textContent = `${g.feitos} / ${g.total}`;
+      U.$('.ck-geral .barra > span', el).style.width = U.pct(g.feitos, g.total) + '%';
+      const sec = inp.closest('.ck-materia'), cont = sec && U.$('.ck-cont', sec);
+      if (cont) { const c = contarChecklist([U.materia(sec.dataset.m)]); cont.textContent = `${c.feitos} / ${c.total}`; }
+      if (U.$('.ck-ocultar', el).checked) setTimeout(filtrar, 350);
+    });
   }
 
   // ---------- revisão ----------
