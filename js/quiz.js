@@ -36,6 +36,7 @@
       ${modo === 'imediato' && anterior ? `<p class="muted peq">Você já respondeu esta questão antes (${anterior.certa ? 'acertou' : 'errou'} na última vez). Pode tentar de novo.</p>` : ''}
     </article>`;
 
+    if (window.Glos) Glos.marcar(el.querySelector('.enunciado'), m);
     const btnRev = el.querySelector('.btn-revisar');
     btnRev.addEventListener('click', () => {
       const on = P.alternarRevisar(q.id);
@@ -73,7 +74,7 @@
       if (i === q.correta) b.classList.add('certa');
       else if (i === escolha) b.classList.add('errada');
       // tira um "Correta."/"Incorreta." que já venha no texto, para não repetir
-      const c = String((q.comentarios || [])[i] || '').replace(/^\s*(<(strong|b)>)?\s*(in)?corret[ao]s?\s*[.:!—–-]*\s*(<\/(strong|b)>)?\s*[.:—–-]?\s*/i, '');
+      const c = String((q.comentarios || [])[i] || '').replace(/^\s*(<(strong|b)>)?\s*((in)?corret[ao]s?|errad[ao]s?|cert[ao]s?)(?![a-zà-ú])\s*[.:!—–-]*\s*(<\/(strong|b)>)?\s*[.:—–-]?\s*/i, '');
       if (c) b.querySelector('.coment').innerHTML = `<strong>${i === q.correta ? 'Correta.' : 'Incorreta.'}</strong> ${c}`;
     });
     const res = el.querySelector('.resultado');
@@ -85,7 +86,7 @@
 
   // Teclas A–E / 1–5 escolhem a alternativa da questão visível.
   function atalhos(ev, el) {
-    if (ev.target.closest('input, textarea, select')) return false;
+    if (ev.target.closest?.('input, textarea, select')) return false;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return false;
     const k = ev.key.toUpperCase();
     let i = LETRAS.indexOf(k);

@@ -176,7 +176,7 @@
   }
   function tecla(ev) {
     if (!emAndamento() || !document.body.contains(tecla.el)) return document.removeEventListener('keydown', tecla);
-    if (ev.target.closest('input, textarea, select')) return;
+    if (ev.target.closest?.('input, textarea, select')) return;
     if (ev.key === 'ArrowRight') { tecla.mostrar(prova.atual + 1); return; }
     if (ev.key === 'ArrowLeft') { tecla.mostrar(prova.atual - 1); return; }
     if (!tecla.el.hidden) Quiz.atalhos(ev, tecla.el);

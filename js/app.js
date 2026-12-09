@@ -32,9 +32,15 @@
     U.$$('.menu a').forEach((a) => a.classList.toggle('ativo', a.getAttribute('href') === '#/' + (p0 || '') || (a.getAttribute('href') === '#/' && !p0)));
     try {
       if (!p0) home();
-      else if (p0 === 'm' && U.materia(p1)) materia(U.materia(p1), p2 || 'resumos', params);
+      else if (p0 === 'm' && U.materia(p1)) materia(U.materia(p1), { resumos: 'aulas', decks: 'aulas' }[p2] || p2 || 'aulas', params);
       else if (p0 === 'r' && U.resumo(p1)) resumo(U.resumo(p1));
-      else if (p0 === 'deck' && U.deck(p1)) { const { d, m } = U.deck(p1); limpar = Deck.montar(d, m, main, { slide: params.s !== undefined ? Number(params.s) || 0 : 0 }); }
+      else if (p0 === 'r') { // os artigos viraram aulas: leva para o resumo rápido da matéria
+        const pre = String(p1 || '').split('-')[0];
+        const m = Object.values(window.DATA || {}).find((x) => x && (x.decks || []).some((d) => d.id.split('-')[0] === pre));
+        location.replace(m ? `#/m/${m.id}/resumo` : '#/'); return;
+      }
+      else if (p0 === 'deck' && U.deck(p1)) { const { d, m } = U.deck(p1); limpar = Deck.montar(d, m, main, { slide: Number(params.s) || 0 }); }
+      else if (p0 === 'aula' && U.materia(p1) && (U.materia(p1).aulas || []).length) limpar = Deck.materia(U.materia(p1), main, { slide: Number(params.s) || 0 });
       else if (p0 === 'simulado') Simulado.pagina(main);
       else if (p0 === 'discursivas') Disc.pagina(main, params);
       else if (p0 === 'revisar') revisar();
@@ -44,9 +50,9 @@
       console.error(e);
       main.innerHTML = `<p class="aviso">Algo deu errado ao montar esta tela: ${esc(e.message)}</p>`;
     }
-    if (!(p0 === 'deck')) window.scrollTo({ top: 0 });
+    if (p0 !== 'deck' && p0 !== 'aula') window.scrollTo({ top: 0 });
     raizMain.focus({ preventScroll: true });
-    document.title = (U.$('h1', main)?.textContent || 'Estudos') + ' · CC08';
+    document.title = (main.dataset.titulo || U.$('h1', main)?.textContent || 'Estudos') + ' · CC08';
   }
   window.addEventListener('hashchange', navegar);
 
@@ -80,15 +86,15 @@
     fracos.sort((a, b) => a.certas / a.resp - b.certas / b.resp);
     const ultimo = s.simulados[0];
     main.innerHTML = `<section class="hero">
-        <div><div class="eyebrow">Turma 2026-2B-T15 · revisão para a prova</div><h1>Prova do <span>Módulo 8</span></h1><p>Resumos, aulas animadas e questões estilo ENADE das sete matérias, com simulado cronometrado e as duas discursivas.</p></div>
+        <div><div class="eyebrow">Turma 2026-2B-T15 · revisão para a prova</div><h1>Prova do <span>Módulo 8</span></h1><p>As sete matérias em aulas de slides, com resumo rápido, glossário e questões estilo ENADE, mais simulado cronometrado e as duas discursivas.</p></div>
         <div class="linha"><a class="btn prim grande" href="#/simulado">Simulado da prova</a><a class="btn grande" href="#/discursivas">Discursivas</a></div>
       </section>
       ${ms.length ? '' : '<p class="aviso">Nenhum arquivo de dados foi carregado. Confira a pasta <code>data/</code>.</p>'}
       <div class="estat">
         <div class="card"><span>Questões respondidas</span><b>${tr} / ${tq}</b></div>
         <div class="card"><span>Acerto</span><b>${tr ? U.pct(tc, tr) + '%' : '—'}</b></div>
-        <div class="card"><span>Decks vistos</span><b>${tdv} / ${td}</b></div>
-        <div class="card"><span>Para revisar</span><b><a href="#/revisar">${Object.keys(s.revisar).length}</a></b></div>
+        <div class="card"><span>Questões certas</span><b>${tc}</b></div>
+        <div class="card"><span>Para revisar</span><b><a href="#/revisar">${Object.keys(s.revisar).filter((id) => U.questao(id)).length}</a></b></div>
         <div class="card"><span>Último simulado</span><b>${ultimo ? U.pct(ultimo.acertos, ultimo.total) + '%' : '—'}</b></div>
       </div>
       <h2>Matérias</h2>
@@ -98,35 +104,37 @@
           return `<a class="card card-link materia-card" style="--cor-m:${esc(m.cor)}" href="#/m/${esc(m.id)}">
             <h3><span class="cor" style="background:${esc(m.cor)}"></span>${esc(m.curto)}</h3>
             <div class="muted peq">${esc(m.professor || '')}${m.peso > 1 ? ` · peso ${m.peso} no simulado` : ''}</div>
-            <div class="nums"><span>${e.totalResumos} resumos</span><span>${e.totalDecks} decks</span><span>${e.total} questões</span></div>
+            <div class="nums">${e.aulas ? `<span>${e.aulas} aulas</span>` : ''}<span>${e.total} questões</span>${(m.glossario || []).length ? `<span>${m.glossario.length} termos</span>` : ''}</div>
             <div class="barra" title="Questões respondidas"><span style="width:${U.pct(e.resp, e.total)}%"></span></div>
-            <div class="muted peq" style="margin-top:6px">${e.resp} respondidas · ${e.resp ? U.pct(e.certas, e.resp) + '% de acerto' : 'nenhuma ainda'} · ${e.resumos}/${e.totalResumos} resumos lidos</div>
+            <div class="muted peq" style="margin-top:6px">${e.resp} respondidas · ${e.resp ? U.pct(e.certas, e.resp) + '% de acerto' : 'nenhuma ainda'}${e.pctAula ? ` · aula assistida até ${e.pctAula}%` : ''}</div>
           </a>`;
         }).join('')}
       </div>
       ${fracos.length ? `<h2>Pontos fracos</h2><p class="muted">Tópicos com menos de 60% de acerto (pelo menos 2 respondidas).</p>
         <ul class="lista-itens">${fracos.slice(0, 8).map((f) => `<li><a href="#/m/${esc(f.m.id)}/questoes?topico=${encodeURIComponent(f.topico)}"><span>${esc(f.m.curto)} · ${esc(f.topico)}</span><span class="muted peq">${f.certas}/${f.resp}</span></a></li>`).join('')}</ul>` : ''}
-      <p class="muted peq" style="margin-top:32px">Atalhos: nas questões, <kbd>A</kbd>–<kbd>E</kbd> respondem; nos decks, <kbd>←</kbd> <kbd>→</kbd> navegam. O progresso fica salvo neste navegador.</p>`;
+      <p class="muted peq" style="margin-top:32px">Atalhos: nas questões, <kbd>A</kbd>–<kbd>E</kbd> respondem; nas aulas, clique ou <kbd>→</kbd> adianta, <kbd>←</kbd> volta, <kbd>I</kbd> abre o índice e <kbd>Esc</kbd> sai. Passe o mouse nas palavras sublinhadas para ver o glossário. O progresso fica salvo neste navegador.</p>`;
   }
 
   // ---------- matéria ----------
   const estadoPratica = {}; // filtros por matéria
   function materia(m, aba, params) {
     const e = P.estatMateria(m);
-    const abas = [['resumos', `Resumos (${e.totalResumos})`], ['decks', `Decks (${e.totalDecks})`], ['questoes', `Questões (${e.total})`], ['desempenho', 'Desempenho']];
+    const temAulas = (m.aulas || []).length > 0;
+    const abas = [['aulas', temAulas ? `Aulas (${m.aulas.length})` : `Animações (${e.totalDecks})`], ['resumo', 'Resumo rápido'], ['questoes', `Questões (${e.total})`], ['glossario', `Glossário (${(m.glossario || []).length})`], ['desempenho', 'Desempenho']];
     main.innerHTML = `<div class="migalha"><a href="#/">Início</a> › ${esc(m.curto)}</div>
       <h1 class="titulo-materia" style="--cor-m:${esc(m.cor)}">${esc(m.nome)}</h1>
       <p class="muted">${esc(m.professor || '')}</p>
       <div class="barra" style="max-width:420px"><span style="width:${U.pct(e.resp, e.total)}%"></span></div>
-      <p class="muted peq">${e.resp}/${e.total} questões respondidas · ${e.resp ? U.pct(e.certas, e.resp) : 0}% de acerto · ${e.decks}/${e.totalDecks} decks · ${e.resumos}/${e.totalResumos} resumos</p>
+      <p class="muted peq">${e.resp}/${e.total} questões respondidas · ${e.resp ? U.pct(e.certas, e.resp) : 0}% de acerto${e.pctAula ? ` · aula assistida até ${e.pctAula}%` : ''}</p>
       <div class="abas" role="tablist">${abas.map(([k, n]) => `<button role="tab" aria-selected="${aba === k}" data-aba="${k}">${n}</button>`).join('')}</div>
       <div class="painel"></div>`;
     U.$$('.abas button', main).forEach((b) => b.addEventListener('click', () => { location.hash = `#/m/${m.id}/${b.dataset.aba}`; }));
     const painel = U.$('.painel', main);
-    if (aba === 'decks') abaDecks(m, painel);
-    else if (aba === 'questoes') limpar = abaQuestoes(m, painel, params);
+    if (aba === 'questoes') limpar = abaQuestoes(m, painel, params);
     else if (aba === 'desempenho') abaDesempenho(m, painel);
-    else abaResumos(m, painel);
+    else if (aba === 'resumo') abaResumoRapido(m, painel);
+    else if (aba === 'glossario') abaGlossario(m, painel, params);
+    else abaAulas(m, painel);
   }
 
   const porSemana = (itens) => {
@@ -142,6 +150,69 @@
     if (!grupos.length) { el.innerHTML = '<p class="vazio">Sem resumos ainda.</p>'; return; }
     el.innerHTML = grupos.map(([n, rs]) => `<div class="semana-bloco"><h3>${esc(U.nomeSemana(m, n))}</h3>
       <ul class="lista-itens">${rs.map((r) => `<li><a href="#/r/${esc(r.id)}"><span>${esc(r.titulo)} <span class="muted peq">· ${esc(r.topico)}</span> ${tagFonte(r.fonte)}</span>${s.resumos[r.id] ? '<span class="lido">✓ lido</span>' : ''}</a></li>`).join('')}</ul></div>`).join('');
+  }
+
+  // Aulas: o deck da matéria inteira, com entrada por aula.
+  function abaAulas(m, el) {
+    if (!(m.aulas || []).length) return abaDecks(m, el);
+    const info = Deck.inicioDasAulas(m);
+    const pos = P.lerPosicaoAula(m.id);
+    const aulas = m.aulas.slice().sort((a, b) => a.semana - b.semana);
+    const animacoes = new Map((m.decks || []).map((d) => [d.id, d]));
+    el.innerHTML = `<div class="aula-play">
+        <div><span class="eyebrow">Matéria inteira · ${aulas.length} aulas · ${info.contagem} slides</span>
+          <h2>Assistir a ${esc(m.curto)} do começo ao fim</h2>
+          <p>Abre em tela cheia. As animações tocam sozinhas; clique ou <kbd>→</kbd> para adiantar, <kbd>←</kbd> volta, <kbd>I</kbd> mostra o índice, <kbd>Esc</kbd> sai.</p></div>
+        <div class="linha">
+          ${pos && pos.i > 0 && pos.i < info.total - 1 ? `<a class="btn prim grande" href="#/aula/${esc(m.id)}?s=${pos.i}">▶ Continuar do slide ${pos.i + 1}</a><a class="btn grande" href="#/aula/${esc(m.id)}">Do início</a>`
+            : `<a class="btn prim grande" href="#/aula/${esc(m.id)}">▶ Começar</a>`}
+        </div>
+      </div>
+      <ol class="lista-aulas">${aulas.map((a, k) => {
+        const ini = info.inicio[a.semana] || 0;
+        const anims = a.slides.filter((s) => s.deck && animacoes.has(s.deck)).map((s) => animacoes.get(s.deck));
+        const nSlides = a.slides.filter((s) => !s.deck).length + anims.reduce((x, d) => x + d.slides.length, 0);
+        return `<li><a class="card card-link" href="#/aula/${esc(m.id)}?s=${ini}">
+          <span class="num">${String(k + 1).padStart(2, '0')}</span>
+          <span class="corpo-aula"><span class="muted peq">${esc(U.nomeSemana(m, a.semana).split(' — ')[0])} · ${nSlides} slides</span>
+            <b>${esc(a.titulo)}</b>
+            ${anims.length ? `<span class="muted peq">Animações: ${anims.map((d) => esc(d.titulo)).join(' · ')}</span>` : ''}</span>
+          <span class="ir">▶</span></a></li>`;
+      }).join('')}</ol>`;
+  }
+
+  // Resumo rápido: uma ficha por aula.
+  function abaResumoRapido(m, el) {
+    const aulas = (m.aulas || []).filter((a) => a.resumo).sort((a, b) => a.semana - b.semana);
+    if (!aulas.length) { el.innerHTML = '<p class="vazio">O resumo rápido desta matéria ainda não está pronto.</p>'; return; }
+    const info = Deck.inicioDasAulas(m);
+    el.innerHTML = `<p class="muted">O essencial de cada aula numa ficha. Para ver com calma, abra a aula.</p>
+      <div class="fichas">${aulas.map((a, k) => `<section class="ficha">
+        <div class="ficha-cab"><span class="eyebrow">Aula ${String(k + 1).padStart(2, '0')} · ${esc(U.semanaCurta(m, a.semana))}</span><h3>${esc(a.titulo)}</h3></div>
+        <ul>${a.resumo.pontos.map((p) => `<li>${p}</li>`).join('')}</ul>
+        ${a.resumo.chave ? `<div class="key">${a.resumo.chave}</div>` : ''}
+        ${a.resumo.pegadinha ? `<div class="trap"><h4>Pegadinha</h4><p>${a.resumo.pegadinha}</p></div>` : ''}
+        <a class="btn peq" href="#/aula/${esc(m.id)}?s=${info.inicio[a.semana] || 0}">▶ Ver a aula</a>
+      </section>`).join('')}</div>`;
+    U.$$('.ficha', el).forEach((f) => Glos.marcar(f, m));
+  }
+
+  // Glossário da matéria, com busca.
+  function abaGlossario(m, el, params) {
+    const gs = (m.glossario || []).slice().sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
+    if (!gs.length) { el.innerHTML = '<p class="vazio">O glossário desta matéria ainda não está pronto.</p>'; return; }
+    el.innerHTML = `<div class="filtros"><div class="campo" style="flex:1;max-width:420px"><label for="g-busca">Buscar termo</label><input type="text" id="g-busca" placeholder="ex.: ${esc(gs[0].termo)}" value="${esc(params.q || '')}"></div></div>
+      <dl class="glossario">${gs.map((g) => `<div class="g-item" data-busca="${esc((g.termo + ' ' + (g.sinonimos || []).join(' ') + ' ' + g.def).toLocaleLowerCase('pt-BR'))}"><dt>${esc(g.termo)}${(g.sinonimos || []).length ? ` <span class="muted peq">(${esc(g.sinonimos.join(', '))})</span>` : ''}</dt><dd>${esc(g.def)}</dd></div>`).join('')}</dl>
+      <p class="vazio" hidden>Nenhum termo encontrado.</p>`;
+    const inp = U.$('#g-busca', el);
+    const filtrar = () => {
+      const q = inp.value.trim().toLocaleLowerCase('pt-BR');
+      let n = 0;
+      U.$$('.g-item', el).forEach((x) => { const ok = !q || x.dataset.busca.includes(q); x.hidden = !ok; if (ok) n++; });
+      U.$('.vazio', el).hidden = n > 0;
+    };
+    inp.addEventListener('input', filtrar);
+    filtrar();
   }
 
   function abaDecks(m, el) {
@@ -240,7 +311,7 @@
       else if (b.dataset.acao === 'ant') { mostrar(i - 1); area.scrollIntoView({ block: 'start' }); }
     });
     function tecla(ev) {
-      if (ev.target.closest('input, textarea, select')) return;
+      if (ev.target.closest?.('input, textarea, select')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const k = ev.key.toLowerCase();
       if (k === 'n') { mostrar(i + 1); return; }

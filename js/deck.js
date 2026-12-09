@@ -1,11 +1,14 @@
-/* Motor dos decks: cada deck vira uma aula em slides 16:9 (1280 × 720, em escala).
-   Capa e fecho ("Para fixar") são gerados a partir dos dados; os slides de conteúdo vêm de deck.slides.
+/* Apresentação: os decks abrem direto em tela inteira, como uma aula.
+   - Só o slide (1280 × 720 em escala). Controles discretos no canto, que somem enquanto ninguém mexe.
+   - As animações tocam sozinhas; clicar (ou →, espaço) adianta um passo e, no fim do slide, passa de slide.
+   - Dois formatos: um deck de tópico (Deck.montar) e a matéria inteira, aula por aula (Deck.materia).
    Passos declarativos: data-s="n" (aparece), data-s-out="n" (some), data-s-cls="n:classe m:outra". */
 (function () {
   'use strict';
   const { esc } = U;
   const LARG = 1280, ALT = 720;
   const FONTE = 23, FONTE_MIN = 12.5; // fonte do corpo: começa grande (como num projetor) e diminui até caber
+  const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function nums(attr, el) {
     return U.$$(`[${attr}]`, el).flatMap((x) => {
@@ -17,7 +20,7 @@
   }
   function totalPassos(el, slide) {
     const declarados = [...nums('data-s', el), ...nums('data-s-out', el), ...nums('data-s-cls', el)];
-    return Math.max(0, slide.passos || 0, ...declarados);
+    return Math.max(0, (slide && slide.passos) || 0, ...declarados);
   }
   function aplicar(el, p) {
     U.$$('[data-s]', el).forEach((x) => x.classList.toggle('on', p >= parseInt(x.getAttribute('data-s'), 10)));
@@ -28,7 +31,6 @@
         return { n: parseInt(n, 10), cls: cls.join(':') };
       });
       // "2:hl" liga hl no passo 2; "4:-hl" desliga no passo 4; "2:hl.forte" liga as duas.
-      // Para cada classe vale o par de maior passo <= p que a menciona.
       const estado = new Map();
       for (const q of pares.slice().sort((a, b) => a.n - b.n)) {
         const tira = q.cls.startsWith('-');
@@ -42,74 +44,133 @@
   }
 
   const dois = (n) => String(n).padStart(2, '0');
-  const semTags = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim().length : 0);
 
-  function montar(deck, m, el, opts = {}) {
-    const n = deck.slides.length;
-    const total = n + 2; // capa + conteúdo + fecho
-    let i = Math.min(Math.max(0, opts.slide || 0), total - 1);
-    let p = 0;
-    let max = 0;
-    let auto = null;
-    let slideNoEndereco = i;
+  // ---------- sequências de slides ----------
+  // Cada item: { tipo, html (já montado), deck?, s? (slide de dados), k? (índice no deck), secao, titulo }
+  function slidesDeDeck(deck, extra) {
+    return deck.slides.map((s, k) => Object.assign({ tipo: 'conteudo', deck, s, k, titulo: s.titulo || '' }, extra || {}));
+  }
+
+  function seqDeck(deck, m) {
     const semana = U.semanaCurta(m, deck.semana);
-    const nomeSemana = U.nomeSemana(m, deck.semana);
+    const secao = deck.topico || m.curto;
+    return [
+      { tipo: 'capa', titulo: 'Capa', secao, kicker: `Aula · ${m.curto}`, num: semana.replace(/^S(?=\d)/, ''), h1: deck.titulo, sub: deck.descricao || '',
+        topicos: deck.slides.map((s) => s.titulo || ''), rodape: [`${m.professor || ''} · ${m.nome}`, `${U.nomeSemana(m, deck.semana)} · ${deck.slides.length} slides`] },
+      ...slidesDeDeck(deck, { secao, rodapeDir: `${m.professor || m.curto} · ${semana}` }),
+      { tipo: 'fim', titulo: 'Fim', secao, m, deck }
+    ];
+  }
 
-    el.innerHTML = `
-      <div class="migalha"><a href="#/">Início</a> › <a href="#/m/${esc(m.id)}/decks">${esc(m.curto)}</a> › Aulas</div>
-      ${deck.css ? `<style>${deck.css}</style>` : ''}
-      <div class="deck aula ${esc(deck.id)}">
-        <div class="aula-cab">
-          <h1>${esc(deck.titulo)}</h1>
-          <span class="tag">${esc(semana)} · ${esc(deck.topico || '')}</span>
+  function seqMateria(m) {
+    const aulas = (m.aulas || []).slice().sort((a, b) => a.semana - b.semana);
+    const decks = new Map((m.decks || []).map((d) => [d.id, d]));
+    const seq = [{ tipo: 'capa', titulo: 'Capa', secao: m.curto, kicker: `Matéria inteira · ${m.professor || ''}`, num: '', h1: m.nome,
+      sub: `${aulas.length} aulas, do começo ao fim. As animações tocam sozinhas; clique para adiantar.`,
+      topicos: aulas.map((a) => a.titulo), rodape: ['Inteli · Ciência da Computação · Módulo 8', 'Use ← → para navegar · I abre o índice'] }];
+    aulas.forEach((a, ia) => {
+      const semana = U.semanaCurta(m, a.semana);
+      const secao = `Aula ${dois(ia + 1)} · ${a.titulo}`;
+      const proprios = [];
+      for (const s of a.slides) {
+        if (s.deck) { const d = decks.get(s.deck); if (d) proprios.push(...slidesDeDeck(d, { secao, aula: a, rodapeDir: `${m.professor || m.curto} · ${semana}` })); }
+        else proprios.push({ tipo: 'conteudo', s, k: 0, titulo: s.titulo || '', secao, aula: a, rodapeDir: `${m.professor || m.curto} · ${semana}` });
+      }
+      seq.push({ tipo: 'secao', titulo: a.titulo, secao, aula: a, kicker: `Aula ${dois(ia + 1)} de ${dois(aulas.length)} · ${semana}`, num: dois(ia + 1), h1: a.titulo,
+        topicos: proprios.map((x) => x.titulo).filter(Boolean), rodape: [`${m.professor || ''} · ${m.curto}`, `${U.nomeSemana(m, a.semana)} · ${proprios.length} slides`] });
+      seq.push(...proprios);
+      if (a.resumo) seq.push({ tipo: 'fixar', titulo: 'Para fixar', secao, aula: a, resumo: a.resumo, rodapeDir: `${m.professor || m.curto} · ${semana}` });
+    });
+    seq.push({ tipo: 'fim', titulo: 'Fim', secao: m.curto, m });
+    return seq;
+  }
+
+  // ---------- HTML de cada tipo ----------
+  function htmlCapa(it) {
+    return `<div class="kicker">${esc(it.kicker)}</div>
+      ${it.num ? `<div class="num-aula">${esc(it.num)}</div>` : ''}
+      <h1>${esc(it.h1)}</h1>
+      ${it.sub ? `<p class="sub">${esc(it.sub)}</p>` : ''}
+      <div class="topicos">${it.topicos.slice(0, 18).map((t, k) => `<span><b>${dois(k + 1)}</b>${esc(t)}</span>`).join('')}${it.topicos.length > 18 ? `<span>+ ${it.topicos.length - 18}</span>` : ''}</div>
+      <div class="profs"><span>${esc(it.rodape[0])}</span><span>${esc(it.rodape[1])}</span></div>`;
+  }
+  function rodape(num, it, m) {
+    return `<div class="rodape"><span>${esc(num)} · ${esc(it.secao || m.curto)}</span><span>${esc(it.rodapeDir || m.curto)}</span></div>`;
+  }
+  function htmlConteudo(it, m, num) {
+    return `<div class="kicker">${esc(it.secao || m.curto)}</div>
+      ${it.s.titulo ? `<h2>${esc(it.s.titulo)}</h2>` : ''}
+      <div class="corpo deck-corpo">${it.s.html}</div>
+      ${rodape(num, it, m)}`;
+  }
+  function htmlFixar(it, m, num) {
+    const r = it.resumo;
+    return `<div class="kicker">Para fixar · ${esc(it.secao)}</div>
+      <h2>O que levar desta aula para a prova</h2>
+      <div class="corpo"><div class="fecho">
+        <ol class="revisao">${r.pontos.map((p, k) => `<li data-s="${k + 1}">${p}</li>`).join('')}</ol>
+        <div class="fecho-lado">
+          ${r.chave ? `<div class="key" data-s="${r.pontos.length + 1}">${r.chave}</div>` : ''}
+          ${r.pegadinha ? `<div class="trap" data-s="${r.pontos.length + 2}"><h4>Pegadinha</h4><p>${r.pegadinha}</p></div>` : ''}
         </div>
-        <div class="aula-tela" tabindex="0" aria-roledescription="apresentação" aria-label="Aula: ${esc(deck.titulo)}. Use as setas para avançar.">
-          <section class="slide" aria-live="polite"></section>
-          <div class="aula-prog" aria-hidden="true"></div>
-        </div>
-        <div class="aula-controles">
-          <div class="linha">
-            <button class="btn" data-acao="ant" aria-label="Voltar">← Voltar</button>
-            <button class="btn prim" data-acao="prox" aria-label="Avançar">Avançar →</button>
-            <button class="btn" data-acao="auto" aria-pressed="false">⏵ Automático</button>
-            <button class="btn" data-acao="rever">↺ Rever slide</button>
-            <button class="btn" data-acao="tela">⛶ Tela cheia</button>
-          </div>
-          <span class="contador"></span>
-        </div>
-        <nav class="aula-indice" aria-label="Slides da aula">
-          <button data-k="0" title="Capa">Capa</button>
-          ${deck.slides.map((s, k) => `<button data-k="${k + 1}" title="${esc(s.titulo || '')}">${dois(k + 1)}</button>`).join('')}
-          <button data-k="${total - 1}" title="Para fixar">Fim</button>
-        </nav>
-        <aside class="aula-notas" hidden><span class="lbl">Fala do professor</span><div class="notas-txt"></div></aside>
-        <p class="muted peq">Atalhos: <kbd>→</kbd> ou <kbd>espaço</kbd> avança, <kbd>←</kbd> volta, <kbd>Home</kbd>/<kbd>End</kbd> capa/fim, <kbd>F</kbd> tela cheia.</p>
+      </div></div>
+      ${rodape(num, it, m)}`;
+  }
+  function htmlFim(it, m) {
+    const nq = (m.questoes || []).length;
+    return `<div class="kicker">Fim · ${esc(m.curto)}</div>
+      <h1>${it.deck ? 'Fim desta animação' : 'Fim da matéria'}</h1>
+      <p class="sub">${it.deck ? esc(it.deck.titulo) : 'Agora, teste o que ficou.'}</p>
+      <div class="fim-links">
+        ${nq ? `<a href="#/m/${esc(m.id)}/questoes">Treinar as ${nq} questões de ${esc(m.curto)} →</a>` : ''}
+        <a href="#/m/${esc(m.id)}/resumo">Resumo rápido por aula →</a>
+        <a href="#/m/${esc(m.id)}/glossario">Glossário →</a>
+        <a href="#/m/${esc(m.id)}">Voltar para ${esc(m.curto)} →</a>
       </div>`;
+  }
 
-    const tela = U.$('.aula-tela', el);
+  // ---------- o apresentador ----------
+  function apresentar(seq, m, el, opts) {
+    const total = seq.length;
+    let i = Math.min(Math.max(0, opts.slide || 0), total - 1);
+    let p = 0, max = 0, timer = null, slideNoEndereco = i;
+    const rota = opts.rota; // ex.: '#/aula/programacao'
+    el.dataset.titulo = opts.titulo || m.curto;
+    const cssDecks = [...new Set(seq.filter((x) => x.deck && x.deck.css).map((x) => x.deck))].map((d) => d.css).join('\n');
+
+    el.innerHTML = `${cssDecks ? `<style>${cssDecks}</style>` : ''}
+      <div class="apres" tabindex="-1" role="region" aria-roledescription="apresentação" aria-label="${esc(opts.titulo || m.curto)}">
+        <section class="slide" aria-live="polite"></section>
+        <div class="apres-hud">
+          <button type="button" data-acao="ant" title="Slide anterior (←)">←</button>
+          <button type="button" data-acao="indice" title="Índice (I)">☰ <span class="hud-num"></span></button>
+          <button type="button" data-acao="prox" title="Adiantar (→ ou clique)">→</button>
+          <button type="button" data-acao="tela" title="Tela cheia (F)">⛶</button>
+          <a href="${esc(opts.sair)}" title="Sair (Esc)">✕</a>
+        </div>
+        <div class="apres-prog" aria-hidden="true"><span></span></div>
+        <nav class="apres-indice" hidden aria-label="Índice dos slides"></nav>
+      </div>`;
+    const apres = U.$('.apres', el);
     const slide = U.$('.slide', el);
-    const prog = U.$('.aula-prog', el);
-    const notas = U.$('.aula-notas', el);
-    const notasTxt = U.$('.notas-txt', el);
-    const contador = U.$('.contador', el);
-    const botoesIdx = U.$$('.aula-indice button', el);
-    const btnAuto = U.$('[data-acao=auto]', el);
+    const prog = U.$('.apres-prog > span', el);
+    const hudNum = U.$('.hud-num', el);
+    const indiceEl = U.$('.apres-indice', el);
+    document.body.classList.add('em-apresentacao');
 
-    // ---------- escala: o slide tem 1280 × 720 e é reduzido para caber ----------
+    // ---------- escala ----------
     let fluido = false;
     function escala() {
-      const cheia = document.fullscreenElement === tela;
-      const w = tela.clientWidth;
-      fluido = !cheia && w < 720;
-      tela.classList.toggle('fluido', fluido);
+      const w = apres.clientWidth, h = apres.clientHeight;
+      fluido = w < 700 && h > w;
+      apres.classList.toggle('fluido', fluido);
       if (fluido) { slide.style.transform = ''; slide.style.left = ''; slide.style.top = ''; return; }
-      const h = cheia ? tela.clientHeight : w * ALT / LARG;
       const k = Math.min(w / LARG, h / ALT);
       slide.style.transform = `scale(${k})`;
       slide.style.left = Math.max(0, (w - LARG * k) / 2) + 'px';
       slide.style.top = Math.max(0, (h - ALT * k) / 2) + 'px';
     }
-    // Diminui a fonte do corpo do slide até o conteúdo caber; se ainda sobrar, aplica zoom no corpo.
     function caber() {
       const corpo = U.$('.corpo', slide);
       if (!corpo) return;
@@ -119,157 +180,175 @@
       let f = FONTE;
       corpo.style.fontSize = f + 'px';
       while (estoura() && f > FONTE_MIN) { f -= 0.5; corpo.style.fontSize = f + 'px'; }
-      if (estoura()) {
-        const z = Math.max(0.55, Math.min(corpo.clientHeight / corpo.scrollHeight, corpo.clientWidth / corpo.scrollWidth));
-        corpo.style.zoom = z.toFixed(3);
-      }
+      if (estoura()) corpo.style.zoom = Math.max(0.55, Math.min(corpo.clientHeight / corpo.scrollHeight, corpo.clientWidth / corpo.scrollWidth)).toFixed(3);
     }
 
-    // ---------- montagem de cada tipo de slide ----------
-    const rodape = (num) => `<div class="rodape"><span>${num} · ${esc(deck.titulo)}</span><span>${esc(m.professor || m.curto)} · ${esc(semana)}</span></div>`;
-
-    function htmlCapa() {
-      return `<div class="kicker">Aula · ${esc(m.curto)}</div>
-        <div class="num-aula">${esc(semana.replace(/^S(?=\d)/, ''))}</div>
-        <h1>${esc(deck.titulo)}</h1>
-        ${deck.descricao ? `<p class="sub">${esc(deck.descricao)}</p>` : ''}
-        <div class="topicos">${deck.slides.map((s, k) => `<span><b>${dois(k + 1)}</b>${esc(s.titulo || '')}</span>`).join('')}</div>
-        <div class="profs"><span>${esc(m.professor || '')} · ${esc(m.nome)}</span><span>${esc(nomeSemana)} · ${n} slides</span></div>`;
-    }
-    function htmlConteudo(s, k) {
-      return `<div class="kicker">${esc(deck.topico || m.curto)} · ${dois(k + 1)}/${dois(n)}</div>
-        ${s.titulo ? `<h2>${esc(s.titulo)}</h2>` : ''}
-        <div class="corpo deck-corpo">${s.html}</div>
-        ${rodape(dois(k + 1))}`;
-    }
-    function htmlFecho() {
-      const links = [
-        (m.questoes || []).length ? `<a href="#/m/${esc(m.id)}/questoes">Treinar as questões de ${esc(m.curto)} →</a>` : '',
-        `<a href="#/m/${esc(m.id)}/resumos">Ler os resumos de ${esc(m.curto)} →</a>`,
-        `<a href="#/m/${esc(m.id)}/decks">Escolher outra aula →</a>`
-      ].join('');
-      return `<div class="kicker">Para fixar · ${esc(deck.topico || m.curto)}</div>
-        <h2>O que esta aula mostrou, em ${n} slides</h2>
-        <div class="corpo"><div class="fecho">
-          <ol class="revisao">${deck.slides.map((s) => `<li>${esc(s.titulo || semTags(s.html).slice(0, 80))}</li>`).join('')}</ol>
-          <div class="chave"><span class="lbl">Próximo passo</span>${deck.descricao ? `<p style="margin:.2em 0 .6em">${esc(deck.descricao)}</p>` : ''}${links}</div>
-        </div></div>
-        ${rodape('FIM')}`;
-    }
-
+    // ---------- desenho ----------
     function desenhar(irParaFim) {
-      const tipo = i === 0 ? 'capa' : i === total - 1 ? 'fecho' : 'conteudo';
-      const s = tipo === 'conteudo' ? deck.slides[i - 1] : null;
-      slide.className = 'slide ' + (tipo === 'capa' ? 'capa' : (i % 2 ? '' : 'par'));
-      slide.innerHTML = tipo === 'capa' ? htmlCapa() : tipo === 'fecho' ? htmlFecho() : htmlConteudo(s, i - 1);
-      // SVG solto no corpo ganha um cartão branco, como as figuras da aula
-      U.$$('.corpo > svg', slide).forEach((svg) => {
-        const f = document.createElement('div'); f.className = 'fig';
-        svg.replaceWith(f); f.appendChild(svg);
-      });
-      if (s && s.notas) { notasTxt.innerHTML = s.notas; notas.hidden = false; }
-      else { notasTxt.innerHTML = ''; notas.hidden = true; }
-      max = s ? Math.max(totalPassos(slide, s), totalPassos(notasTxt, {})) : 0;
-      // mede com tudo visível (o tamanho final) e depois volta ao passo certo
-      aplicar(slide, max); aplicar(notasTxt, max);
-      caber();
-      p = irParaFim ? max : 0;
-      aplicar(slide, p); aplicar(notasTxt, p);
+      pararTimer();
+      const it = seq[i];
+      const num = dois(seq.slice(0, i + 1).filter((x) => x.tipo === 'conteudo' || x.tipo === 'fixar').length);
+      const ehCapa = it.tipo === 'capa' || it.tipo === 'secao';
+      slide.className = 'slide ' + (ehCapa ? 'capa' : it.tipo === 'fim' ? 'capa fim' : (i % 2 ? '' : 'par')) + (it.deck ? ' ' + it.deck.id : '');
+      slide.innerHTML = ehCapa ? htmlCapa(it) : it.tipo === 'fim' ? htmlFim(it, m) : it.tipo === 'fixar' ? htmlFixar(it, m, num) : htmlConteudo(it, m, num);
+      // SVG solto no corpo ganha um cartão branco
+      U.$$('.corpo > svg', slide).forEach((svg) => { const f = document.createElement('div'); f.className = 'diagram'; svg.replaceWith(f); f.appendChild(svg); });
+      if (window.Glos) Glos.marcar(U.$('.corpo', slide), m);
+      max = it.tipo === 'conteudo' || it.tipo === 'fixar' ? totalPassos(slide, it.s) : 0;
+      aplicar(slide, max); caber();               // mede com tudo visível
+      p = irParaFim || reduzido() ? max : 0;
+      aplicar(slide, p);
       rodarScripts();
       atualizar();
+      if (p < max) agendar();
     }
     function rodarScripts() {
-      const s = deck.slides[i - 1];
-      if (!s) return;
-      try { if (typeof s.script === 'function') s.script(slide, p); } catch (e) { console.error('Erro no script do slide', e); }
-      try { if (typeof deck.script === 'function') deck.script(slide, p, i - 1); } catch (e) { console.error('Erro no script do deck', e); }
+      const it = seq[i];
+      if (it.tipo !== 'conteudo') return;
+      try { if (typeof it.s.script === 'function') it.s.script(slide, p); } catch (e) { console.error('Erro no script do slide', e); }
+      try { if (it.deck && typeof it.deck.script === 'function') it.deck.script(slide, p, it.k); } catch (e) { console.error('Erro no script do deck', e); }
     }
     function atualizar() {
-      const rot = i === 0 ? 'Capa' : i === total - 1 ? 'Para fixar' : `Slide ${i} de ${n}`;
-      contador.textContent = rot + (max ? ` · passo ${p} de ${max}` : '');
-      botoesIdx.forEach((b) => { const at = Number(b.dataset.k) === i; b.classList.toggle('atual', at); if (at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-      const frac = (i + (max ? p / max : 1)) / total;
-      prog.style.width = (Math.min(1, frac) * 100).toFixed(1) + '%';
-      U.$('[data-acao=ant]', el).disabled = i === 0 && p === 0;
-      const fim = i === total - 1;
-      U.$('[data-acao=prox]', el).disabled = fim;
-      U.$('[data-acao=rever]', el).disabled = !max;
-      if (fim) { P.deckVisto(deck.id); pararAuto(); }
-      // o endereço guarda o slide atual (só quando o slide muda: o navegador limita replaceState em série)
-      if (i !== slideNoEndereco) { slideNoEndereco = i; try { history.replaceState(null, '', `#/deck/${deck.id}${i ? '?s=' + i : ''}`); } catch (e) {} }
-    }
-    function irPasso(np) { p = np; aplicar(slide, p); aplicar(notasTxt, p); rodarScripts(); atualizar(); }
-    function prox() {
-      if (p < max) irPasso(p + 1);
-      else if (i < total - 1) { i++; desenhar(false); }
-    }
-    function ant() {
-      if (p > 0) irPasso(p - 1);
-      else if (i > 0) { i--; desenhar(true); }
-    }
-    function irSlide(k) { i = Math.max(0, Math.min(total - 1, k)); desenhar(false); }
-    function pararAuto() { if (auto) { clearInterval(auto); auto = null; } btnAuto.setAttribute('aria-pressed', 'false'); btnAuto.textContent = '⏵ Automático'; }
-    function alternarAuto() {
-      if (auto) return pararAuto();
-      btnAuto.setAttribute('aria-pressed', 'true'); btnAuto.textContent = '⏸ Pausar';
-      auto = setInterval(prox, 2200);
-    }
-    function telaCheia() {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (tela.requestFullscreen) tela.requestFullscreen();
+      hudNum.textContent = `${i + 1}/${total}`;
+      prog.style.width = (((i + (max ? p / max : 1)) / total) * 100).toFixed(2) + '%';
+      U.$('[data-acao=ant]', el).disabled = i === 0;
+      U.$('[data-acao=prox]', el).disabled = i === total - 1;
+      if (opts.aoMudar) opts.aoMudar(i, total);
+      if (i === total - 1 && opts.aoTerminar) opts.aoTerminar();
+      if (i !== slideNoEndereco) { slideNoEndereco = i; try { history.replaceState(null, '', `${rota}${i ? '?s=' + i : ''}`); } catch (e) {} }
     }
 
-    el.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-acao], .aula-indice button');
-      if (!b) return;
-      if (b.dataset.k !== undefined) return irSlide(Number(b.dataset.k));
-      const a = b.dataset.acao;
-      if (a === 'prox') prox();
-      else if (a === 'ant') ant();
-      else if (a === 'auto') alternarAuto();
-      else if (a === 'rever') irPasso(0);
-      else if (a === 'tela') telaCheia();
+    // ---------- animação automática ----------
+    // O próximo passo espera o tempo de ler o que o passo atual acabou de mostrar.
+    function espera(passoAtual) {
+      let chars;
+      if (passoAtual === 0) {
+        // o que já está visível: o título e o corpo menos o que ainda vai aparecer
+        const corpo = U.$('.corpo', slide);
+        const escondido = U.$$('[data-s]', corpo || slide).filter((x) => !x.parentElement.closest('[data-s]')).reduce((a, x) => a + txt(x), 0);
+        chars = Math.min(110, Math.max(0, txt(corpo) - escondido) + txt(U.$('h2', slide)) / 2);
+      } else chars = U.$$(`[data-s="${passoAtual}"]`, slide).reduce((a, x) => a + txt(x), 0);
+      return Math.max(900, Math.min(4800, 750 + chars * 28));
+    }
+    function agendar() {
+      pararTimer();
+      if (p >= max) return;
+      timer = setTimeout(() => { irPasso(p + 1); agendar(); }, espera(p));
+    }
+    function pararTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function irPasso(np) { p = np; aplicar(slide, p); rodarScripts(); atualizar(); }
+
+    function prox() {
+      if (p < max) { irPasso(p + 1); agendar(); }   // adianta um passo e segue tocando
+      else if (i < total - 1) { i++; desenhar(false); }
+    }
+    function ant() { if (i > 0) { i--; desenhar(true); } }
+    function irSlide(k) { i = Math.max(0, Math.min(total - 1, k)); fecharIndice(); desenhar(false); }
+    function fimDoSlide() { pararTimer(); if (p < max) irPasso(max); }
+    function rever() { irPasso(0); agendar(); }
+
+    // ---------- índice ----------
+    function abrirIndice() {
+      let secao = null, html = '';
+      seq.forEach((it, k) => {
+        if (it.secao !== secao && (it.tipo === 'secao' || k === 0 || it.tipo === 'capa')) { secao = it.secao; html += `<h3>${esc(it.tipo === 'capa' ? m.curto : it.secao)}</h3>`; }
+        else if (it.secao !== secao) { secao = it.secao; html += `<h3>${esc(it.secao)}</h3>`; }
+        html += `<button type="button" data-k="${k}" class="${k === i ? 'atual' : ''}"><b>${k + 1}</b>${esc(it.tipo === 'secao' ? 'Capa da aula' : it.titulo || it.tipo)}</button>`;
+      });
+      indiceEl.innerHTML = `<div class="ind-cab"><span class="lbl">Índice</span><button type="button" data-acao="fechar-indice">Fechar (Esc)</button></div><div class="ind-lista">${html}</div>`;
+      indiceEl.hidden = false;
+      const atual = U.$('.atual', indiceEl); if (atual) atual.scrollIntoView({ block: 'center' });
+    }
+    function fecharIndice() { indiceEl.hidden = true; }
+
+    // ---------- eventos ----------
+    let hudTimer = null;
+    function mostrarHud() { apres.classList.add('hud-on'); clearTimeout(hudTimer); hudTimer = setTimeout(() => apres.classList.remove('hud-on'), 2200); }
+    apres.addEventListener('mousemove', mostrarHud);
+    apres.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-acao], [data-k]');
+      if (b) {
+        ev.stopPropagation();
+        if (b.dataset.k !== undefined) return irSlide(Number(b.dataset.k));
+        const a = b.dataset.acao;
+        if (a === 'prox') prox(); else if (a === 'ant') ant();
+        else if (a === 'indice') { if (indiceEl.hidden) abrirIndice(); else fecharIndice(); }
+        else if (a === 'fechar-indice') fecharIndice();
+        else if (a === 'tela') telaCheia();
+        return;
+      }
+      if (!indiceEl.hidden || ev.target.closest('a, input, select, textarea, label, .glos, .apres-hud')) return;
+      prox(); // clique em qualquer lugar do slide adianta
     });
-    // clique na metade direita do slide avança; na esquerda, volta (fora de links e controles)
-    tela.addEventListener('click', (ev) => {
-      if (ev.target.closest('a, button, input, select, textarea, label')) return;
-      const r = tela.getBoundingClientRect();
-      if (ev.clientX - r.left > r.width * 0.35) prox(); else ant();
-    });
-    let x0 = null;
-    tela.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; }, { passive: true });
-    tela.addEventListener('touchend', (ev) => {
+    let x0 = null, y0 = null;
+    apres.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+    apres.addEventListener('touchend', (ev) => {
       if (x0 === null) return;
-      const dx = ev.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) { if (dx < 0) prox(); else ant(); }
+      const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ev.preventDefault(); if (dx < 0) { if (i < total - 1) { i++; desenhar(false); } } else ant(); }
     });
+    function telaCheia() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (apres.requestFullscreen) apres.requestFullscreen().catch(() => {});
+    }
     function tecla(ev) {
-      if (ev.target.closest('input, textarea, select')) return;
+      if (ev.target.closest?.('input, textarea, select')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const k = ev.key;
-      if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !ev.target.closest('button'))) { ev.preventDefault(); prox(); }
-      else if (k === 'ArrowLeft' || k === 'PageUp') { ev.preventDefault(); ant(); }
+      if (k === 'Escape') { if (!indiceEl.hidden) { fecharIndice(); ev.preventDefault(); } else if (!document.fullscreenElement) location.hash = opts.sair; return; }
+      if (!indiceEl.hidden && k !== 'i' && k !== 'I') return;
+      if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { ev.preventDefault(); prox(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { ev.preventDefault(); ant(); }
+      else if (k === 'ArrowDown') { ev.preventDefault(); fimDoSlide(); }
+      else if (k === 'ArrowUp' || k === 'r' || k === 'R') { ev.preventDefault(); rever(); }
       else if (k === 'Home') { ev.preventDefault(); irSlide(0); }
       else if (k === 'End') { ev.preventDefault(); irSlide(total - 1); }
       else if (k === 'f' || k === 'F') { ev.preventDefault(); telaCheia(); }
+      else if (k === 'i' || k === 'I') { ev.preventDefault(); if (indiceEl.hidden) abrirIndice(); else fecharIndice(); }
+      else if (/^[1-9]$/.test(k) && opts.saltos) { const alvo = opts.saltos[Number(k) - 1]; if (alvo !== undefined) { ev.preventDefault(); irSlide(alvo); } }
     }
     document.addEventListener('keydown', tecla);
-    const ro = new ResizeObserver(() => { const era = fluido; escala(); if (era !== fluido) desenhar(p === max && max > 0); });
-    ro.observe(tela);
-    const aoMudarTela = () => { escala(); };
-    document.addEventListener('fullscreenchange', aoMudarTela);
+    const ro = new ResizeObserver(() => { const era = fluido; escala(); if (era !== fluido) desenhar(true); });
+    ro.observe(apres);
     escala();
     desenhar(false);
-    // as fontes da web chegam depois: mede de novo quando carregarem
+    mostrarHud();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (slide.isConnected) { const q = p; aplicar(slide, max); caber(); aplicar(slide, q); } });
-    tela.focus({ preventScroll: true });
+    apres.focus({ preventScroll: true });
     return function limpar() {
+      pararTimer(); clearTimeout(hudTimer);
       document.removeEventListener('keydown', tecla);
-      document.removeEventListener('fullscreenchange', aoMudarTela);
       ro.disconnect();
-      pararAuto();
+      document.body.classList.remove('em-apresentacao');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (window.Glos) Glos.esconder();
     };
   }
 
-  window.Deck = { montar, totalPassos, aplicar };
+  // Um deck de tópico.
+  function montar(deck, m, el, opts = {}) {
+    return apresentar(seqDeck(deck, m), m, el, {
+      slide: opts.slide, titulo: deck.titulo, rota: `#/deck/${deck.id}`, sair: opts.sair || `#/m/${m.id}/aulas`,
+      aoTerminar: () => P.deckVisto(deck.id)
+    });
+  }
+  // A matéria inteira, aula por aula.
+  function materia(m, el, opts = {}) {
+    const seq = seqMateria(m);
+    const saltos = seq.map((x, k) => (x.tipo === 'secao' ? k : -1)).filter((k) => k >= 0);
+    return apresentar(seq, m, el, {
+      slide: opts.slide, titulo: m.nome, rota: `#/aula/${m.id}`, sair: `#/m/${m.id}/aulas`, saltos,
+      aoMudar: (i, total) => P.posicaoAula(m.id, i, total),
+      aoTerminar: () => { for (const d of m.decks || []) P.deckVisto(d.id); }
+    });
+  }
+  // Índices úteis para a página da matéria: onde começa cada aula na sequência.
+  function inicioDasAulas(m) {
+    const seq = seqMateria(m);
+    const r = {};
+    seq.forEach((x, k) => { if (x.tipo === 'secao' && r[x.aula.semana] === undefined) r[x.aula.semana] = k; });
+    return { inicio: r, total: seq.length, contagem: seq.filter((x) => x.tipo === 'conteudo').length };
+  }
+
+  window.Deck = { montar, materia, inicioDasAulas, totalPassos, aplicar };
 })();

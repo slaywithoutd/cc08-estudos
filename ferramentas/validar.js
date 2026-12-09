@@ -15,14 +15,21 @@ let erros = 0, avisos = 0;
 const erro = (m) => { erros++; console.log('  ERRO  ' + m); };
 const aviso = (m) => { avisos++; console.log('  aviso ' + m); };
 
-function carregar(arquivo) {
+// Carrega a matéria e, se existirem, data/aulas/<id>.js e data/questoes/<id>.js no mesmo contexto
+// (estes completam window.DATA.<id> com aulas, glossário e as questões novas).
+function carregar(arquivo, extras = []) {
   const ctx = { window: {}, console };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
-  const codigo = fs.readFileSync(arquivo, 'utf8');
-  vm.runInContext(codigo, ctx, { filename: arquivo });
+  for (const a of [arquivo, ...extras]) {
+    if (!fs.existsSync(a)) continue;
+    vm.runInContext(fs.readFileSync(a, 'utf8'), ctx, { filename: a });
+  }
   return ctx.window.DATA || {};
 }
+// Referências a aula, slide, autoestudo ou professor não têm lugar num enunciado de prova.
+const ABSOLUTO = /(?<![\p{L}])(sempre|nunca|jamais|exclusivamente|garante|garantem|elimina|eliminam|impossível|totalmente|completamente|qualquer)(?![\p{L}])/iu;
+const CITA =/(?<![\p{L}])(aulas?|autoestudo|slides?|professora?|prof\.|em sala|visto em|vimos)(?![\p{L}])/iu;
 
 // Checagem simples de tags que precisam fechar.
 function htmlBalanceado(html, onde) {
@@ -52,7 +59,7 @@ for (const id of lista) {
   console.log(`\n== ${id} ==`);
   if (!fs.existsSync(arquivo)) { aviso('arquivo não existe ainda'); continue; }
   let DATA;
-  try { DATA = carregar(arquivo); } catch (e) { erro('não carrega: ' + e.message); continue; }
+  try { DATA = carregar(arquivo, [path.join(raiz, 'data', 'aulas', id + '.js'), path.join(raiz, 'data', 'questoes', id + '.js')]); } catch (e) { erro('não carrega: ' + e.message); continue; }
 
   if (id === 'discursivas') {
     const ds = DATA.discursivas;
@@ -84,7 +91,7 @@ for (const id of lista) {
 
   const m = DATA[id];
   if (!m) { erro(`window.DATA.${id} não definido`); continue; }
-  for (const c of ['id', 'nome', 'curto', 'peso', 'cor', 'semanas', 'resumos', 'decks', 'questoes'])
+  for (const c of ['id', 'nome', 'curto', 'peso', 'cor', 'semanas', 'decks', 'questoes'])
     if (m[c] === undefined) erro(`falta o campo ${c}`);
   if (m.id !== id) erro(`id "${m.id}" diferente do arquivo "${id}"`);
 
@@ -109,8 +116,42 @@ for (const id of lista) {
     if (d.script && typeof d.script !== 'function') erro(`${onde}: script não é função`);
   }
 
+  // ---- aulas (deck da matéria inteira), resumo rápido e glossário ----
+  const decksIds = new Set((m.decks || []).map((d) => d.id));
+  let nSlides = 0;
+  for (const a of m.aulas || []) {
+    const onde = `aula S${a.semana}`;
+    if (!semanasValidas.has(a.semana)) aviso(`${onde}: semana não está em semanas[]`);
+    if (!a.titulo) erro(`${onde}: sem titulo`);
+    if (!Array.isArray(a.slides) || !a.slides.length) { erro(`${onde}: sem slides`); continue; }
+    a.slides.forEach((s, i) => {
+      if (s.deck) { if (!decksIds.has(s.deck)) erro(`${onde} slide ${i + 1}: deck "${s.deck}" não existe`); else nSlides += m.decks.find((d) => d.id === s.deck).slides.length; return; }
+      nSlides++;
+      if (!s.titulo || !s.html) erro(`${onde} slide ${i + 1}: falta titulo ou html`);
+      htmlBalanceado(s.html, `${onde} slide ${i + 1}`);
+      if (s.script && typeof s.script !== 'function') erro(`${onde} slide ${i + 1}: script não é função`);
+      if (/data-s="[^"]*[^0-9"]/.test(s.html || '')) erro(`${onde} slide ${i + 1}: data-s precisa ser número`);
+    });
+    const r = a.resumo;
+    if (!r || !Array.isArray(r.pontos) || r.pontos.length < 3) erro(`${onde}: resumo precisa de pontos (3 ou mais)`);
+    else { r.pontos.forEach((p, i) => htmlBalanceado(p, `${onde} resumo ponto ${i + 1}`)); if (!r.chave) aviso(`${onde}: resumo sem "chave"`); }
+  }
+  if (m.aulas && !m.aulas.length) erro('aulas[] vazio');
+  const termos = new Set();
+  for (const g of m.glossario || []) {
+    if (!g.termo || !g.def) { erro(`glossário: item sem termo/def (${JSON.stringify(g).slice(0, 60)})`); continue; }
+    const k = g.termo.toLowerCase();
+    if (termos.has(k)) erro(`glossário: termo repetido "${g.termo}"`);
+    termos.add(k);
+    if (/<[a-z]/i.test(g.def)) aviso(`glossário "${g.termo}": def deve ser texto puro`);
+    if (g.def.length > 260) aviso(`glossário "${g.termo}": def longa (${g.def.length})`);
+  }
+  if (m.aulas) console.log(`  ${m.aulas.length} aulas · ${nSlides} slides · ${(m.glossario || []).length} termos no glossário`);
+
   const letras = [0, 0, 0, 0, 0];
+  const porFmt = {};
   const porDif = {};
+  let nTexto = 0, nMaisLonga = 0, nAfi = 0; const itensV = {};
   for (const q of m.questoes || []) {
     const onde = q.id || '(questão sem id)';
     idUnico(q.id, onde);
@@ -130,16 +171,43 @@ for (const id of lista) {
     htmlBalanceado(q.enunciado, onde);
     (q.alternativas || []).forEach((a, i) => htmlBalanceado(a, `${onde} alt ${'ABCDE'[i]}`));
     porDif[q.dificuldade] = (porDif[q.dificuldade] || 0) + 1;
+    porFmt[q.formato] = (porFmt[q.formato] || 0) + 1;
+    const txt = [q.enunciado, ...(q.alternativas || [])].join(' ').replace(/<[^>]+>/g, ' ');
+    const c = txt.match(CITA);
+    if (c) aviso(`${onde}: enunciado cita "${c[0]}" (questão deve testar o conteúdo, não lembrar da aula)`);
+    // pistas que deixam acertar sem saber o conteúdo
+    if (Array.isArray(q.alternativas) && q.alternativas.length === 5 && Number.isInteger(q.correta)) {
+      const limpo = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, 'x').replace(/\s+/g, ' ').trim();
+      const L = q.alternativas.map((a) => limpo(a).length);
+      if (q.formato === 'afirmativas') {
+        const verd = (limpo(q.alternativas[q.correta]).match(/\b(IV|V|I{1,3})\b/g) || []);
+        nAfi++; for (const r of verd) itensV[r] = (itensV[r] || 0) + 1;
+      } else if (Math.max(...L) >= 30) {
+        const outras = L.filter((_, i) => i !== q.correta), media = outras.reduce((a, b) => a + b, 0) / 4;
+        const maisLonga = L[q.correta] > Math.max(...outras);
+        nTexto++; if (maisLonga) nMaisLonga++;
+        if (maisLonga && L[q.correta] > 1.2 * media) aviso(`${onde}: a correta é a mais longa (${L[q.correta]} vs média ${Math.round(media)} caracteres): iguale as erradas ou enxugue a certa`);
+        const curtas = outras.filter((x) => x < 0.55 * L[q.correta]).length;
+        if (curtas >= 2) aviso(`${onde}: ${curtas} alternativas erradas têm menos da metade do tamanho da correta`);
+        const absol = q.alternativas.map((a) => ABSOLUTO.test(limpo(a)));
+        const absErradas = absol.filter((x, i) => x && i !== q.correta).length;
+        if (absErradas >= 3 && !absol[q.correta]) aviso(`${onde}: ${absErradas} erradas usam palavra absoluta (sempre/nunca/garante…) e a correta não`);
+      }
+    }
   }
+  if (nTexto >= 5 && nMaisLonga / nTexto > 0.3) aviso(`a correta é a alternativa mais longa em ${nMaisLonga} de ${nTexto} questões de texto (${Math.round(100 * nMaisLonga / nTexto)}%; o acaso daria ~20%)`);
+  if (nAfi >= 4) for (const [r, k] of Object.entries(itensV)) if (k / nAfi > 0.7) aviso(`afirmativas: o item ${r} é verdadeiro em ${k} de ${nAfi} (${Math.round(100 * k / nAfi)}%): varie qual item é verdadeiro`);
+  if (nAfi >= 4) console.log(`  afirmativas: itens verdadeiros ${['I', 'II', 'III', 'IV', 'V'].filter((r) => itensV[r]).map((r) => r + ' ' + itensV[r]).join(', ')} em ${nAfi}`);
   const nq = (m.questoes || []).length;
   if (MINIMO[id] && nq < MINIMO[id]) erro(`só ${nq} questões; mínimo ${MINIMO[id]}`);
   const max = Math.max(...letras), min = Math.min(...letras);
   if (nq >= 10 && max > 2.2 * Math.max(1, min) && max - min > 3) aviso(`gabarito concentrado: A-E = ${letras.join('/')}`);
-  console.log(`  ${m.resumos.length} resumos · ${m.decks.length} decks · ${nq} questões (A-E ${letras.join('/')}; ${Object.entries(porDif).map(([k, v]) => k + ' ' + v).join(', ')})`);
-  resumo.push([id, nq, m.resumos.length, m.decks.length, letras.join('/')]);
+  console.log(`  ${(m.resumos || []).length} resumos · ${m.decks.length} decks · ${nq} questões (A-E ${letras.join('/')}; ${Object.entries(porDif).map(([k, v]) => k + ' ' + v).join(', ')})`);
+  console.log(`  formatos: ${Object.entries(porFmt).map(([k, v]) => k + ' ' + v).join(', ')}`);
+  resumo.push([id, nq, (m.aulas || []).length, m.decks.length, letras.join('/')]);
 }
 
 console.log('\n== Total ==');
-for (const [id, q, r, d] of resumo) console.log(`  ${id.padEnd(12)} ${String(q).padStart(3)} questões ${r !== '' ? `· ${r} resumos · ${d} decks` : 'cenários'}`);
+for (const [id, q, r, d] of resumo) console.log(`  ${id.padEnd(12)} ${String(q).padStart(3)} questões ${r !== '' ? `· ${r} aulas · ${d} decks` : 'cenários'}`);
 console.log(`\n${erros} erro(s), ${avisos} aviso(s)`);
 process.exit(erros ? 1 : 0);

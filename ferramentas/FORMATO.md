@@ -136,3 +136,86 @@ node ferramentas/validar.js
 ```
 
 Mostra contagens por matéria e aponta campos faltando, ids repetidos, alternativas ≠ 5, HTML desbalanceado.
+
+---
+
+# Aulas da matéria inteira, resumo rápido e glossário (`data/aulas/<id>.js`)
+
+Cada matéria tem um deck único, a matéria inteira, dividido por aula (semana). O site monta sozinho a
+capa da matéria, a capa de cada aula e o slide "Para fixar" de cada aula (a partir de `resumo`). O arquivo
+só traz o conteúdo:
+
+```js
+// data/aulas/programacao.js — carregado depois de data/programacao.js
+window.DATA.programacao.aulas = [];
+window.DATA.programacao.aulas.push({
+  semana: 1,                                   // igual a um n de semanas[]
+  titulo: 'Linguagens formais e autômatos',
+  resumo: {                                    // aparece em "Resumo rápido" e no slide "Para fixar"
+    pontos: ['AFD: de cada estado sai exatamente uma transição por símbolo.', '…'],   // 4 a 8, HTML curto permitido
+    chave: 'A frase que resolve a questão mais provável dessa aula.',
+    pegadinha: 'O erro mais comum (opcional).'
+  },
+  slides: [
+    { titulo: 'Um AFD lê a cadeia um símbolo por vez e nunca volta', html: `…` },
+    { deck: 'prog-d-afd' },                    // insere aqui os slides de um deck animado já existente
+    { titulo: '…', html: `…`, script: function (palco, passo) {} }   // script é opcional
+  ]
+});
+window.DATA.programacao.glossario = [
+  { termo: 'AFD', def: 'Autômato finito determinístico: …', sinonimos: ['autômato finito determinístico'] }
+];
+```
+
+## Como um slide aparece
+
+- Palco de 1280 × 720. Em cima, uma linha pequena com a matéria e a aula (o site escreve); depois o
+  `titulo` em serifa grande; depois o `html`. A área do `html` tem cerca de 1150 × 480 px com fonte de 23 px;
+  se não couber, a fonte diminui até 12,5 px. Mire em caber com folga: no máximo ~70 palavras de texto
+  corrido, ou um diagrama + 2 a 4 blocos curtos.
+- **O título é uma afirmação**, não um rótulo: "O lexer transforma caracteres em tokens e descarta o
+  resto", e não "Análise léxica".
+- **As animações tocam sozinhas**: ao entrar no slide, os passos `data-s="1"`, `"2"`, … aparecem um depois
+  do outro (o tempo de cada passo cresce com o texto que ele revela). A aluna clica só para adiantar.
+  Então organize cada slide como a fala do professor: primeiro a pergunta ou a situação, depois a peça
+  seguinte, por fim a conclusão. Quase todo slide deve ter passos (2 a 6 é o normal).
+- Sem fala separada: tudo o que importa precisa estar no slide.
+
+## Blocos prontos para o `html` dos slides
+
+| Bloco | HTML |
+|---|---|
+| Cartão branco com rótulo | `<div class="card"><span class="lbl">Rótulo</span>Texto</div>` (`.card.navy` escuro, `.card.hl` com barra coral) |
+| Grade | `<div class="grid g2">…</div>` (`g3`, `g4`) |
+| Duas colunas desiguais | `<div class="split"><div>…</div><div>…</div></div>` |
+| Fluxo com setas | `<div class="flow"><div class="card">A</div><span class="arr">→</span><div class="card">B</div></div>` |
+| Linhas rótulo + descrição | `<div class="rows"><div class="row"><b>Termo</b><span>explicação</span></div>…</div>` |
+| Passos numerados | `<ol class="steps"><li>…</li></ol>` |
+| Tabela | `<table class="tbl"><tr><th>…</th></tr><tr><td>…</td></tr></table>` |
+| Resposta de prova | `<div class="key">A frase que você escreveria na prova.</div>` |
+| Pegadinha | `<div class="trap"><h4>Título curto</h4><p>…</p></div>` |
+| Diagrama | `<div class="diagram"><svg viewBox="0 0 900 300">…</svg></div>` (use as classes de SVG do deck animado) |
+| Pergunta para a turma | `<div class="quiz"><p class="q">Pergunta?</p><p class="r" data-s="3">Resposta.</p></div>` |
+| Número ou fórmula grande | `<p class="big">φ(n) = (p − 1)(q − 1)</p>` |
+| Código | `<pre><code>…</code></pre>` |
+| Já existentes | `.fita .cel`, `.pilha`, `.token`, `.pill`, `table.pipe`, `.destaque`, `.mono` |
+
+Qualquer bloco aceita `data-s`, `data-s-out` e `data-s-cls`.
+
+## Glossário
+
+15 a 40 termos por matéria: os que aparecem nos slides e nas questões e que alguém pode esquecer. `def` em
+texto puro, uma ou duas frases (até ~220 caracteres). O site sublinha a primeira ocorrência de cada termo
+(ou sinônimo) em slides, questões e resumos; passar o mouse ou tocar mostra a definição.
+
+# Questões novas (`data/questoes/<id>.js`)
+
+```js
+window.DATA.programacao.questoes = [];
+window.DATA.programacao.questoes.push({ id: 'prog-e01', … }, { … });   // mesmo formato de "Questão objetiva"
+```
+
+- Teste o conhecimento, não a memória da aula: nada de "visto em aula", "segundo o autoestudo", "o professor
+  disse", "na atividade 1". O texto-base traz tudo o que a questão precisa. O validador avisa essas citações.
+- Misture os formatos do ENADE: asserção-razão (~30%), afirmativas I/II/III (~30%), situação-problema de
+  múltipla escolha com texto-base (~30%) e código/cálculo onde a matéria pede.

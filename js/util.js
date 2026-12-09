@@ -89,6 +89,9 @@
   };
   P.marcadoRevisar = (qid) => !!P.carregar().revisar[qid];
   P.deckVisto = (id) => { const s = P.carregar(); if (!s.decks[id]) { s.decks[id] = Date.now(); P.salvar(); } };
+  // Último slide visto no deck da matéria inteira (para "continuar de onde parei").
+  P.posicaoAula = (id, i, total) => { const s = P.carregar(); s.aulaPos = s.aulaPos || {}; s.aulaPos[id] = { i, total, ts: Date.now() }; P.salvar(); };
+  P.lerPosicaoAula = (id) => (P.carregar().aulaPos || {})[id] || null;
   P.resumoLido = (id) => { const s = P.carregar(); if (!s.resumos[id]) { s.resumos[id] = Date.now(); P.salvar(); } };
   P.salvarDiscursiva = (reg) => { const s = P.carregar(); s.discursivas.unshift(Object.assign({ ts: Date.now() }, reg)); s.discursivas = s.discursivas.slice(0, 200); P.salvar(); };
   P.salvarSimulado = (reg) => { const s = P.carregar(); s.simulados.unshift(Object.assign({ ts: Date.now() }, reg)); s.simulados = s.simulados.slice(0, 50); P.salvar(); };
@@ -104,7 +107,9 @@
     for (const q of qs) { const r = s.respostas[q.id]; if (r) { resp++; if (r.certa) certas++; } }
     const decks = (m.decks || []).filter((d) => s.decks[d.id]).length;
     const resumos = (m.resumos || []).filter((r) => s.resumos[r.id]).length;
-    return { total: qs.length, resp, certas, decks, totalDecks: (m.decks || []).length, resumos, totalResumos: (m.resumos || []).length };
+    const pos = P.lerPosicaoAula(m.id);
+    return { total: qs.length, resp, certas, decks, totalDecks: (m.decks || []).length, resumos, totalResumos: (m.resumos || []).length,
+      aulas: (m.aulas || []).length, pctAula: pos ? Math.round(((pos.i + 1) / pos.total) * 100) : 0 };
   };
   // Acertos por tópico (última resposta de cada questão)
   P.porTopico = (m) => {
