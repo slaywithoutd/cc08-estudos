@@ -1,549 +1,510 @@
-// Questões novas de Sistemas Embarcados e Comunicação, no formato ENADE.
+// Questões de Sistemas Embarcados e Comunicação no padrão da prova do Inteli:
+// 4 alternativas, situação-problema curta e decisão ou diagnóstico justificado.
 // Substituem a lista de questões de data/embarcados.js (carregado antes deste arquivo).
 window.DATA.embarcados.questoes = [];
 
 // ===================== SEMANA 1 · REPOSITÓRIO =====================
 window.DATA.embarcados.questoes.push(
-{ id: 'emb-e01', semana: 1, topico: 'Qualidade do repositório', dificuldade: 'fácil', formato: 'afirmativas',
-  enunciado: `<p>O firmware de um módulo que acende luzes e toca sons para guiar uma pessoa ao se vestir está na versão <b>1.2.0</b>, numerada com versionamento semântico (MAIOR.MENOR.CORREÇÃO). Uma página web controla o módulo por uma porta serial, com comandos de texto como <code>PASSO 2</code>. A equipe registra estas práticas no repositório:</p>
-<p>I. Se for acrescentado um comando novo, <code>VOLUME 3</code>, sem alterar os existentes, a próxima versão deve ser 1.2.1.<br>
-II. Se o comando <code>PASSO 2</code> passar a se chamar <code>P 2</code> e a página antiga deixar de funcionar com o firmware novo, a próxima versão deve ser 2.0.0.<br>
-III. Fazer o firmware responder ao comando <code>VERSAO?</code> com a própria versão ajuda a diagnosticar um módulo que volta do uso com defeito.<br>
-IV. Marcar com uma tag (<code>v1.2.0</code>) o commit gravado nas placas e registrar as mudanças num <code>CHANGELOG.md</code> permite saber exatamente o que mudou entre duas versões.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'III e IV, apenas.', 'II, III e IV, apenas.', 'I, III e IV, apenas.', 'I, II, III e IV.'],
+{ id: 'emb-p01', semana: 1, topico: 'Qualidade do repositório', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma aluna nova entra numa equipe que constrói um <b>alimentador automático para gatos</b>. Ela clona o repositório e não consegue fazer o protótipo funcionar: o README tem só o nome do projeto, <b>não há indicação de quais pinos ligam o motor e o sensor</b>, nem das versões das bibliotecas, e a pasta <code>build/</code>, com arquivos <code>.hex</code> gerados na compilação, está versionada.</p>
+<p>Qual medida corrige a causa do problema?</p>`,
+  alternativas: [
+    `Enviar o arquivo <code>.hex</code> mais recente para a aluna, pois com o binário pronto ela grava a placa sem precisar entender a montagem.`,
+    `Descrever no README o hardware com a pinagem, as dependências com versão e como rodar, e tirar <code>build/</code> do git, pois é conteúdo gerado.`,
+    `Manter a pasta <code>build/</code> no git e acrescentar nela os binários de todas as versões, pois assim o histórico do projeto fica completo.`,
+    `Marcar uma reunião para a equipe explicar a montagem à aluna, pois a ligação dos pinos é um conhecimento que não cabe em um repositório.`
+  ],
+  correta: 1,
+  comentarios: [
+    `Trata o sintoma: o binário não diz em que pinos ligar o motor e o sensor, e a próxima pessoa terá a mesma dificuldade.`,
+    `Correta. O repositório precisa permitir clonar, montar, gravar e ver funcionar sem perguntar nada; o que é gerado fica fora do git.`,
+    `Binário é conteúdo gerado: qualquer pessoa o produz de novo a partir do código, então ele não deve ser versionado.`,
+    `A pinagem cabe no repositório (README ou pasta de hardware); depender de reunião repete o problema a cada pessoa nova.`
+  ] },
+
+{ id: 'emb-p02', semana: 1, topico: 'Qualidade do repositório', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma equipe descobre que o arquivo <code>arduino_secrets.h</code>, com a <b>senha do Wi-Fi do laboratório e a senha do broker MQTT</b>, foi enviado há três semanas para um <b>repositório público</b>. Um integrante propõe apagar as senhas do arquivo em um commit novo e seguir o trabalho.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+  alternativas: [
+    `A proposta resolve, pois o commit novo substitui a versão anterior do arquivo e quem clonar o repositório recebe só a versão sem as senhas.`,
+    `A proposta resolve desde que o repositório passe a ser privado, pois ninguém pode ter copiado as senhas enquanto ele esteve público.`,
+    `A proposta não resolve, e a saída é apagar o repositório e criar outro com o mesmo código, pois isso invalida as senhas que estavam expostas.`,
+    `A proposta não resolve, pois as senhas continuam no histórico; é preciso trocá-las e manter o arquivo fora do git, com um modelo de exemplo.`
+  ],
+  correta: 3,
+  comentarios: [
+    `Um commit novo não altera os anteriores: quem clona recebe o histórico inteiro, inclusive a versão com as senhas.`,
+    `Tornar privado não desfaz as três semanas de exposição; as senhas podem já ter sido copiadas.`,
+    `Apagar o repositório não muda as senhas: quem já as copiou continua podendo usá-las.`,
+    `Correta. Segredo exposto tem de ser trocado. Depois, o arquivo real entra no .gitignore e o git guarda só um exemplo com valores falsos.`
+  ] },
+
+{ id: 'emb-p03', semana: 1, topico: 'Qualidade do repositório', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Uma startup vende um <b>termostato com firmware de código fechado</b>. O firmware usa uma biblioteca de sensor na versão <b>2.4.0</b>, distribuída sob licença <b>MIT</b>. Os mantenedores lançaram a versão <b>3.0.0</b>, numerada com versionamento semântico, e passaram a distribuí-la sob licença <b>GPL</b>. Um desenvolvedor quer atualizar a biblioteca na próxima remessa do produto.</p>
+<p>Assinale a opção que avalia corretamente essa atualização.</p>`,
+  alternativas: [
+    `Ela traz dois riscos, pois a troca do número MAIOR indica quebra de compatibilidade e o copyleft exigiria abrir o código do firmware.`,
+    `Ela é segura nos dois aspectos, pois a troca do número MAIOR indica apenas correção de bugs e a GPL permite o uso em produtos de código fechado.`,
+    `Ela traz risco apenas técnico, pois a GPL é uma licença permissiva como a MIT e só pede que o nome dos autores seja mantido no produto.`,
+    `Ela traz risco apenas de licença, pois as versões 2.4.0 e 3.0.0 são compatíveis entre si e o código do firmware não precisa de nenhum ajuste.`
+  ],
+  correta: 0,
+  comentarios: [
+    `Correta. MAIOR sobe quando a compatibilidade quebra, e a GPL (copyleft) obriga a obra derivada distribuída a abrir o código sob a mesma licença.`,
+    `Só correção de bug muda o terceiro número (2.4.1). E a GPL não permite manter fechado um produto derivado que é distribuído.`,
+    `A GPL é copyleft, não permissiva: exige abrir o código da obra derivada, e não só manter a autoria.`,
+    `De 2.x para 3.0.0 o número MAIOR mudou, o que avisa que o código que usa a biblioteca pode parar de funcionar.`
+  ] }
+);
+
+// ===================== SEMANA 4 · SERIAL, MILLIS E UART =====================
+window.DATA.embarcados.questoes.push(
+{ id: 'emb-p04', semana: 4, topico: 'UART', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Em um laboratório, uma estudante grava em um Arduino um firmware que envia a temperatura pela serial, configurada com <code>Serial.begin(9600)</code>. No computador, o monitor serial está ajustado para <b>115200</b> e mostra apenas <b>símbolos sem sentido</b>, embora o LED de transmissão da placa pisque normalmente.</p>
+<p>Qual é o diagnóstico correto e a medida que corrige a causa?</p>`,
+  alternativas: [
+    `O cabo USB está com defeito, pois símbolos sem sentido indicam que parte dos fios de dados está rompida; é preciso trocar o cabo.`,
+    `O sensor de temperatura está queimado, pois ele envia valores inválidos que o monitor não sabe exibir; é preciso trocar o sensor.`,
+    `As taxas dos dois lados são diferentes, pois a UART não tem fio de clock e cada lado conta o tempo sozinho; é preciso igualá-las.`,
+    `O firmware envia rápido demais, pois o computador não acompanha a placa sem um sinal de clock; é preciso pôr um <code>delay()</code> entre os envios.`
+  ],
   correta: 2,
   comentarios: [
-    'A I está errada: um comando novo e compatível é funcionalidade nova, o que muda a MENOR (1.3.0). E faltam a III e a IV, que estão certas.',
-    'Falta a II, que está certa: quebrar a compatibilidade do protocolo com a página antiga exige mudar a MAIOR (2.0.0).',
-    'Correta. II: mudança incompatível muda a MAIOR (2.0.0). III: o firmware que informa a própria versão responde à primeira pergunta de qualquer diagnóstico. IV: tag e CHANGELOG ligam cada placa a um ponto exato do histórico.',
-    'A I está errada: acrescentar um comando compatível leva a 1.3.0, não a 1.2.1. E a II, que está certa, ficou de fora.',
-    'A I está errada. No versionamento semântico, a CORREÇÃO sobe só quando nada novo é oferecido; funcionalidade nova compatível sobe a MENOR.'
-  ],
-  comentario: 'SemVer: MAIOR quando quebra compatibilidade (o protocolo é parte da interface pública do firmware), MENOR quando acrescenta algo compatível, CORREÇÃO quando só conserta. Tag, CHANGELOG e o comando de versão tornam o firmware rastreável.' },
+    `Um fio rompido impediria a chegada dos dados; aqui eles chegam, mas são lidos no ritmo errado.`,
+    `Um sensor com defeito geraria números errados, mas ainda legíveis como texto.`,
+    `Correta. A UART é assíncrona: os dois lados precisam combinar a mesma baud rate, senão os bits são amostrados no instante errado.`,
+    `Espaçar os envios não muda a duração de cada bit; o receptor continua amostrando no ritmo errado.`
+  ] },
 
-{ id: 'emb-e02', semana: 1, topico: 'Qualidade do repositório', dificuldade: 'média', formato: 'assercao-razao',
-  enunciado: `<p>Uma equipe percebe que o arquivo <code>arduino_secrets.h</code>, com a senha do Wi-Fi e do broker MQTT do protótipo, foi versionado há três semanas num repositório público. Na reunião, alguém propõe só apagar as senhas do arquivo e incluí-lo no <code>.gitignore</code>. Outra pessoa responde:</p>
-<p><b>I.</b> Apagar as senhas num commit novo não resolve o problema; é preciso trocar as senhas expostas.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> Um commit novo não altera os commits anteriores, e quem clona o repositório recebe todo o histórico, inclusive a versão do arquivo com as senhas.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
+{ id: 'emb-p05', semana: 4, topico: 'UART', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma equipe de robótica de uma escola precisa que <b>duas placas</b> troquem mensagens por UART. A ligação feita foi: <b>TX da placa A no TX da placa B</b>, <b>RX no RX</b>, e cada placa alimentada por uma fonte própria, <b>sem nenhum fio entre os GND</b>. As duas usam a mesma baud rate, mas nenhuma mensagem chega.</p>
+<p>Qual correção resolve o problema?</p>`,
+  alternativas: [
+    `Ligar o TX de cada placa ao RX da outra e unir os GND, pois quem transmite precisa chegar em quem recebe e a tensão precisa de referência comum.`,
+    `Acrescentar um terceiro fio de clock entre as placas, pois sem ele o receptor não tem como saber em que instante deve ler cada bit da mensagem.`,
+    `Colocar resistores de pull-up nas linhas TX e RX, pois a UART usa linhas compartilhadas que os dispositivos só conseguem puxar para o nível baixo.`,
+    `Dar um endereço diferente a cada placa, pois na UART a mensagem só é aceita quando o endereço do destinatário vem no começo de cada quadro.`
+  ],
   correta: 0,
   comentarios: [
-    'Correta. As duas são verdadeiras e a II explica a I: como o histórico guarda o arquivo antigo, a senha continua legível em qualquer clone; só trocá-la a torna inútil.',
-    'A II não é um fato solto: é exatamente o motivo pelo qual apagar no commit novo não basta. Então a II justifica a I.',
-    'A I é verdadeira, e a II também: o git guarda cada versão de cada arquivo, e o clone traz todo o histórico.',
-    'A I é verdadeira. Uma senha que esteve num repositório público deve ser considerada comprometida.',
-    'As duas são verdadeiras. A proposta de só apagar e pôr no .gitignore evita vazamentos futuros, mas não desfaz o vazamento passado.'
-  ],
-  comentario: 'Segredo que entrou no git continua no histórico. A correção é trocar o segredo; reescrever o histórico é opcional e não desfaz cópias que já foram feitas. Para evitar o problema, versiona-se um arduino_secrets.example.h com valores falsos.' }
-);
+    `Correta. A UART liga TX de um lado ao RX do outro, com GND comum para os dois lados medirem a mesma tensão.`,
+    `A UART é assíncrona: não tem fio de clock; a baud rate combinada faz esse papel.`,
+    `Pull-up em linha compartilhada é característica do I2C, não da UART.`,
+    `A UART é ponto a ponto e não usa endereço; endereço é do I2C.`
+  ] },
 
-// ===================== SEMANA 4 · UART, SERIAL, millis(), WEB SERIAL =====================
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e03', semana: 4, topico: 'UART', dificuldade: 'fácil', formato: 'multipla',
-  enunciado: `<p>Um botão ligado a um Arduino avisa o computador quando é apertado. O firmware executa <code>Serial.println("BOTAO 2")</code>, que envia os 7 caracteres de <code>BOTAO 2</code> seguidos de <code>\\r\\n</code>, ou seja, 9 bytes. A UART está configurada em 9600 bps, formato 8N1 (1 start bit, 8 bits de dados, sem paridade, 1 stop bit), e não há intervalo entre os quadros.</p>
-<p>Quanto tempo essa mensagem ocupa na linha de transmissão?</p>`,
-  alternativas: ['7,5 ms', '9,375 ms', '10,3 ms', '8,33 ms', '0,94 ms'],
-  correta: 1,
-  comentarios: [
-    'Conta com 8 bits por byte (9 × 8 ÷ 9600). Em 8N1 cada byte viaja num quadro de 10 bits: start e stop também ocupam a linha.',
-    'Correta. Cada quadro 8N1 tem 1 + 8 + 1 = 10 bits. São 9 × 10 = 90 bits; 90 ÷ 9600 = 9,375 ms.',
-    'Conta com 11 bits por quadro (9 × 11 ÷ 9600), como se houvesse bit de paridade (8E1). Em 8N1 não há paridade.',
-    'Esquece o \\r que o println acrescenta: 8 bytes × 10 bits ÷ 9600 ≈ 8,33 ms. O println termina com \\r\\n, dois bytes.',
-    'Erro de ordem de grandeza: seria a conta a 96 000 bps. A 9600 bps um único byte já leva cerca de 1,04 ms.'
-  ],
-  comentario: 'Tempo = bytes × bits por quadro ÷ baud. Em 8N1, 10 bits por byte. Lembre que println acrescenta \\r\\n.' },
-
-{ id: 'emb-e04', semana: 4, topico: 'UART', dificuldade: 'difícil', formato: 'multipla',
-  enunciado: `<p>Uma pulseira mede a distância até obstáculos 100 vezes por segundo e, a cada medida, envia ao computador uma linha de texto de <b>18 bytes</b> por UART. Por exigência do receptor, o formato é <b>8E1</b>: 1 start bit, 8 bits de dados, 1 bit de paridade par e 1 stop bit. As taxas disponíveis são 9600, 19200, 38400, 57600 e 115200 bps.</p>
-<p>Qual é a menor taxa disponível que comporta esse fluxo, e que fração do tempo da linha ele ocupa?</p>`,
+{ id: 'emb-p06', semana: 4, topico: 'UART', dificuldade: 'média', formato: 'codigo',
+  enunciado: `<p>Um registrador de dados de uma estufa envia ao computador, por UART, um arquivo de <b>4800 bytes</b>. A serial foi configurada como abaixo, no formato padrão <b>8N1</b> (1 bit de start, 8 bits de dados, sem paridade, 1 bit de stop).</p>
+<pre><code>Serial.begin(9600);   // 9600 bits por segundo</code></pre>
+<p>Quanto tempo leva a transmissão do arquivo inteiro?</p>`,
   alternativas: [
-    '9600 bps, com a linha ocupada cerca de 18,75% do tempo.',
-    '19200 bps, com a linha ocupada 93,75% do tempo.',
-    '19200 bps, com a linha ocupada 75% do tempo.',
-    '38400 bps, com a linha ocupada cerca de 51,6% do tempo.',
-    '57600 bps, com a linha ocupada cerca de 34,4% do tempo.'
-  ],
-  correta: 3,
-  comentarios: [
-    'Compara bytes por segundo com bits por segundo (1800 ÷ 9600 = 18,75%). 1800 bytes/s em 8E1 exigem 1800 × 11 = 19 800 bps, mais que o dobro de 9600.',
-    'É a conta em 8N1 (10 bits por byte: 18 000 bps, 93,75% de 19200). Com o bit de paridade, o quadro tem 11 bits e o fluxo é 19 800 bps, acima de 19200.',
-    'É a conta com 8 bits por byte (14 400 bps), ignorando start, paridade e stop.',
-    'Correta. 18 × 100 = 1800 bytes/s; em 8E1 cada byte ocupa 1 + 8 + 1 + 1 = 11 bits, então 19 800 bps. 19200 não basta; 38400 basta, com 19 800 ÷ 38 400 ≈ 51,6% de ocupação.',
-    '57600 comporta o fluxo, mas não é a menor taxa que comporta: 38400 já basta.'
-  ],
-  comentario: 'Dimensionar uma UART: bytes por segundo × bits por quadro (8N1 = 10, 8E1 = 11) e comparar com o baud. O erro clássico é contar 8 bits por byte, ou esquecer a paridade.' }
-);
-
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e05', semana: 4, topico: 'UART', dificuldade: 'fácil', formato: 'afirmativas',
-  enunciado: `<p>Duas placas vão trocar mensagens por UART, sem fio de clock entre elas. Durante a montagem, a equipe anota o que sabe sobre o quadro 8N1 e sobre a ligação dos fios:</p>
-<p>I. No quadro 8N1, os 8 bits de dados são enviados do mais significativo para o menos significativo.<br>
-II. Em repouso a linha fica em nível alto; o start bit vale 0, e a borda de descida avisa o receptor de que um byte começou.<br>
-III. Se o quadro tiver um bit de paridade par, um bit trocado no caminho é detectado e corrigido pelo receptor.<br>
-IV. O TX de uma placa deve ser ligado ao RX da outra, e os GNDs das duas placas devem ser interligados.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['II e IV, apenas.', 'I e II, apenas.', 'I e III, apenas.', 'II, III e IV, apenas.', 'I, II, III e IV.'],
-  correta: 0,
-  comentarios: [
-    'Correta. II: o repouso é alto e o start bit (0) cria a descida que dispara o cronômetro do receptor. IV: TX e RX são cruzados, e sem GND comum os níveis de uma placa não significam nada para a outra.',
-    'A I está errada: na UART o bit menos significativo (LSB) sai primeiro. E falta a IV, que está certa.',
-    'As duas estão erradas: os dados saem do LSB para o MSB, e a paridade só detecta (não corrige) um número ímpar de bits trocados.',
-    'A III está errada: a paridade detecta erro em um número ímpar de bits, mas não diz qual bit mudou, então não corrige nada.',
-    'A I e a III estão erradas. LSB primeiro; paridade detecta, não corrige.'
-  ],
-  comentario: 'Quadro UART: repouso em 1, start bit 0, dados do LSB ao MSB, paridade opcional (só detecta), stop bit 1. Fios: TX→RX cruzados e GND comum.' },
-
-{ id: 'emb-e06', semana: 4, topico: 'Serial no Arduino', dificuldade: 'média', formato: 'codigo',
-  enunciado: `<p>Um módulo recebe comandos de outra placa pela serial. A outra placa, configurada com a mesma taxa, envia o comando com <code>Serial.println("LED ON")</code>. O firmware do módulo é:</p>
-<pre><code>void setup() {
-  Serial.begin(9600);
-  pinMode(LED_BUILTIN, OUTPUT);
-}
-
-void loop() {
-  if (Serial.available() &gt; 0) {
-    String cmd = Serial.readStringUntil('\\n');
-    if (cmd == "LED ON")  digitalWrite(LED_BUILTIN, HIGH);
-    if (cmd == "LED OFF") digitalWrite(LED_BUILTIN, LOW);
-  }
-}</code></pre>
-<p>Nos testes, o LED nunca acende. Qual é a causa e a correção adequada?</p>`,
-  alternativas: [
-    '<code>readStringUntil</code> retorna assim que existe um byte no buffer, devolvendo só a primeira letra; é preciso esperar <code>Serial.available() &gt;= 6</code>.',
-    'A 9600 bps o buffer de recepção de 64 bytes enche antes de a linha ser lida, e os últimos bytes se perdem; é preciso subir as duas placas para 115200 bps.',
-    'Na linguagem do Arduino, <code>==</code> entre objetos <code>String</code> compara endereços de memória, e não o texto; é preciso usar <code>strcmp</code>.',
-    '<code>readStringUntil</code> devolve a linha com o terminador incluído, então <code>cmd</code> fica <code>"LED ON\n"</code>; é preciso comparar com <code>"LED ON\n"</code>.',
-    'O <code>println</code> envia <code>\r\n</code>; o <code>\n</code> é descartado, mas o <code>\r</code> fica em <code>cmd</code>, e chamar <code>cmd.trim()</code> antes de comparar resolve.'
-  ],
-  correta: 4,
-  comentarios: [
-    'readStringUntil espera até achar o terminador ou até o timeout (1000 ms por padrão). A linha de 8 bytes chega em cerca de 8 ms, bem antes do timeout, então a String vem inteira.',
-    'A linha tem só 8 bytes ("LED ON\r\n") e é lida assim que chega, longe de encher o buffer de 64 bytes. A taxa só precisa ser igual nos dois lados; 9600 bps é lento, mas não perde dados.',
-    'A classe String do Arduino sobrecarrega o operador ==, que compara o conteúdo. O problema está no conteúdo, não na comparação.',
-    'readStringUntil consome o terminador e não o inclui na String. O caractere que sobra é o \r que vem antes do \n.',
-    'Correta. println termina com \r\n. O terminador \n é descartado, mas o \r fica: "LED ON\r" ≠ "LED ON". trim() remove espaços e \r das pontas (alternativa: ignorar o \r ao acumular os bytes).'
-  ],
-  comentario: 'Protocolo de linha: combine o terminador nos dois lados e limpe o \\r. println sempre manda \\r\\n.' },
-
-{ id: 'emb-e07', semana: 4, topico: 'Serial no Arduino', dificuldade: 'média', formato: 'assercao-razao',
-  enunciado: `<p>Um firmware precisa ler comandos pela serial sem atrasar o piscar de um LED controlado por <code>millis()</code>. Para isso, usa o trecho abaixo dentro do <code>loop()</code>:</p>
-<pre><code>if (Serial.available() &gt; 0) {
-  String s = Serial.readStringUntil('\\n');
-  tratar(s);
-}</code></pre>
-<p>Sobre esse trecho, considere as asserções:</p>
-<p><b>I.</b> O trecho nunca deixa o <code>loop()</code> parado esperando dados, porque <code>readStringUntil</code> só é chamada quando já há bytes no buffer de recepção.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> <code>Serial.available()</code> devolve quantos bytes já chegaram ao buffer de recepção, e não quantas linhas completas chegaram.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 3,
-  comentarios: [
-    'A I é falsa, então não pode ser justificada. E a II, que é verdadeira, aponta justamente o defeito da I.',
-    'A I é falsa: o trecho pode bloquear o loop() por até o timeout de readStringUntil (1000 ms por padrão).',
-    'Inverteu: a I é a falsa e a II é a verdadeira.',
-    'Correta. I é falsa: se só parte da linha chegou (available() = 3, por exemplo), readStringUntil fica esperando o \\n ou o timeout de 1 s, e o LED para de piscar. II é verdadeira e é o motivo da falha: haver bytes não significa haver uma linha inteira.',
-    'A II é verdadeira: available() conta bytes no buffer (64 bytes no Uno), não mensagens.'
-  ],
-  comentario: 'Para não bloquear, leia byte a byte com Serial.read() enquanto available() > 0, acumule num buffer e só processe ao ver o \\n.' },
-
-{ id: 'emb-e08', semana: 4, topico: 'delay() × millis()', dificuldade: 'média', formato: 'codigo',
-  enunciado: `<p>Num dispositivo de apoio a rotinas, a pessoa aperta um botão para confirmar que terminou um passo. Um aperto típico dura cerca de 100 ms. O firmware é:</p>
-<pre><code>void loop() {
-  digitalWrite(LED, HIGH);
-  delay(300);
-  digitalWrite(LED, LOW);
-  delay(300);
-  if (digitalRead(BOTAO) == LOW) {   // LOW = apertado
-    Serial.println("OK");
-  }
-}</code></pre>
-<p>Considerando desprezível o tempo das instruções fora dos <code>delay()</code>, qual afirmação descreve o comportamento desse código?</p>`,
-  alternativas: [
-    'Todo aperto é detectado, porque o pino de entrada mantém o nível LOW do último aperto até a próxima chamada de <code>digitalRead</code>, que acontece a cada ~600 ms.',
-    'O botão é lido uma vez a cada ~600 ms; um aperto de 100 ms só é visto se cobrir esse instante (cerca de 1 em 6), e a resposta pode atrasar até ~600 ms.',
-    'Nenhum "OK" aparece, porque <code>delay()</code> desliga as interrupções enquanto espera, e a transmissão serial, que depende delas, fica parada.',
-    'O botão é lido ao fim de cada <code>delay()</code>, duas vezes por volta (a cada ~300 ms), então cerca de 1 em 3 apertos de 100 ms é detectado.',
-    'Um aperto longo, de 2 s, imprime um único "OK", porque <code>digitalRead</code> só devolve LOW na volta em que o botão acabou de passar de solto para apertado.'
+    `4 segundos, pois cada byte tem 8 bits e, portanto, passam 1200 bytes por segundo pela linha.`,
+    `5 segundos, pois cada byte ocupa 10 bits na linha e, portanto, passam 960 bytes por segundo.`,
+    `0,5 segundo, pois a taxa de 9600 já é dada em bytes por segundo e o arquivo tem metade disso.`,
+    `50 segundos, pois cada byte ocupa 100 bits na linha quando se contam o start, os dados e o stop.`
   ],
   correta: 1,
   comentarios: [
-    'O pino não guarda memória: digitalRead lê o nível no instante da chamada. Um aperto que começa e termina dentro do delay não deixa rastro.',
-    'Correta. Uma volta do loop() dura ~600 ms e só tem uma leitura. Um aperto de 100 ms cobre uma leitura com probabilidade de cerca de 100 ÷ 600 ≈ 1/6. Quando é detectado, o OK pode sair até ~600 ms depois do início do aperto.',
-    'delay() não desliga interrupções: millis() continua contando e a transmissão serial, feita por interrupção, continua. O delay só prende o seu código.',
-    'Só existe uma chamada de digitalRead no loop(), depois do segundo delay. A leitura acontece a cada ~600 ms, não a cada 300 ms.',
-    'digitalRead devolve o nível atual (apertado ou não), não a borda. Com o botão preso por 2 s, ele será visto em 3 ou 4 voltas seguidas (2000 ÷ 600 ≈ 3,3), imprimindo vários "OK".'
-  ],
-  comentario: 'delay() deixa o programa cego. A correção é trocar a espera por verificação: if (millis() - ultimaTroca >= 300) {…} e ler o botão a cada volta, de preferência detectando a borda e com debounce.' }
-);
+    `Esquece o start e o stop: em 8N1 cada byte custa 10 bits, não 8.`,
+    `Correta. 4800 bytes × 10 bits = 48 000 bits; 48 000 ÷ 9600 = 5 s.`,
+    `Baud rate é em bits por segundo, não em bytes por segundo.`,
+    `O quadro 8N1 tem 1 + 8 + 1 = 10 bits, não 100.`
+  ] },
 
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e09', semana: 4, topico: 'delay() × millis()', dificuldade: 'difícil', formato: 'assercao-razao',
-  enunciado: `<p>Um módulo de controle fica ligado por meses sem reiniciar. Para trocar o estado de um LED a cada 500 ms sem bloquear o <code>loop()</code>, o firmware usa:</p>
+{ id: 'emb-p07', semana: 4, topico: 'delay() × millis()', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma equipe monta um <b>lembrete de remédios</b>: um LED pisca para avisar o horário e um botão serve para o usuário confirmar que tomou a dose. O piscar foi feito com <code>delay(2000)</code> aceso e <code>delay(2000)</code> apagado, e o botão é lido uma vez no fim do <code>loop()</code>. Nos testes, o usuário <b>aperta o botão rapidamente e quase nunca a confirmação é registrada</b>.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+  alternativas: [
+    `O botão tem mau contato, pois um toque rápido não fecha o circuito; a decisão é trocar o botão por um modelo de curso mais longo.`,
+    `O processador está lento, pois não consegue piscar o LED e ler o botão ao mesmo tempo; a decisão é usar uma placa com clock mais alto.`,
+    `O <code>delay()</code> está curto, pois o botão só é lido quando o LED fica aceso por tempo suficiente; a decisão é aumentar para <code>delay(5000)</code>.`,
+    `O <code>delay()</code> para o programa, pois durante a espera o botão não é lido; a decisão é usar <code>millis()</code> e uma máquina de estados.`
+  ],
+  correta: 3,
+  comentarios: [
+    `O botão funciona; o programa é que só olha para ele uma vez a cada 4 segundos.`,
+    `Não é falta de velocidade: o processador fica parado dentro do delay() por decisão do próprio código.`,
+    `Aumentar a espera piora: o programa passa ainda mais tempo sem ler o botão.`,
+    `Correta. Com millis() o loop() só verifica se o tempo passou e segue lendo o botão a cada volta; a máquina de estados guarda em que etapa o lembrete está.`
+  ] },
+
+{ id: 'emb-p08', semana: 4, topico: 'delay() × millis()', dificuldade: 'média', formato: 'codigo',
+  enunciado: `<p>Para piscar um LED a cada <b>500 ms</b> sem bloquear a leitura do botão, um estudante escreveu o trecho abaixo. No teste, o LED fica apagado por meio segundo e depois <b>passa a alternar a cada volta do <code>loop()</code></b>, tão rápido que parece aceso com brilho fraco.</p>
 <pre><code>unsigned long inicio = 0;
-const unsigned long INTERVALO = 500;
 
 void loop() {
-  if (millis() - inicio &gt;= INTERVALO) {
-    inicio = millis();
-    alternarLed();
+  if (millis() - inicio &gt;= 500) {
+    digitalWrite(LED, !digitalRead(LED));
   }
   lerBotao();
 }</code></pre>
-<p>Sabe-se que <code>millis()</code> devolve um <code>unsigned long</code> de 32 bits e volta a zero depois de 2<sup>32</sup> ms, cerca de 49,7 dias.</p>
-<p><b>I.</b> O teste <code>millis() - inicio &gt;= INTERVALO</code> continua medindo corretamente os intervalos de 500 ms mesmo quando o contador de <code>millis()</code> volta a zero.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> O contador de <code>millis()</code> é atualizado por uma interrupção de timer e, por isso, continua avançando enquanto o programa executa um <code>delay()</code>.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
+<p>Qual correção faz o LED piscar a cada 500 ms?</p>`,
+  alternativas: [
+    `Acrescentar <code>delay(500)</code> depois do <code>digitalWrite</code>, pois é a pausa que mantém o LED em cada estado.`,
+    `Trocar a condição para <code>millis() &gt;= 500</code>, pois a subtração deixa a comparação sempre verdadeira.`,
+    `Acrescentar <code>inicio = millis();</code> dentro do <code>if</code>, pois a contagem precisa recomeçar a cada troca.`,
+    `Declarar <code>inicio</code> como <code>int</code>, pois <code>unsigned long</code> não aceita o resultado da subtração.`
+  ],
+  correta: 2,
+  comentarios: [
+    `Volta a bloquear o programa: durante o delay() o botão deixa de ser lido, que era o problema a evitar.`,
+    `Sem a subtração, a condição também fica verdadeira para sempre depois de 500 ms; o defeito continua.`,
+    `Correta. Sem atualizar inicio, a diferença só cresce e a condição é verdadeira em toda volta depois dos primeiros 500 ms.`,
+    `unsigned long é o tipo certo para millis(); com int o valor estoura em poucos segundos.`
+  ] },
+
+{ id: 'emb-p09', semana: 4, topico: 'Serial no Arduino', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma página web envia comandos de texto, como <code>LUZ 1</code>, para um Arduino que controla a iluminação de uma maquete. O firmware lê cada comando com <code>Serial.readStringUntil('\\n')</code>. A página envia o texto <b>sem nenhum caractere de fim de linha</b>. O comando é executado, mas sempre <b>cerca de um segundo depois</b>, e nesse intervalo o Arduino não responde a mais nada.</p>
+<p>Qual é o diagnóstico correto e a medida que corrige a causa?</p>`,
+  alternativas: [
+    `A função fica bloqueada à espera do <code>\\n</code> até estourar o tempo limite; a página deve terminar cada comando com <code>\\n</code>.`,
+    `A baud rate está baixa e cada comando leva um segundo para atravessar o cabo; a página e o firmware devem usar uma taxa maior.`,
+    `O computador envia mais rápido do que a placa recebe e os bytes se acumulam; a página deve esperar um segundo entre os comandos.`,
+    `O Arduino só processa a serial uma vez por segundo, por limitação do <code>loop()</code>; o firmware deve usar uma placa mais rápida.`
+  ],
+  correta: 0,
+  comentarios: [
+    `Correta. readStringUntil bloqueia até ver o terminador ou até o timeout. No protocolo de linha, toda mensagem termina em \\n.`,
+    `Poucos bytes levam milissegundos mesmo em taxas baixas; o segundo de atraso é o timeout da leitura.`,
+    `Não há acúmulo: o atraso aparece mesmo com um único comando, porque a função espera um \\n que não vem.`,
+    `O loop() roda milhares de vezes por segundo; quem o segura é a leitura bloqueante.`
+  ] },
+
+{ id: 'emb-p10', semana: 4, topico: 'Serial no Arduino', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Um Arduino avisa uma página web de que terminou a calibração enviando <code>Serial.println("PRONTO")</code>. A página separa o texto recebido a cada <code>\\n</code> e testa <code>linha === "PRONTO"</code> para liberar um botão. O texto <b>PRONTO aparece na tela</b> de depuração, mas a comparação <b>nunca é verdadeira</b> e o botão continua bloqueado.</p>
+<p>Qual é a causa e a correção adequada?</p>`,
+  alternativas: [
+    `A página recebe o texto em letras minúsculas, pois a serial converte as letras durante o envio; a correção é comparar com <code>"pronto"</code>.`,
+    `O operador <code>===</code> não compara textos, pois só funciona com números; a correção é converter a linha recebida para número.`,
+    `A baud rate dos dois lados está diferente, pois o texto chega com um caractere a mais; a correção é reduzir a taxa da página.`,
+    `O <code>println</code> envia <code>\\r\\n</code> e sobra um <code>\\r</code> invisível no fim da linha; a correção é aplicar <code>trim()</code> antes de comparar.`
+  ],
+  correta: 3,
+  comentarios: [
+    `A serial transporta os bytes como foram enviados; não altera maiúsculas e minúsculas.`,
+    `=== compara textos normalmente; o problema é que os dois textos são diferentes por um caractere invisível.`,
+    `Com taxas diferentes o texto chegaria ilegível, e não como PRONTO na tela.`,
+    `Correta. "PRONTO\\r" é diferente de "PRONTO". O trim() remove o \\r e os espaços das pontas.`
+  ] },
+
+{ id: 'emb-p11', semana: 4, topico: 'Web Serial API', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma equipe cria uma página que deve se conectar a uma placa pela Web Serial API. O código chama <code>navigator.serial.requestPort()</code> <b>assim que a página termina de carregar</b>, sem nenhuma ação do usuário, e o navegador recusa a chamada com um erro de segurança. A página é servida em <code>localhost</code>, em um navegador compatível.</p>
+<p>Qual medida corrige a causa do erro?</p>`,
+  alternativas: [
+    `Publicar a página em um endereço <code>http://</code> da rede local, pois o navegador bloqueia a porta serial em páginas abertas em <code>localhost</code>.`,
+    `Chamar <code>requestPort()</code> dentro do tratamento de um clique, pois o navegador só mostra a escolha de porta a partir de um gesto do usuário.`,
+    `Informar a baud rate na chamada de <code>requestPort()</code>, pois o navegador recusa o pedido quando não sabe a taxa que a placa utiliza.`,
+    `Repetir a chamada em um laço até o navegador aceitar, pois o erro acontece quando a placa ainda não terminou de reiniciar depois de conectada.`
+  ],
   correta: 1,
   comentarios: [
-    'As duas são verdadeiras, mas a II não explica a I. O que faz a subtração funcionar na virada é a aritmética sem sinal (módulo 2³²), não o fato de o contador andar durante o delay.',
-    'Correta. I é verdadeira: se inicio = 4 294 967 000 e millis() já virou para 204, a subtração sem sinal dá 204 − 4 294 967 000 + 2³² = 500. II também é verdadeira, mas trata de outro assunto (o contador seguir durante o delay), que não explica a virada.',
-    'A II é verdadeira: delay() não desliga interrupções, e o timer continua incrementando o contador.',
-    'A I é verdadeira. Quem falha na virada é a forma millis() >= inicio + INTERVALO, em que a soma estoura e o teste dispara na hora errada.',
-    'As duas são verdadeiras.'
+    `É o contrário: a Web Serial exige contexto seguro (HTTPS ou localhost); http:// em outra máquina seria bloqueado.`,
+    `Correta. A escolha da porta precisa partir de um gesto do usuário, como um clique em um botão "Conectar".`,
+    `A baud rate é informada depois, em open({ baudRate }), e não é o motivo da recusa.`,
+    `Repetir sem gesto do usuário gera o mesmo erro todas as vezes.`
+  ] },
+
+{ id: 'emb-p12', semana: 4, topico: 'Web Serial API', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Uma estação meteorológica escolar envia pela serial uma linha por leitura, como <code>TEMP 25\\n</code>. A página web chama <code>reader.read()</code> e <b>trata cada retorno como uma mensagem completa</b>. Na maior parte do tempo funciona, mas às vezes a tela mostra <b>"TEMP 2"</b> e, logo depois, <b>"5"</b>. A baud rate é a mesma nos dois lados e a ligação está correta.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+  alternativas: [
+    `A placa perde bytes durante o envio, pois a serial não confirma a entrega; a página deve pedir a retransmissão de toda leitura que vier incompleta.`,
+    `O navegador lê mais devagar do que a placa envia, pois a Web Serial é limitada pela página; o firmware deve mandar uma leitura a cada dez segundos.`,
+    `O <code>read()</code> entrega pedaços de tamanho variável, pois a serial é um fluxo de bytes; a página deve acumular o texto e só interpretar ao achar o <code>\\n</code>.`,
+    `O firmware quebra a mensagem em duas, pois <code>println</code> envia os dígitos separadamente; ele deve montar a linha inteira em uma variável antes de enviar.`
   ],
-  comentario: 'Com unsigned long, agora − inicio é sempre o tempo decorrido módulo 2³², certo para qualquer intervalo menor que ~49,7 dias. Escreva sempre a subtração, nunca a soma.' },
+  correta: 2,
+  comentarios: [
+    `Nenhum byte se perdeu: "TEMP 2" e "5" juntos formam a mensagem inteira, só que em dois pedaços.`,
+    `Reduzir a frequência diminui a chance, mas não corrige: um pedaço ainda pode chegar separado do outro.`,
+    `Correta. A serial entrega bytes soltos; o limite da mensagem é dado pelo protocolo de linha, ou seja, pelo \\n.`,
+    `Mesmo enviada de uma vez, a linha pode ser entregue ao navegador em mais de um pedaço.`
+  ] }
+);
 
-{ id: 'emb-e10', semana: 4, topico: 'Web Serial API', dificuldade: 'média', formato: 'codigo',
-  enunciado: `<p>Uma página web acompanha um módulo pela Web Serial. O módulo envia linhas de texto terminadas em <code>\\n</code>, como <code>BOTAO 2</code> e <code>ALERTA 3 60s</code>, a 115200 bps. A leitura é feita assim:</p>
-<pre><code>const decoder = new TextDecoderStream();
-port.readable.pipeTo(decoder.writable);
-const reader = decoder.readable.getReader();
+// ===================== SEMANA 6 · nRF24L01, SIMULAÇÃO E CPS =====================
+window.DATA.embarcados.questoes.push(
+{ id: 'emb-p13', semana: 6, topico: 'nRF24L01', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Dois grupos montam um par de rádios <b>nRF24L01</b> para enviar a umidade do solo de uma horta até uma central. O transmissor escreve para o endereço <code>"HORTA"</code>; o receptor foi configurado para escutar o endereço <code>"SOLO1"</code>. Os dois programas rodam <b>sem nenhuma mensagem de erro</b>, mas a central não recebe nada.</p>
+<p>Qual medida corrige a causa do problema?</p>`,
+  alternativas: [
+    `Aumentar a potência do transmissor, pois quando nada chega e nenhum erro aparece a causa é o alcance do sinal de rádio.`,
+    `Trocar o rádio por uma ligação I2C, pois o nRF24L01 só consegue trocar dados entre placas que estão no mesmo barramento.`,
+    `Fazer os dois rádios transmitirem ao mesmo tempo, pois o receptor só aceita pacotes depois de enviar os seus próprios dados.`,
+    `Usar o mesmo endereço, canal e taxa nos dois lados, pois o receptor ignora em silêncio o que vem com outra configuração.`
+  ],
+  correta: 3,
+  comentarios: [
+    `Antes de suspeitar do alcance, a configuração precisa coincidir; aqui os endereços são claramente diferentes.`,
+    `O nRF24L01 é justamente um rádio para placas sem fio entre si; o microcontrolador é que fala com ele por SPI.`,
+    `O rádio é half-duplex: ou transmite ou recebe. Transmitir dos dois lados ao mesmo tempo não ajuda.`,
+    `Correta. Canal, taxa e endereço precisam ser iguais nos dois lados; se um difere, nada chega e nenhum erro aparece.`
+  ] },
 
-while (true) {
-  const { value, done } = await reader.read();
-  if (done) break;
-  if (value === 'BOTAO 2\\n') marcarConcluido(2);
+{ id: 'emb-p14', semana: 6, topico: 'Simulação de circuitos', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma equipe testou no <b>simulador de circuitos</b> o firmware de um carrinho controlado por rádio: a máquina de estados, os tempos e a ligação dos pinos funcionaram. Na bancada, com o mesmo código e a mesma ligação, <b>a placa reinicia toda vez que os motores partem</b>. Um integrante conclui que o simulador "está com defeito".</p>
+<p>Assinale a opção que interpreta corretamente a situação.</p>`,
+  alternativas: [
+    `O simulador falhou, pois um circuito que funciona na simulação tem de funcionar igual na bancada, sem nenhum ajuste.`,
+    `O simulador validou a lógica e a ligação, mas não mostra efeitos elétricos reais, como a queda de tensão.`,
+    `O simulador validou o hardware, mas não o código, pois ele executa uma versão simplificada do firmware que foi escrito.`,
+    `O simulador não serve para projetos com motores, pois só consegue representar LEDs, botões e resistores na tela.`
+  ],
+  correta: 1,
+  comentarios: [
+    `Funcionar no simulador não prova o produto: ele deixa de fora ruído, mau contato e limites da alimentação.`,
+    `Correta. A simulação prova a lógica e a ligação; queda de tensão e picos de corrente só aparecem no circuito real.`,
+    `O simulador roda o firmware real; o que ele simplifica é o comportamento elétrico.`,
+    `Motores podem ser simulados; o que não aparece é o efeito da corrente deles sobre a alimentação.`
+  ] },
+
+{ id: 'emb-p15', semana: 6, topico: 'Sistemas ciber-físicos', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Uma fabricante de equipamentos agrícolas desenvolve um <b>sistema de irrigação</b> em que um sensor mede a umidade do solo, um microcontrolador decide e uma válvula abre ou fecha a água. O equipamento <b>não tem conexão com a internet</b>. Em uma reunião, a equipe discute se ele é um sistema ciber-físico e faz as afirmações a seguir.</p>
+<p>I. O equipamento não é um sistema ciber-físico, pois não está conectado à internet.<br>
+II. O equipamento fecha um laço entre sensor, computação e atuador, o que caracteriza um sistema ciber-físico.<br>
+III. Um sistema de tempo real é aquele que executa suas tarefas no menor tempo possível, mesmo que às vezes perca o prazo.</p>
+<p>É correto o que se afirma em</p>`,
+  alternativas: [`II, apenas.`, `I e III, apenas.`, `II e III, apenas.`, `I, II e III.`],
+  correta: 0,
+  comentarios: [
+    `Correta. Só a II vale: ciber-físico é computação e processo físico em malha fechada, com ou sem internet; tempo real é cumprir o prazo de forma previsível.`,
+    `A I confunde ciber-físico com IoT, e a III confunde tempo real com rapidez.`,
+    `A III está errada: tempo real é ser previsível e cumprir o prazo no pior caso, não ser o mais rápido.`,
+    `A I e a III estão erradas: internet não é requisito, e perder prazo é justamente o que tempo real não admite.`
+  ] },
+
+{ id: 'emb-p16', semana: 6, topico: 'Sistemas ciber-físicos', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Em uma esteira de uma fábrica de embalagens, um microcontrolador lê um sensor de posição e corrige a velocidade do motor <b>a cada 10 ms</b>. Para indicar que está ligado, o firmware pisca um LED com <code>delay(50)</code> dentro do mesmo <code>loop()</code>. Desde então, <b>as caixas saem desalinhadas</b>. O cálculo de controle, sozinho, leva 2 ms.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+  alternativas: [
+    `O processador é lento para a tarefa, pois o cálculo de 2 ms não cabe no período de 10 ms; a decisão é trocar a placa por uma mais rápida.`,
+    `O sensor de posição tem baixa precisão, pois o desalinhamento vem das leituras; a decisão é ler o sensor uma vez a cada 100 ms para filtrar o ruído.`,
+    `O <code>delay(50)</code> bloqueia o laço por cinco períodos e o controle perde prazos; a decisão é piscar o LED com <code>millis()</code>, sem parar o laço.`,
+    `O LED consome a corrente do motor, pois os dois compartilham a fonte; a decisão é manter o <code>delay(50)</code> e alimentar o LED por outra fonte.`
+  ],
+  correta: 2,
+  comentarios: [
+    `2 ms cabem com folga em 10 ms (20% de utilização); o problema não é velocidade.`,
+    `Ler com menos frequência piora o controle; o defeito surgiu com o delay(), não com o sensor.`,
+    `Correta. Em um laço de controle, o tempo faz parte da correção: 50 ms parados são 5 correções perdidas. Tempo real pede previsibilidade, sem nada bloqueando.`,
+    `Um LED consome muito pouco; o que mudou foi o tempo em que o programa fica parado.`
+  ] }
+);
+
+// ===================== SEMANA 7 · I2C, SPI E JAVASCRIPT ASSÍNCRONO =====================
+window.DATA.embarcados.questoes.push(
+{ id: 'emb-p17', semana: 7, topico: 'SPI e comparação de barramentos', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma equipe projeta uma <b>estação de monitoramento de uma biblioteca</b> com <b>quatro sensores</b> (temperatura, umidade, luz e pressão) que enviam poucos dados, de tempos em tempos. No microcontrolador escolhido restam apenas <b>dois pinos livres</b>, e todos os sensores ficam na mesma placa.</p>
+<p>Qual barramento é o mais adequado para ligar os sensores?</p>`,
+  alternativas: [
+    `UART, pois ela permite ligar vários dispositivos no mesmo par de fios TX e RX, cada um com a sua baud rate.`,
+    `I2C, pois vários dispositivos compartilham os fios SDA e SCL e cada um é chamado pelo seu endereço.`,
+    `SPI, pois ele usa só dois fios para qualquer quantidade de dispositivos e identifica cada um por endereço.`,
+    `SPI, pois os sensores enviam poucos dados e esse barramento foi feito para as taxas mais baixas.`
+  ],
+  correta: 1,
+  comentarios: [
+    `A UART é ponto a ponto: liga só dois dispositivos por par de fios.`,
+    `Correta. O I2C serve muitos sensores com dois pinos; o endereço diz com qual o mestre quer falar.`,
+    `O SPI usa SCK, MOSI, MISO e mais um CS por escravo, e não tem endereço: faltariam pinos.`,
+    `O SPI é o mais rápido dos três e ainda exigiria um pino de CS para cada sensor.`
+  ] },
+
+{ id: 'emb-p18', semana: 7, topico: 'SPI e comparação de barramentos', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Uma empresa de automação residencial está escrevendo um guia interno para ajudar os estagiários a escolher entre <b>UART, I2C e SPI</b> nos novos produtos. O rascunho traz as afirmações a seguir.</p>
+<p>I. A UART não tem fio de clock, por isso os dois lados precisam ser configurados com a mesma baud rate.<br>
+II. No SPI, o mestre escolhe o escravo enviando um endereço de 7 bits no início de cada transferência.<br>
+III. No I2C, quem recebe um byte confirma o recebimento com um ACK.</p>
+<p>É correto o que se afirma em</p>`,
+  alternativas: [`I, apenas.`, `I e II, apenas.`, `I e III, apenas.`, `II e III, apenas.`],
+  correta: 2,
+  comentarios: [
+    `Falta a III, que está certa: o I2C confirma cada byte com ACK.`,
+    `A II está errada: o SPI não tem endereço; o mestre escolhe o escravo pelo fio CS de cada um.`,
+    `Correta. I: a UART é assíncrona. III: o ACK é dado por quem recebe. A II descreve o I2C, não o SPI.`,
+    `A II está errada (endereço de 7 bits é do I2C) e a I, que está certa, ficou de fora.`
+  ] },
+
+{ id: 'emb-p19', semana: 7, topico: 'I2C', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Para medir a temperatura dentro e fora de uma geladeira de vacinas, uma equipe liga <b>dois sensores idênticos</b> ao mesmo barramento I2C. Os dois saem de fábrica com o <b>mesmo endereço</b>. Cada sensor funciona quando ligado sozinho, mas com os dois conectados as leituras vêm <b>misturadas e sem sentido</b>.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+  alternativas: [
+    `Os dois sensores respondem à mesma chamada, pois têm o mesmo endereço; a decisão é mudar o endereço de um deles ou separá-los em dois barramentos.`,
+    `O barramento não suporta dois dispositivos, pois o I2C liga um mestre a um único escravo; a decisão é usar um microcontrolador para cada sensor.`,
+    `Faltam fios de seleção, pois no I2C cada escravo precisa de um CS próprio; a decisão é ligar um pino do microcontrolador ao CS de cada sensor.`,
+    `As taxas dos sensores estão diferentes, pois cada um gera o seu próprio clock; a decisão é configurar a mesma baud rate nos dois sensores idênticos.`
+  ],
+  correta: 0,
+  comentarios: [
+    `Correta. No I2C o endereço identifica o escravo; dois com o mesmo endereço respondem juntos e os dados colidem na linha SDA.`,
+    `O I2C existe justamente para vários escravos no mesmo par de fios, desde que os endereços sejam diferentes.`,
+    `CS é do SPI. No I2C a seleção é feita pelo endereço.`,
+    `No I2C o clock é gerado pelo mestre no fio SCL; os escravos não têm baud rate própria.`
+  ] },
+
+{ id: 'emb-p20', semana: 7, topico: 'I2C', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Um estudante liga um sensor de luz a um microcontrolador por I2C, com SDA em SDA e SCL em SCL, usando o endereço correto. O programa que procura dispositivos no barramento <b>não encontra nenhum</b>. Ao revisar a montagem, ele percebe que as linhas SDA e SCL estão ligadas <b>diretamente, sem nenhum resistor</b>, e que nem a placa nem o módulo do sensor trazem resistores embutidos.</p>
+<p>Qual medida corrige a causa do problema?</p>`,
+  alternativas: [
+    `Cruzar as linhas, ligando SDA em SCL, pois no I2C a saída de dados de um lado entra no clock do outro lado.`,
+    `Ligar um fio de CS entre a placa e o sensor, pois sem ele o sensor não sabe quando a transação começa.`,
+    `Ajustar a mesma baud rate nos dois lados, pois sem isso o sensor não reconhece o seu endereço.`,
+    `Colocar resistores de pull-up em SDA e SCL, pois os dispositivos só puxam a linha para o nível baixo.`
+  ],
+  correta: 3,
+  comentarios: [
+    `No I2C não se cruza nada: SDA liga em SDA e SCL em SCL. Cruzar é da UART (TX com RX).`,
+    `O I2C não usa CS; o começo da transação é marcado pela condição de START.`,
+    `O I2C é síncrono: o mestre gera o clock, não há baud rate a combinar.`,
+    `Correta. As linhas são open-drain: sem pull-up elas nunca chegam ao nível alto e nada funciona.`
+  ] },
+
+{ id: 'emb-p21', semana: 7, topico: 'I2C', dificuldade: 'difícil', formato: 'codigo',
+  enunciado: `<p>Para depurar um relógio de tempo real ligado por I2C, uma equipe captura com um analisador lógico o começo de uma transação. Depois da condição de START, os bits lidos na linha SDA, na ordem em que foram transmitidos, foram:</p>
+<table>
+<tr><th>Bits 1 a 7</th><th>Bit 8</th><th>Bit 9</th></tr>
+<tr><td><code>1 1 0 1 0 0 0</code></td><td><code>1</code></td><td><code>0</code> (linha puxada para baixo)</td></tr>
+</table>
+<p>Sabendo que o bit R/W vale <b>0 para escrita e 1 para leitura</b>, assinale a opção que descreve o que aconteceu.</p>`,
+  alternativas: [
+    `O mestre iniciou uma escrita no escravo de endereço 0xD1, e o escravo confirmou.`,
+    `O mestre iniciou uma leitura do escravo de endereço 0x68, e o escravo confirmou.`,
+    `O mestre iniciou uma leitura do escravo de endereço 0x68, e ninguém respondeu.`,
+    `O mestre iniciou uma escrita no escravo de endereço 0x68, e o escravo confirmou.`
+  ],
+  correta: 1,
+  comentarios: [
+    `0xD1 é o byte inteiro (endereço mais R/W). O endereço são só os 7 primeiros bits, e o bit 8 em 1 indica leitura.`,
+    `Correta. 1101000 = 0x68 (endereço de 7 bits); bit 8 = 1 é leitura; bit 9 em 0 é o ACK de quem recebeu o endereço.`,
+    `Sem resposta a linha ficaria em 1 (NACK), pois o pull-up a mantém alta. Aqui ela foi puxada para 0.`,
+    `O endereço e o ACK estão certos, mas o bit 8 vale 1, que é leitura.`
+  ] },
+
+{ id: 'emb-p22', semana: 7, topico: 'SPI e comparação de barramentos', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Um registrador de dados de um laboratório de física usa SPI para falar com <b>um cartão SD e um display</b>. Para economizar pinos, a equipe ligou o <b>CS dos dois dispositivos ao mesmo pino</b> do microcontrolador. Desde então, a leitura do cartão devolve <b>dados corrompidos</b> e o display mostra caracteres estranhos sempre que o cartão é gravado.</p>
+<p>Qual é o diagnóstico correto e a medida que corrige a causa?</p>`,
+  alternativas: [
+    `Os dois dispositivos são selecionados juntos, pois o SPI escolhe o escravo pelo CS; é preciso um pino de CS para cada um.`,
+    `Os dois dispositivos têm o mesmo endereço, pois o SPI identifica o escravo por endereço; é preciso mudar o endereço de um deles.`,
+    `Faltam resistores de pull-up em MOSI e MISO, pois as linhas do SPI são open-drain; é preciso acrescentar os resistores.`,
+    `O barramento está sem confirmação, pois o SPI exige um ACK a cada byte; é preciso ativar o ACK na configuração do mestre.`
+  ],
+  correta: 0,
+  comentarios: [
+    `Correta. No SPI não há endereço: só o escravo com CS ativo deve participar. Com o CS comum, os dois recebem os mesmos bytes e respondem juntos no MISO.`,
+    `Endereço é do I2C; no SPI a seleção é pelo fio CS.`,
+    `Pull-up e open-drain são do I2C; as linhas do SPI são acionadas diretamente.`,
+    `O SPI não tem ACK; quem confirma byte a byte é o I2C.`
+  ] },
+
+{ id: 'emb-p23', semana: 7, topico: 'Promises, async/await e event loop', dificuldade: 'média', formato: 'codigo',
+  enunciado: `<p>Ao depurar a página de controle de um braço robótico, uma desenvolvedora quer entender em que ordem o navegador executa o trecho abaixo.</p>
+<pre><code>console.log('inicio');
+setTimeout(() =&gt; console.log('timer'), 0);
+Promise.resolve().then(() =&gt; console.log('promise'));
+console.log('fim');</code></pre>
+<p>Qual é a ordem das mensagens no console?</p>`,
+  alternativas: [
+    `inicio, timer, promise, fim, pois cada linha é executada na ordem em que foi escrita e o tempo de espera é zero.`,
+    `inicio, fim, timer, promise, pois o <code>setTimeout</code> foi registrado antes do <code>then</code> e a fila respeita essa ordem.`,
+    `inicio, promise, fim, timer, pois uma Promise já resolvida executa o <code>then</code> na mesma hora, antes da linha seguinte.`,
+    `inicio, fim, promise, timer, pois o código síncrono roda primeiro, depois as microtarefas e por fim o <code>setTimeout</code>.`
+  ],
+  correta: 3,
+  comentarios: [
+    `setTimeout(f, 0) não roda "agora": a função vai para a fila de tarefas e espera o código atual terminar.`,
+    `A ordem de registro não decide: microtarefas (then) passam na frente das tarefas (setTimeout).`,
+    `Mesmo com a Promise já resolvida, o then só roda depois que o código síncrono termina.`,
+    `Correta. Ordem do event loop: código síncrono, todas as microtarefas (then, await) e depois uma tarefa (setTimeout).`
+  ] },
+
+{ id: 'emb-p24', semana: 7, topico: 'Promises, async/await e event loop', dificuldade: 'média', formato: 'codigo',
+  enunciado: `<p>A página de uma estufa deve mostrar a temperatura lida de um sensor. A função <code>lerSensor()</code> devolve uma Promise que resolve com o número <b>25</b> depois de alguns milissegundos. Em vez de <b>"Temperatura: 25"</b>, o console mostra <b>"Temperatura: [object Promise]"</b>.</p>
+<pre><code>async function mostrar() {
+  const t = lerSensor();
+  console.log('Temperatura: ' + t);
 }</code></pre>
-<p>Na bancada, com um botão apertado de cada vez, tudo funciona. No uso real, com várias mensagens chegando em sequência, algumas confirmações de botão nunca são marcadas. Qual é a explicação?</p>`,
+<p>Qual correção faz o trecho mostrar o valor esperado?</p>`,
   alternativas: [
-    'O <code>TextDecoderStream</code> converte os bytes em texto e já remove o <code>\\n</code> do fim de cada linha, então a comparação deveria ser com <code>\'BOTAO 2\'</code>.',
-    'Enquanto a função está suspensa no <code>await</code>, a thread não atende a porta, e os bytes que chegam nesse intervalo são descartados pelo navegador.',
-    'O operador <code>===</code> compara a identidade dos objetos de texto vindos do stream; com <code>==</code> a comparação passaria a ser pelo conteúdo.',
-    '<code>reader.read()</code> entrega pedaços de tamanho arbitrário: a linha pode vir partida ou colada a outra, então é preciso acumular o texto e cortar no <code>\\n</code>.',
-    'A 115200 bps várias linhas chegam coladas num mesmo pedaço; abaixar a taxa para 9600 bps nos dois lados faz cada linha chegar num <code>read()</code> separado.'
+    `Remover a palavra <code>async</code> da função, pois é ela que transforma o valor de <code>t</code> em Promise.`,
+    `Envolver o <code>console.log</code> em <code>setTimeout(…, 0)</code>, pois assim a Promise já terá sido resolvida.`,
+    `Escrever <code>const t = await lerSensor();</code>, pois sem o <code>await</code> a variável guarda a Promise.`,
+    `Trocar <code>const</code> por <code>let</code>, pois uma constante não pode receber o valor depois de criada.`
   ],
-  correta: 3,
+  correta: 2,
   comentarios: [
-    'O TextDecoderStream só converte bytes em texto UTF-8; ele não sabe o que é uma linha e não remove o \\n.',
-    'Os dados que chegam ficam guardados no stream até a próxima leitura. O await suspende a função, não descarta nada.',
-    'Para strings primitivas, === compara o conteúdo. O problema é que o pedaço recebido não é igual à linha.',
-    'Correta. O stream não respeita fronteiras de mensagem: um read() pode trazer meia linha (BOT e depois AO 2\\n), uma linha e meia ou várias. Na bancada as linhas vinham espaçadas e cabiam num pedaço; no uso real, não.',
-    'Linhas coladas são de fato parte do problema, mas nenhuma taxa garante um pedaço por linha: a divisão depende do buffer do sistema e do momento da leitura. Abaixar a taxa só deixaria o sistema mais lento; a correção é cortar no \\n.'
-  ],
-  comentario: 'O pedaço não é a mensagem. Em qualquer stream (serial, TCP, BLE), acumule e corte pelo delimitador do protocolo.' },
+    `Quem devolve a Promise é lerSensor(); tirar o async só impede o uso do await.`,
+    `O atraso não muda o conteúdo de t: a variável continua guardando a Promise, e não o número.`,
+    `Correta. O await pausa só a função mostrar() até a Promise resolver e entrega o valor 25.`,
+    `const ou let não fazem diferença aqui: nos dois casos t recebe a Promise.`
+  ] }
+);
 
-{ id: 'emb-e11', semana: 4, topico: 'Web Serial API', dificuldade: 'fácil', formato: 'afirmativas',
-  enunciado: `<p>Uma equipe quer que a terapeuta envie rotinas para um módulo direto do navegador, sem instalar programa nenhum, usando a Web Serial API. Antes de publicar a página, a equipe revisa quatro afirmações:</p>
-<p>I. <code>navigator.serial.requestPort()</code> só pode ser chamado em resposta a um gesto do usuário, como o clique num botão "Conectar"; chamado no carregamento da página, é rejeitado.<br>
-II. A página pode ser servida por HTTP comum a partir de outro computador da rede local, porque a exigência de contexto seguro vale só para sites publicados na internet.<br>
-III. Se o <code>baudRate</code> passado a <code>port.open()</code> for diferente do usado no <code>Serial.begin()</code> do módulo, a Promise de <code>port.open()</code> é rejeitada com erro de configuração.<br>
-IV. Cada chamada de <code>reader.read()</code> resolve com exatamente uma das mensagens enviadas pelo módulo, na mesma divisão em que elas foram escritas.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'I e III, apenas.', 'III e IV, apenas.', 'I, II e IV, apenas.', 'I, apenas.'],
-  correta: 4,
+// ===================== SEMANA 8 · BLE, MQTT E WEBSOCKETS =====================
+window.DATA.embarcados.questoes.push(
+{ id: 'emb-p25', semana: 8, topico: 'BLE', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma startup de saúde desenvolve uma <b>pulseira alimentada por uma bateria pequena</b> que mede os batimentos cardíacos e envia <b>um número por segundo</b> ao <b>celular do próprio usuário</b>, que fica sempre a poucos metros. A bateria precisa durar vários dias.</p>
+<p>Qual tecnologia de comunicação é a mais adequada entre a pulseira e o celular?</p>`,
+  alternativas: [
+    `Wi-Fi com requisições HTTP, pois o cabeçalho grande de cada requisição protege o dado e o rádio Wi-Fi é o que menos consome bateria.`,
+    `Wi-Fi com MQTT, pois todo dispositivo de bateria precisa de um broker na internet para entregar os dados a um celular que está próximo.`,
+    `BLE, pois foi feito para dispositivos de bateria que enviam poucos dados a um aparelho próximo, com baixo consumo de energia.`,
+    `UART, pois dois fios entre a pulseira e o celular bastam para a troca e dispensam o consumo de energia de um rádio.`
+  ],
+  correta: 2,
   comentarios: [
-    'A II está errada: contexto seguro é HTTPS ou localhost. Uma página em HTTP comum vinda de outro computador não é contexto seguro, e navigator.serial nem existe nela.',
-    'A III está errada: a API não tem como saber a taxa da placa. A porta abre na taxa pedida, e o desencontro aparece como caracteres sem sentido, não como erro.',
-    'As duas estão erradas: baud diferente não gera erro de API, e read() entrega pedaços de tamanho arbitrário. E a I, que está certa, ficou de fora.',
-    'A II e a IV estão erradas. O stream não respeita fronteiras de mensagem: uma linha pode vir partida ou colada a outra.',
-    'Correta. Só a I está certa: o seletor de portas exige gesto do usuário. II: HTTP comum fora de localhost não é contexto seguro. III: baud errado abre a porta e produz lixo. IV: read() devolve pedaços arbitrários.'
-  ],
-  comentario: 'Web Serial: contexto seguro, gesto do usuário, navegador Chromium de desktop e baudRate igual ao da placa. Baud diferente não gera erro de API, gera lixo.' },
+    `O rádio Wi-Fi consome muito mais, e o cabeçalho HTTP é só volume extra a transmitir, não proteção.`,
+    `Passar por Wi-Fi e por um broker para falar com um celular a poucos metros gasta bateria sem necessidade.`,
+    `Correta. BLE é o Bluetooth de baixo consumo, indicado para pouco dado, curta distância e bateria.`,
+    `Uma pulseira ligada por fio ao celular não atende ao uso; UART é para placas ligadas por cabo.`
+  ] },
 
-{ id: 'emb-e12', semana: 6, topico: 'nRF24L01', dificuldade: 'fácil', formato: 'afirmativas',
-  enunciado: `<p>Para que o módulo de controle fale sem fio com pequenos dispositivos presos a cada peça de roupa, a equipe escolhe o rádio nRF24L01, de 2,4 GHz. Sobre esse componente, afirma-se:</p>
-<p>I. O módulo é alimentado com 3,3 V; ligar o VCC em 5 V pode danificá-lo.<br>
-II. O microcontrolador conversa com o rádio por I2C, usando um endereço de 7 bits para cada módulo.<br>
-III. Um receptor pode escutar até seis endereços ao mesmo tempo (seis pipes) e, por isso, o rádio consegue transmitir e receber simultaneamente, em full-duplex.<br>
-IV. Cada pacote leva até 32 bytes de carga útil, então uma mensagem de 100 bytes precisa ser dividida em pelo menos 4 pacotes.</p>
+{ id: 'emb-p26', semana: 8, topico: 'BLE', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Uma equipe desenvolve um <b>sensor de temperatura para adegas</b> que fala com um aplicativo por BLE. Na revisão do projeto, um integrante resume o funcionamento com as afirmações a seguir.</p>
+<p>I. O GAP cuida de anunciar e conectar: o sensor (periférico) se anuncia e o celular (central) inicia a conexão.<br>
+II. Depois de conectado, o GATT organiza os dados em serviços e características, cada um identificado por um UUID.<br>
+III. Com a propriedade <code>notify</code>, o aplicativo precisa pedir o valor a cada vez que quiser saber a temperatura.</p>
 <p>É correto o que se afirma em</p>`,
-  alternativas: ['I e III, apenas.', 'I e IV, apenas.', 'II e IV, apenas.', 'I, III e IV, apenas.', 'I, II, III e IV.'],
+  alternativas: [`I, apenas.`, `I e II, apenas.`, `II e III, apenas.`, `I, II e III.`],
   correta: 1,
   comentarios: [
-    'A III está errada: os seis pipes existem, mas o rádio é half-duplex: num dado instante ele transmite ou recebe. E falta a IV, que está certa.',
-    'Correta. I: o rádio trabalha de 1,9 a 3,6 V (só os pinos de sinal toleram 5 V). IV: 3 × 32 = 96 < 100, então são 4 pacotes.',
-    'A II está errada: o nRF24L01 usa SPI (SCK, MOSI, MISO, CSN), mais os pinos CE e IRQ. E falta a I, que está certa.',
-    'A III está errada: ter seis pipes de recepção não torna o rádio full-duplex. Ele alterna entre transmitir e receber.',
-    'A II e a III estão erradas: o rádio é controlado por SPI e é half-duplex.'
-  ],
-  comentario: 'nRF24L01: 2,4 GHz, 126 canais, até 32 bytes por pacote, 6 pipes, auto-ACK com retransmissão, controle por SPI e alimentação de 3,3 V.' }
-);
+    `Falta a II, que está certa: serviço, característica e UUID são a estrutura do GATT.`,
+    `Correta. GAP é achar e conectar; GATT é trocar dados. A III descreve o read: no notify, o sensor envia sozinho quando o valor muda.`,
+    `A III está errada: pedir o valor a cada vez é read. E a I, que está certa, ficou de fora.`,
+    `A III está errada: com notify o servidor envia o valor quando ele muda, sem o cliente pedir.`
+  ] },
 
-// ===================== SEMANA 6 · nRF24L01, SIMULAÇÃO, CPS =====================
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e13', semana: 6, topico: 'nRF24L01', dificuldade: 'média', formato: 'multipla',
-  enunciado: `<p>Um Arduino Uno envia comandos a outro por um par de rádios nRF24L01. O rádio transmissor está ligado nos pinos SPI do Uno e é alimentado pelo pino de 3,3 V da própria placa. Canal, taxa de dados e endereço são iguais nos dois lados, e <code>radio.write()</code> devolve <code>true</code> quando chega o ACK do receptor.</p>
-<p>A equipe observa: com os rádios a 20 cm, quase tudo chega; a 3 m, sem obstáculos e bem dentro do alcance especificado para o rádio, <code>radio.write()</code> devolve <code>false</code> de forma irregular, e as falhas pioram quando vários pacotes são enviados em sequência. No simulador de circuitos, o mesmo projeto nunca falhou.</p>
-<p>Qual é a hipótese mais provável e a primeira medida a tomar?</p>`,
+{ id: 'emb-p27', semana: 8, topico: 'MQTT e WebSockets', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Uma clínica usa um <b>dispensador de medicamentos</b> que libera uma dose ao receber uma mensagem MQTT no tópico <code>clinica/leito3/dose</code>. A enfermagem publica o comando com <b>QoS 1</b>. Em dias de rede instável, o dispensador <b>às vezes libera duas doses para um único comando</b>. Nenhum comando deixa de chegar.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
   alternativas: [
-    'O rádio recebe tensão insuficiente para transmitir a 3 m; alimentar o VCC do nRF24L01 pelo pino de 5 V do Uno aumenta a potência de saída e o alcance.',
-    'O clock do SPI está alto demais para rajadas de pacotes e corrompe os comandos enviados ao rádio; baixar a frequência do SPI faz os envios voltarem a funcionar.',
-    'O receptor escuta um único pipe e descarta os pacotes que chegam em rajada; abrir os seis pipes de recepção permite aceitar vários pacotes seguidos.',
-    'A 3 m o sinal chega fraco e o ACK se perde no caminho; configurar o número máximo de retransmissões automáticas (15) faz os envios voltarem a funcionar.',
-    'Os picos de corrente da transmissão derrubam a tensão do pino de 3,3 V do Uno; um capacitor de 10 µF junto ao VCC e ao GND do rádio é a primeira medida.'
+    `O broker está com defeito, pois ele deveria entregar cada mensagem uma única vez em qualquer QoS; a decisão é trocar de broker.`,
+    `O QoS 1 perde mensagens e o dispensador repete a última dose para compensar; a decisão é usar QoS 0, que tem menos tráfego.`,
+    `O tópico está errado, pois dois assinantes recebem o mesmo comando; a decisão é usar o curinga <code>#</code> na assinatura do dispensador.`,
+    `O QoS 1 entrega pelo menos uma vez e pode duplicar quando a confirmação se perde; a decisão é usar QoS 2 nesse comando.`
   ],
-  correta: 4,
-  comentarios: [
-    'O nRF24L01 é alimentado de 1,9 a 3,6 V. Em 5 V o módulo pode queimar; só os pinos de sinal toleram 5 V.',
-    'O clock do SPI é o mesmo a 20 cm e a 3 m: se ele corrompesse os comandos, a falha apareceria em qualquer distância. A falha depende da distância e da carga, não do barramento entre o Uno e o rádio.',
-    'Pipes são endereços que o receptor escuta; um único pipe recebe pacotes seguidos normalmente. Abrir mais pipes não muda potência nem qualidade do sinal.',
-    'A 3 m, sem obstáculos, o rádio está bem dentro do alcance, então sinal fraco não explica a falha. E mais retransmissões aumentam o tempo de transmissão e a corrente, o que agrava a queda de tensão.',
-    'Correta. Funcionar perto e falhar longe de forma irregular, piorando com rajadas de envio, é o sintoma clássico de alimentação fraca: na transmissão e nas retransmissões a corrente sobe e o pino de 3,3 V do Uno cai. O simulador não modela essa queda de tensão.'
-  ],
-  comentario: 'Problema que só aparece no hardware real e piora com a carga costuma ser de energia. Simulação valida a lógica, não a alimentação.' },
-
-{ id: 'emb-e14', semana: 6, topico: 'Simulação de circuitos', dificuldade: 'fácil', formato: 'assercao-razao',
-  enunciado: `<p>Antes de comprar os componentes, uma equipe monta num simulador de circuitos online o módulo de controle: um microcontrolador virtual rodando o firmware real, com LEDs, botões e o monitor serial. Sobre essa decisão, considere:</p>
-<p><b>I.</b> A simulação é útil para validar a lógica do firmware, como a máquina de estados do alerta e o protocolo de comandos pela serial, antes de montar o hardware.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> Os simuladores de circuito reproduzem com fidelidade a interferência no 2,4 GHz, a queda de tensão da bateria e o ruído de mau contato da protoboard.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 2,
-  comentarios: [
-    'A II é falsa, então não pode justificar a I.',
-    'Para haver justificativa, as duas precisariam ser verdadeiras, e a II é falsa.',
-    'Correta. I é verdadeira: o simulador roda o firmware de verdade e mostra o que ele faz com LEDs, botões e serial. II é falsa: componentes simulados são ideais; interferência, alimentação e mau contato são justamente o que sobra para a bancada.',
-    'A I é verdadeira: validar lógica, pinagem e protocolo é o principal uso da simulação.',
-    'A I é verdadeira; só a II é falsa.'
-  ],
-  comentario: 'Funcionar no simulador prova que a lógica está certa, não que o produto funciona. Energia, nível lógico, rádio e tempo real precisam de bancada.' },
-
-{ id: 'emb-e15', semana: 6, topico: 'Sistemas ciber-físicos', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>Uma pulseira para pessoas com deficiência visual mede a distância até obstáculos 100 vezes por segundo (uma amostra a cada 10 ms). Cada amostra deve ser filtrada e convertida em vibração em no máximo 5 ms, no pior caso. A pulseira também envia registros (logs) por Bluetooth Low Energy para um aplicativo.</p>
-<p>I. O requisito de tempo real fica atendido se o tempo médio de processamento for 2 ms, mesmo que algumas amostras levem 12 ms.<br>
-II. A pulseira é um sistema ciber-físico: mede o mundo físico, decide por computação e age sobre ele com um atuador, em malha fechada com a pessoa.<br>
-III. No pior caso, o processamento das amostras ocupa 50% do tempo do processador.<br>
-IV. Se o envio de um log bloquear o laço principal por 25 ms, o prazo das amostras não é afetado, porque o sensor continua medindo a 100 Hz durante o bloqueio.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'III e IV, apenas.', 'I, II e III, apenas.', 'II e III, apenas.', 'II, III e IV, apenas.'],
   correta: 3,
   comentarios: [
-    'A I está errada: tempo real é sobre o pior caso, não a média. Uma amostra de 12 ms estoura o prazo de 5 ms e até o período de 10 ms. E falta a III, que está certa.',
-    'A IV está errada: o sensor continuar medindo não adianta se ninguém processa as amostras. A primeira amostra do bloqueio chega no máximo 10 ms depois do início e espera pelo menos 15 ms, mais que o prazo de 5 ms. E falta a II.',
-    'A I está errada. Tempo real significa previsível: o que conta é a garantia sobre o pior caso.',
-    'Correta. II: sensor, computação e atuador fecham um laço com o processo físico. III: 5 ms de processamento a cada 10 ms dão 50% de utilização no pior caso. I e IV estão erradas: média não garante prazo, e um bloqueio de 25 ms faz ao menos uma amostra esperar mais de 5 ms.',
-    'A IV está errada: durante 25 ms bloqueados chegam pelo menos duas amostras, e a primeira espera pelo menos 15 ms para ser processada.'
-  ],
-  comentario: 'Num CPS, a resposta certa que chega tarde é errada. Dimensione pelo pior caso e não deixe tarefa secundária (log, rede) bloquear o laço com prazo.' },
+    `O broker cumpre o que o QoS 1 promete: pelo menos uma vez. Duplicar faz parte desse nível.`,
+    `O QoS 1 não perde mensagens, e o QoS 0 passaria a perder comandos em rede instável.`,
+    `O curinga # amplia a assinatura para mais tópicos; não tem relação com a duplicação.`,
+    `Correta. Sem a confirmação, o publicador reenvia e a mensagem pode chegar duas vezes. QoS 2 entrega exatamente uma vez, ao custo de ser mais lento.`
+  ] },
 
-{ id: 'emb-e16', semana: 7, topico: 'I2C', dificuldade: 'média', formato: 'multipla',
-  enunciado: `<p>Um sensor de distância por tempo de voo está ligado a um microcontrolador por I2C, no endereço de 7 bits <b>0x29</b>. Para ler um registrador, o firmware escreve o número do registrador, faz um START repetido e lê os dados. Um analisador lógico ligado ao SDA mostra o byte que o mestre envia logo após o START repetido, na fase de leitura.</p>
-<p>Qual valor aparece nesse byte?</p>`,
-  alternativas: ['0x53', '0x52', '0x29', '0xA9', '0x15'],
-  correta: 0,
-  comentarios: [
-    'Correta. O byte de endereço é (endereço de 7 bits << 1) | R/W. 0x29 = 010 1001; deslocado: 0101 0010 = 0x52; com R/W = 1 (leitura): 0101 0011 = 0x53.',
-    '0x52 é o byte com R/W = 0, usado na fase de escrita (quando o mestre envia o número do registrador). Na leitura, o bit R/W vale 1.',
-    '0x29 é o endereço de 7 bits, que a biblioteca recebe como parâmetro. No fio, ele vai deslocado de uma posição com o bit R/W no fim.',
-    'Põe o bit R/W na posição mais significativa (0x29 | 0x80). O R/W é o bit menos significativo do byte de endereço.',
-    'Desloca para a direita em vez de para a esquerda (0x29 >> 1 = 0x14, mais o bit 1). O endereço ocupa os 7 bits mais significativos.'
-  ],
-  comentario: 'No fio: 7 bits de endereço (MSB primeiro) e depois R/W (0 = escrita, 1 = leitura). Por isso folhas de dados às vezes falam em "0x52/0x53" para o endereço 0x29.' }
-);
-
-// ===================== SEMANA 7 · I2C, SPI, JAVASCRIPT ASSÍNCRONO =====================
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e17', semana: 7, topico: 'I2C', dificuldade: 'fácil', formato: 'assercao-razao',
-  enunciado: `<p>Um projeto precisa de dois acelerômetros idênticos, um em cada braço de uma pessoa. Os dois têm endereço I2C fixo 0x68, sem pino de seleção de endereço, e seriam ligados aos mesmos fios SDA e SCL do microcontrolador.</p>
-<p><b>I.</b> Os dois sensores não podem ser lidos separadamente nesse barramento sem um recurso adicional, como um multiplexador I2C ou um segundo barramento.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> No I2C, cada escravo é selecionado por uma linha de <i>chip select</i> própria, e os dois sensores estariam ligados à mesma linha.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 2,
-  comentarios: [
-    'A II é falsa, então não justifica a I. O motivo verdadeiro do conflito é outro: o endereço repetido.',
-    'A II é falsa; não basta ser "um fato" sem relação.',
-    'Correta. I é verdadeira: com o mesmo endereço, os dois responderiam juntos ao mesmo chamado, e o mestre não distingue um do outro. II é falsa: chip select é do SPI; no I2C o escravo é escolhido pelo endereço de 7 bits enviado no barramento.',
-    'A I é verdadeira. Dois dispositivos com o mesmo endereço fixo no mesmo barramento entram em conflito.',
-    'A I é verdadeira; só a II é falsa.'
-  ],
-  comentario: 'I2C seleciona por endereço; SPI seleciona por CS. Endereço repetido se resolve com pino de endereço (quando existe), multiplexador I2C ou outro barramento.' },
-
-{ id: 'emb-e18', semana: 7, topico: 'I2C', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>Um display e três sensores compartilham as linhas SDA e SCL de um microcontrolador, a 100 kHz. Ao depurar o barramento com um analisador lógico, a equipe levanta estas afirmações:</p>
-<p>I. As linhas são de dreno aberto (<i>open-drain</i>): os dispositivos só conseguem puxá-las para 0, e resistores de pull-up as levam para 1.<br>
-II. Numa leitura, é o escravo que envia o ACK depois de cada byte de dados que ele mesmo transmite.<br>
-III. Uma mudança de SDA enquanto SCL está em nível alto indica uma condição de START ou de STOP.<br>
-IV. A 100 kHz, transmitir um byte de dados com seu bit de ACK leva 80 µs.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I, apenas.', 'II e IV, apenas.', 'I e III, apenas.', 'I, III e IV, apenas.', 'II, III e IV, apenas.'],
-  correta: 2,
-  comentarios: [
-    'Falta a III: SDA só muda com SCL em baixo durante os dados; mudar com SCL em alto é, por definição, START (descida) ou STOP (subida).',
-    'As duas estão erradas. O ACK é dado por quem recebe o byte, e um byte com ACK ocupa 9 pulsos de clock.',
-    'Correta. I: dreno aberto com pull-up permite vários dispositivos nas mesmas linhas sem curto. III: é assim que START e STOP se distinguem dos dados.',
-    'A IV está errada: são 9 pulsos (8 de dados + 1 de ACK), e a 100 kHz cada pulso dura 10 µs, total de 90 µs.',
-    'A II e a IV estão erradas. Na leitura, quem recebe é o mestre: ele dá ACK para pedir mais e NACK no último byte.'
-  ],
-  comentario: 'I2C: open-drain com pull-up; ACK sempre de quem recebe; 9 pulsos por byte; START e STOP são as únicas mudanças de SDA com SCL alto.' },
-
-{ id: 'emb-e19', semana: 7, topico: 'I2C', dificuldade: 'difícil', formato: 'multipla',
-  enunciado: `<p>A cada amostra, o firmware de uma pulseira lê 4 bytes de um sensor I2C a 400 kHz: escreve o byte de endereço (com R/W = 0) e o número do registrador, faz um START repetido, envia o byte de endereço (com R/W = 1) e lê os 4 bytes de dados. Cada byte no barramento ocupa 9 pulsos de clock (8 de dados e 1 de ACK/NACK). O orçamento de processamento de cada amostra é de 5 ms.</p>
-<p>Desprezando a duração das condições de START, START repetido e STOP, quanto tempo leva cada leitura e que fração do orçamento ela consome?</p>`,
+{ id: 'emb-p28', semana: 8, topico: 'MQTT e WebSockets', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Um condomínio instalou <b>200 sensores de vazamento de gás</b>. Hoje, o painel web da portaria faz uma <b>requisição HTTP a cada 30 segundos</b> para um servidor, perguntando se há alerta. Um alerta pode demorar até meio minuto para aparecer, e a maior parte das requisições volta sem novidade. A administradora quer que o alerta apareça <b>assim que o sensor detectar o gás</b>.</p>
+<p>Qual é a decisão mais adequada?</p>`,
   alternativas: [
-    '140 µs, cerca de 2,8% do orçamento.',
-    '157,5 µs, cerca de 3,2% do orçamento.',
-    '630 µs, cerca de 12,6% do orçamento.',
-    '112,5 µs, cerca de 2,25% do orçamento.',
-    '135 µs, cerca de 2,7% do orçamento.'
-  ],
-  correta: 1,
-  comentarios: [
-    'Conta 8 pulsos por byte (7 × 8 × 2,5 µs) e esquece o bit de ACK/NACK de cada byte.',
-    'Correta. Bytes no barramento: endereço+W, registrador, endereço+R e 4 de dados = 7 bytes. 7 × 9 = 63 pulsos; a 400 kHz cada pulso dura 2,5 µs: 63 × 2,5 = 157,5 µs. 157,5 ÷ 5000 ≈ 3,2%.',
-    'É a conta a 100 kHz (63 × 10 µs). A 400 kHz o pulso dura 2,5 µs.',
-    'Conta só a fase de leitura (endereço+R e 4 dados: 5 × 9 × 2,5 µs = 112,5 µs). A escrita do endereço e do número do registrador, antes do START repetido, também ocupa o barramento.',
-    'Esquece o segundo envio do endereço, depois do START repetido (6 bytes × 9 × 2,5 µs).'
-  ],
-  comentario: 'Tempo I2C = bytes no barramento × 9 pulsos ÷ frequência do clock. Leitura de registrador: [end+W, reg] + START repetido + [end+R, dados].' },
-
-{ id: 'emb-e20', semana: 7, topico: 'SPI e comparação de barramentos', dificuldade: 'média', formato: 'assercao-razao',
-  enunciado: `<p>Um cartão SD está ligado por SPI a um microcontrolador, que é o mestre. Durante um teste, o cartão é retirado do soquete e o firmware continua lendo blocos: as funções de transferência devolvem 0xFF em todos os bytes e o programa segue sem acusar erro.</p>
-<p><b>I.</b> No SPI, o mestre detecta automaticamente quando o escravo selecionado está desconectado, porque a transferência de cada byte retorna um código de erro.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> O SPI não tem mecanismo de confirmação de recebimento equivalente ao ACK do I2C.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 3,
-  comentarios: [
-    'A I é falsa (o próprio teste mostra o mestre seguindo sem erro), então não há justificativa.',
-    'A I é falsa, então não se trata de duas verdadeiras.',
-    'Inverteu: a I é falsa e a II é verdadeira.',
-    'Correta. I é falsa: o mestre gera o clock e lê o que estiver em MISO; sem escravo, a linha costuma ficar num nível fixo (com pull-up, 0xFF) e nada acusa erro. II é verdadeira e é justamente o motivo de a I ser falsa: não existe ACK no SPI.',
-    'A II é verdadeira: SPI não tem endereço nem ACK; a verificação precisa ser feita pelo protocolo do dispositivo (resposta esperada, CRC, registrador de identificação).'
-  ],
-  comentario: 'SPI é rápido e simples porque não tem endereço nem ACK. O preço é que o mestre não sabe se há alguém do outro lado; quem confere é o protocolo do próprio dispositivo.' }
-);
-
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e21', semana: 7, topico: 'SPI e comparação de barramentos', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>O módulo de controle de um dispositivo de apoio a rotinas usa três interfaces seriais: UART, pelo conversor USB, para receber a rotina do computador; SPI para um rádio e um cartão SD; e I2C para um relógio de tempo real e quatro sensores, todos com endereços diferentes. Sobre essa arquitetura, afirma-se:</p>
-<p>I. A UART é assíncrona, por isso os dois lados precisam combinar a taxa antes; I2C e SPI são síncronos, com o clock gerado pelo mestre.<br>
-II. Os cinco dispositivos I2C compartilham os mesmos dois fios, SDA e SCL; se fossem cinco escravos SPI, também bastariam SCK, MOSI e MISO, porque o mestre enviaria o endereço do escravo pelo MOSI.<br>
-III. No SPI, a cada pulso de clock um bit vai do mestre para o escravo e outro vem do escravo para o mestre, o que torna a comunicação full-duplex.<br>
-IV. O I2C é preferível ao SPI para o cartão SD, porque atinge taxas de transferência mais altas.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'I e IV, apenas.', 'II, III e IV, apenas.', 'I, II e III, apenas.', 'I e III, apenas.'],
-  correta: 4,
-  comentarios: [
-    'A II está errada: o SPI não tem endereço; cada escravo é escolhido por uma linha de chip select própria (3 + 5 = 8 linhas). E falta a III, que está certa.',
-    'A IV está errada: o SPI é o mais rápido dos três. E falta a III, que está certa.',
-    'A II e a IV estão erradas, e a I, que está certa, ficou de fora.',
-    'A II está errada: quem seleciona por endereço é o I2C. No SPI, cinco escravos pedem SCK, MOSI, MISO e mais cinco linhas de CS.',
-    'Correta. I: UART não tem clock compartilhado; I2C (SCL) e SPI (SCK) têm. III: MOSI e MISO funcionam ao mesmo tempo, um em cada sentido. II está errada (SPI seleciona por CS, não por endereço) e IV também (SPI chega a dezenas de MHz, I2C fica entre 100 kHz e 1 MHz).'
-  ],
-  comentario: 'Para decidir: falar com o computador ou outra placa, UART; muitos sensores lentos com poucos pinos, I2C; muitos dados por segundo e pinos sobrando, SPI.' },
-
-{ id: 'emb-e22', semana: 7, topico: 'Promises, async/await e event loop', dificuldade: 'difícil', formato: 'codigo',
-  enunciado: `<p>Uma página que conversa com uma placa pela Web Serial mistura temporizadores, Promises e funções <code>async</code>. Para entender a ordem em que os trechos rodam, a equipe isolou este código:</p>
-<pre><code>console.log('1');
-setTimeout(() =&gt; console.log('2'), 0);
-(async () =&gt; {
-  console.log('3');
-  await null;
-  console.log('4');
-  setTimeout(() =&gt; console.log('5'), 0);
-})();
-Promise.resolve().then(() =&gt; console.log('6'));
-console.log('7');</code></pre>
-<p>Qual é a sequência impressa no console?</p>`,
-  alternativas: ['1 2 3 4 5 6 7', '1 3 4 7 6 2 5', '1 3 7 4 6 2 5', '1 3 7 6 4 2 5', '1 3 7 2 4 6 5'],
-  correta: 2,
-  comentarios: [
-    'Seria a ordem do texto, como se tudo fosse síncrono. setTimeout e as continuações de Promise são adiados.',
-    'Trata o await null como se não suspendesse a função. O que vem depois de um await sempre vira microtarefa, mesmo quando o valor esperado já está pronto.',
-    'Correta. Síncrono: 1, 3 (a função async roda até o primeiro await) e 7. Microtarefas, na ordem em que foram agendadas: a continuação do await (4, que agenda o timer 5) e o then (6). Tarefas: o timer 2, agendado primeiro, e depois o 5.',
-    'Inverte as duas microtarefas. A continuação do await foi agendada antes do then, porque o await null aconteceu antes de a linha do Promise.resolve() rodar.',
-    'Põe o setTimeout(…, 0) antes das microtarefas. O event loop esvazia toda a fila de microtarefas antes de passar para a próxima tarefa, mesmo com timer de 0 ms.'
-  ],
-  comentario: 'Ordem do event loop: todo o código síncrono, depois todas as microtarefas (then, continuação de await), depois uma tarefa (setTimeout, eventos) por vez. Uma função async roda síncrona até o primeiro await.' },
-
-{ id: 'emb-e23', semana: 7, topico: 'Promises, async/await e event loop', dificuldade: 'difícil', formato: 'codigo',
-  enunciado: `<p>Para testar a interface sem a placa, uma equipe simula leituras demoradas com a função <code>espera</code>, que devolve uma Promise resolvida depois de <code>ms</code> milissegundos. O botão "Ler" da página chama:</p>
-<pre><code>const espera = (ms, v) =&gt; new Promise(r =&gt; setTimeout(() =&gt; r(v), ms));
-
-async function lerSensores() {
-  const t0 = Date.now();
-  const a = await espera(300, 'temp');
-  const b = await espera(200, 'dist');
-  const [c, d] = await Promise.all([espera(400, 'luz'), espera(100, 'bat')]);
-  return Date.now() - t0;
-}
-
-botaoLer.addEventListener('click', async () =&gt; {
-  const ms = await lerSensores();
-  mostrar(ms);
-});</code></pre>
-<p>Depois do clique, aproximadamente qual valor é mostrado, e como a página se comporta enquanto espera?</p>`,
-  alternativas: [
-    'Cerca de 900 ms; durante a espera a página continua respondendo a cliques e animações.',
-    'Cerca de 1000 ms, a soma de todas as esperas; durante a espera a página continua respondendo.',
-    'Cerca de 400 ms, porque todas as Promises da função rodam em paralelo; a página continua respondendo.',
-    'Cerca de 900 ms, mas a aba fica congelada nesse intervalo, porque cada <code>await</code> bloqueia a thread do JavaScript.',
-    'Cerca de 0 ms, porque <code>setTimeout</code> não bloqueia e a função termina antes de os temporizadores dispararem.'
+    `Usar MQTT, pois o broker entrega a mensagem a quem assinou o tópico assim que ela é publicada; o painel no navegador assina por WebSocket.`,
+    `Manter o HTTP e reduzir o intervalo para 1 segundo, pois o modelo de requisição e resposta entrega novidades sem que o cliente pergunte.`,
+    `Trocar o HTTP por WebSocket sem nenhum protocolo por cima, pois o WebSocket já define tópicos, assinaturas e os níveis de QoS.`,
+    `Ligar os 200 sensores ao painel por BLE, pois o Bluetooth de baixo consumo alcança o condomínio inteiro e dispensa um servidor.`
   ],
   correta: 0,
   comentarios: [
-    'Correta. Os dois primeiros await são sequenciais (300 + 200 ms). O Promise.all espera as duas juntas e termina quando a mais lenta termina (400 ms). Total ≈ 900 ms. O await suspende só a função; a thread fica livre para o resto da página.',
-    'Somaria as esperas do Promise.all (400 + 100). Dentro dele as duas correm ao mesmo tempo, e o custo é o da mais lenta.',
-    'Só as esperas dentro do Promise.all correm juntas. Cada await anterior impede a próxima linha de começar até a Promise resolver.',
-    'O tempo está certo, mas o comportamento não: await não congela a página. Congelaria um laço síncrono pesado, sem await, que não devolve o controle ao event loop.',
-    'A função async devolve uma Promise na hora, mas o await no tratador do clique espera essa Promise resolver. O valor medido inclui todas as esperas.'
-  ],
-  comentario: 'await em sequência soma os tempos; Promise.all espera em paralelo e custa o tempo da mais lenta. Nenhum dos dois bloqueia a thread da página.' }
-);
-
-// ===================== SEMANA 8 · BLE, MQTT, WEBSOCKETS =====================
-window.DATA.embarcados.questoes.push(
-{ id: 'emb-e24', semana: 8, topico: 'BLE', dificuldade: 'média', formato: 'assercao-razao',
-  enunciado: `<p>Uma pulseira atua como servidor GATT e expõe uma característica de log por Bluetooth Low Energy. Um aplicativo no celular é o cliente. Para a equipe médica, nenhum log pode se perder sem que a pulseira saiba. Um desenvolvedor propõe:</p>
-<p><b>I.</b> Para que a pulseira saiba que cada log foi recebido pelo aplicativo, basta dar à característica de log a propriedade <i>notify</i>.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> Na propriedade <i>notify</i>, o cliente GATT confirma ao servidor o recebimento de cada valor enviado.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 4,
-  comentarios: [
-    'As duas são falsas. Se a II fosse verdadeira, ela justificaria a I; é essa a armadilha.',
-    'As duas são falsas.',
-    'A I é falsa: com notify o servidor envia e não recebe confirmação do cliente, então não sabe se o log chegou ao aplicativo.',
-    'A II é falsa: a confirmação pelo cliente é o que distingue a propriedade indicate da notify.',
-    'Correta. I é falsa: notify empurra o valor sem confirmação, e a pulseira não fica sabendo se o aplicativo recebeu. II é falsa: quem tem confirmação do cliente é indicate. Para o requisito, use indicate ou numere os logs para o aplicativo pedir os que faltarem.'
-  ],
-  comentario: 'GATT: read (o cliente pergunta), write (o cliente envia), notify (o servidor empurra, sem confirmação), indicate (o servidor empurra e o cliente confirma).' },
-
-{ id: 'emb-e25', semana: 8, topico: 'MQTT e WebSockets', dificuldade: 'difícil', formato: 'afirmativas',
-  enunciado: `<p>Módulos instalados em várias casas publicam num broker MQTT em tópicos como <code>tapi/casa42/modulo1/alerta</code> e <code>tapi/casa42/modulo2/status</code>. Um painel web e o celular do cuidador assinam esses tópicos. Ao revisar a configuração, a equipe afirma:</p>
-<p>I. Quem assina <code>tapi/+/alerta</code> recebe as mensagens publicadas em <code>tapi/casa42/modulo1/alerta</code>.<br>
-II. Quem assina <code>tapi/casa42/#</code> recebe as mensagens publicadas em <code>tapi/casa42/modulo1/alerta</code> e em <code>tapi/casa42/modulo2/status</code>.<br>
-III. Um alerta publicado com QoS 2 chega com garantia de entrega exatamente uma vez a um painel que assinou o tópico com QoS 0.<br>
-IV. Se um módulo perder a energia sem enviar DISCONNECT, o broker publica a mensagem de <i>Last Will</i> que o módulo registrou ao se conectar.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'I e III, apenas.', 'II e III, apenas.', 'II e IV, apenas.', 'I, II e IV, apenas.'],
-  correta: 3,
-  comentarios: [
-    'A I está errada: o + vale exatamente um nível. tapi/+/alerta casa com tapi/casa42/alerta, mas não com tapi/casa42/modulo1/alerta, que tem um nível a mais.',
-    'As duas estão erradas: o + cobre um nível só, e o QoS de entrega ao assinante é o menor entre o da publicação e o da assinatura.',
-    'A III está errada: o trecho broker → painel usa o QoS da assinatura (0), então o painel recebe "no máximo uma vez". E falta a IV.',
-    'Correta. II: # cobre qualquer número de níveis abaixo de tapi/casa42. IV: o Last Will é publicado quando o cliente cai sem se despedir (detectado pelo keep-alive); só uma desconexão normal o descarta.',
-    'A I está errada: + não atravessa dois níveis (casa42/modulo1). Para isso seria preciso tapi/+/+/alerta.'
-  ],
-  comentario: 'Curingas: + é um nível, # são vários e só no fim. QoS vale por trecho; o assinante recebe no menor entre o da publicação e o da assinatura. Last Will só dispara em queda sem DISCONNECT.' },
-
-{ id: 'emb-e26', semana: 8, topico: 'MQTT e WebSockets', dificuldade: 'fácil', formato: 'assercao-razao',
-  enunciado: `<p>Um módulo publica alertas para o celular de um cuidador por MQTT, com QoS 1, numa rede Wi-Fi instável. O aplicativo do cuidador mostra cada alerta recebido numa lista.</p>
-<p><b>I.</b> O aplicativo pode receber o mesmo alerta mais de uma vez e, por isso, deve tolerar duplicatas, por exemplo comparando um identificador ou o horário enviado na mensagem.</p>
-<p><b>PORQUE</b></p>
-<p><b>II.</b> No QoS 1, quem envia guarda a mensagem e a reenvia se não receber o PUBACK; se a mensagem chegou e só o PUBACK se perdeu, o reenvio produz uma cópia.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 0,
-  comentarios: [
-    'Correta. As duas são verdadeiras e a II explica a I: o QoS 1 garante "pelo menos uma vez" justamente porque reenvia até ter confirmação, e o reenvio após um PUBACK perdido gera duplicata.',
-    'A II não é um fato solto: é o mecanismo que causa as duplicatas da I.',
-    'A II é verdadeira: PUBLISH → PUBACK, com reenvio quando a confirmação não chega.',
-    'A I é verdadeira: QoS 1 significa "pelo menos uma vez", não "exatamente uma vez".',
-    'As duas são verdadeiras.'
-  ],
-  comentario: 'QoS 0: no máximo uma vez (pode perder). QoS 1: pelo menos uma vez (pode duplicar). QoS 2: exatamente uma vez, com quatro mensagens (PUBLISH, PUBREC, PUBREL, PUBCOMP).' }
+    `Correta. No publish/subscribe ninguém pergunta: o broker repassa na hora. O navegador usa MQTT dentro de um WebSocket, que é o canal aberto.`,
+    `No HTTP o cliente sempre precisa perguntar; reduzir o intervalo multiplica as requisições vazias e ainda deixa atraso.`,
+    `WebSocket é só o canal full-duplex; tópicos, assinaturas e QoS são do MQTT.`,
+    `BLE é para curta distância e poucos dispositivos próximos; não cobre um condomínio nem substitui o servidor.`
+  ] }
 );

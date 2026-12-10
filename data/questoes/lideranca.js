@@ -1,285 +1,262 @@
-// Questões novas de Liderança, no formato ENADE. Substituem as questões de data/lideranca.js.
+// Questões de Liderança no padrão da prova do Inteli: cenário curto, 4 alternativas, decisão justificada.
+// Substituem as questões de data/lideranca.js.
 window.DATA.lideranca.questoes = [];
 
 /* ---------- Semana 1: poder, hierarquia, Challenger e ética ---------- */
 window.DATA.lideranca.questoes.push(
-{ id: 'lid-e01', semana: 1, topico: 'Fontes de poder', dificuldade: 'fácil', formato: 'multipla',
-  enunciado: `<p>Em uma software house, a desenvolvedora Júlia não tem cargo de liderança e entrou na empresa há poucos meses. Ela é
-muito querida: generosa, bem-humorada, sempre ajuda quem está travado. Quando Júlia sugere adotar um padrão para as mensagens
-de commit, quase todo o time adere na mesma semana. Perguntados, vários colegas dizem que não sabem bem que vantagem técnica o
-padrão traz, mas que "se a Júlia está propondo, eu topo".</p>
-<p>Segundo a classificação das bases de poder de French e Raven, a influência de Júlia nesse episódio se apoia principalmente no
-poder</p>`,
+{ id: 'lid-p01', semana: 1, topico: 'Fontes de poder', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Uma empresa de logística vai migrar o banco de dados do sistema de faturamento. Rafael é analista pleno, <b>não tem cargo de chefia</b> e é quem mais conhece o banco legado. Na reunião de planejamento ele diz: "se a migração rodar em horário comercial, o faturamento trava". Ele não apresenta dados naquele momento, mas o time e a gerente <b>mudam o plano na hora</b>, porque "o Rafael entende disso como ninguém".</p>
+<p>Com base nas bases de poder de French e Raven, assinale a opção que identifica o poder exercido por Rafael.</p>`,
   alternativas: [
-    'legítimo, porque a proposta foi aceita como válida pelo grupo.',
-    'de especialista (competência), porque padrões de commit são uma questão técnica.',
-    'de informação, porque o conteúdo da proposta convenceu o time por si só.',
-    'de referência, porque nasce da admiração e da identificação dos colegas com ela.',
-    'de recompensa, porque ajudar quem está travado é uma forma de oferecer algo desejado.'
+    `Poder legítimo, pois o time acatou a recomendação e a tratou como uma decisão válida para o projeto de migração.`,
+    `Poder de especialista (competência), pois o time confia no domínio técnico que reconhece em Rafael, mesmo sem cargo.`,
+    `Poder de referência, pois os colegas seguem Rafael por admiração pessoal e pelo desejo de se identificar com a figura dele.`,
+    `Poder de recompensa, pois ao evitar a falha Rafael entrega ao time algo que todos desejam, que é cumprir o prazo.`
+  ],
+  correta: 1,
+  comentarios: [
+    `Errada. Poder legítimo é o que vem do cargo formal, e Rafael não tem cargo de chefia. "Legítimo" não significa "aceito pelo grupo".`,
+    `Correta. O time segue Rafael por causa do saber técnico reconhecido nele ("entende disso como ninguém"), independentemente de cargo: poder de especialista.`,
+    `Errada. Referência é seguir alguém por admiração e identificação com a pessoa. Aqui o motivo declarado é o conhecimento do banco legado.`,
+    `Errada. Recompensa exige controlar algo desejado e oferecê-lo em troca de uma conduta ("se fizer, ganha"). Rafael não oferece nada em troca.`
+  ] },
+
+{ id: 'lid-p02', semana: 1, topico: 'Caso Challenger', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Na véspera do lançamento do ônibus espacial Challenger, engenheiros alertaram que o frio comprometia os anéis de vedação. A gestão exigiu que eles provassem que o lançamento falharia e os deixou fora da decisão final.</p>
+<p>Uma healthtech vai implantar amanhã um sistema de prescrição em hospitais. A analista de testes mostra que, <b>sob carga alta, a mesma dose às vezes é registrada duas vezes</b>. O diretor responde: "<b>só adio se você provar</b> que isso vai acontecer com um paciente real".</p>
+<p>Com base no caso Challenger, assinale a opção com o diagnóstico correto e a conduta que corrige a causa.</p>`,
+  alternativas: [
+    `Falha de comunicação técnica, pois o relatório de testes era pouco claro; a analista deve refazer o relatório com mais gráficos.`,
+    `Excesso de cautela da área de testes, pois falhas raras são aceitáveis; o diretor deve manter a data e corrigir em produção.`,
+    `Falta de motivação da equipe, pois o time não se sente dono da entrega; o diretor deve oferecer bônus a quem cumprir a data.`,
+    `Inversão do ônus da prova, pois quem aponta o risco teve de prová-lo; quem quer implantar deve demonstrar que é seguro.`
   ],
   correta: 3,
   comentarios: [
-    'Errada. "Legítimo" na classificação não quer dizer "aceito pelo grupo": é o poder que vem do cargo formal. Júlia não ocupa nenhum cargo de liderança.',
-    'Errada. O tema é técnico, mas os colegas não aderem pelo domínio técnico de Júlia: ela é nova na empresa e eles nem sabem explicar a vantagem do padrão.',
-    'Errada. No poder de informação, o argumento convence por si, não importa quem o apresente. Aqui ocorre o contrário: os colegas não conhecem a vantagem e aderem por causa de quem propôs.',
-    'Correta. O time segue Júlia porque gosta dela e se identifica com ela ("se a Júlia está propondo, eu topo"). Influência baseada em admiração e identificação é o poder de referência (referente).',
-    'Errada. O poder de recompensa depende de controlar algo desejado e oferecê-lo em troca de uma conduta ("se fizer, ganha"). Júlia não condiciona sua ajuda à adesão ao padrão.'
-  ],
-  comentario: 'Bases de poder: legítimo (cargo), recompensa (dar algo desejado), coercitivo (punir), referência (admiração e identificação), especialista ou competência (saber técnico reconhecido) e informação (o conteúdo convence por si). Para classificar, pergunte por que as pessoas obedecem: pelo cargo, pelo prêmio, pelo medo, pela pessoa, pelo saber dela ou pelo argumento.' },
+    `Errada. O alerta foi entendido; o problema é a regra de decisão imposta pelo diretor, não a clareza do relatório.`,
+    `Errada. "Corrigir em produção" repete o erro do Challenger: aceita o risco sem que ninguém tenha demonstrado que é seguro.`,
+    `Errada. Não há sinal de desmotivação: a analista fez o trabalho dela. Bônus por data aumentaria a pressão para calar o risco.`,
+    `Correta. O critério de segurança é "prove que é seguro lançar". O diretor trocou por "prove que não é seguro", como na véspera do Challenger.`
+  ] },
 
-{ id: 'lid-e02', semana: 1, topico: 'Caso Challenger', dificuldade: 'fácil', formato: 'assercao-razao',
-  enunciado: `<p>É a véspera da implantação, em hospitais, de um sistema que controla a dosagem de medicamentos. O engenheiro de testes
-mostra que, sob carga alta, o sistema às vezes registra a mesma dose duas vezes. O gerente responde: "Só adio se você me provar,
-com dados de produção, que isso vai acontecer com pacientes reais. Sem essa prova, implantamos amanhã."</p>
-<p>Considere as asserções a seguir.</p>
-<p>I. A fala do gerente inverte o critério de segurança, transferindo o ônus da prova de quem quer lançar para quem aponta o
-risco.</p>
-<p style="text-align:center"><b>PORQUE</b></p>
-<p>II. Num protocolo de segurança adequado a sistemas críticos, quem quer lançar precisa demonstrar que é seguro lançar; na
-dúvida, não se lança.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 0,
-  comentarios: [
-    'Correta. II é verdadeira e é o padrão que permite reconhecer o erro: o ônus da prova deve ficar com quem quer lançar ("prove que é seguro"). I é verdadeira justamente por isso: exigir que o engenheiro prove o dano com dados de produção, que só existiriam depois do lançamento, é passar para "prove que não é seguro". Foi a mesma inversão da noite anterior ao lançamento do Challenger, em 1986.',
-    'Errada. As duas são verdadeiras e há relação: só se pode falar em inversão porque existe o critério correto descrito em II.',
-    'Errada. II é verdadeira; é o protocolo original de segurança.',
-    'Errada. I é verdadeira. O gerente exige que quem aponta o risco prove que ele vai se concretizar.',
-    'Errada. As duas asserções são verdadeiras.'
-  ],
-  comentario: 'Protocolo correto: "prove que é seguro lançar" (o ônus é de quem quer lançar). Protocolo invertido: "prove que não é seguro" (o ônus passa para quem alerta). A inversão não é um erro técnico; é uma decisão gerencial e de poder. Em TI, ela costuma aparecer como "a gente corrige em produção".' },
-
-{ id: 'lid-e03', semana: 1, topico: 'Lentes sociológicas do poder', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>Uma startup se apresenta como "flat": não há chefes, cada squad escolhe linguagem, arquitetura e ferramentas, e a
-sexta-feira tem cerveja e puff. Em toda daily, um painel exibe as tarefas fechadas por pessoa, e os próprios colegas passaram a
-cobrar quem fecha menos. Quando os investidores pediram para antecipar o lançamento, a nova data chegou pronta dos fundadores.
-Uma desenvolvedora que discordava do novo prazo acabou dizendo que "aqui todo mundo veste a camisa" e passou a fazer horas extras
-sem receber, como os demais, sem que ninguém a tivesse ameaçado.</p>
-<p>Avalie as afirmações.</p>
-<p>I. A desenvolvedora que passa a tratar horas extras não pagas como algo natural ilustra o poder coercitivo, já que a pressão
-do grupo e do prazo funcionou como punição implícita.<br>
-II. Como o squad decide linguagem, arquitetura e ferramentas sem consultar ninguém, a startup tem de fato uma estrutura
-horizontal, e a antecipação da data foi uma exceção pontual.<br>
-III. O painel e a cobrança entre colegas ilustram a vigilância panóptica descentralizada: o controle não desaparece, ele se
-distribui pelo próprio grupo.<br>
-IV. A decisão sobre a data, tomada pelos fundadores, mostra que a autonomia do squad é tática, e não estratégica.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['III, apenas.', 'III e IV, apenas.', 'I e III, apenas.', 'II e IV, apenas.', 'I, III e IV, apenas.'],
-  correta: 1,
-  comentarios: [
-    'Errada. IV também está correta: o time escolhe o "como" (linguagem, arquitetura), mas a decisão de lançar vem de cima.',
-    'Correta. III: métricas públicas e cobrança entre pares são a vigilância panóptica descentralizada (cada um vigia todos). IV: autonomia sobre o código não inclui a decisão de negócio, que é reimplantada de cima sob pressão de investidores. I é falsa: ninguém a ameaçou; ela internalizou a lógica dominante, o que é violência simbólica (Bourdieu), não poder coercitivo. II é falsa: a horizontalidade fica restrita ao nível operacional e some justamente quando há pressão de investidores; não é exceção, é o padrão.',
-    'Errada. I é falsa. O enunciado diz que não houve ameaça; aceitar como natural a lógica de quem domina é violência simbólica, não coerção.',
-    'Errada. II é falsa. Autonomia para escolher a técnica não faz a estrutura ser horizontal: quando surgem pressões de investidores, a hierarquia vertical volta, como no caso da data.',
-    'Errada. Inclui I, que é falsa: sem ameaça de punição, não há poder coercitivo; o caso é de violência simbólica.'
-  ],
-  comentario: 'Foucault: o poder circula em rede, inclusive como vigilância entre pares. Bourdieu: violência simbólica é a dominação aceita como natural pelo dominado. O "mito da gestão horizontal": a horizontalidade costuma ficar no nível operacional; autonomia tática não é autonomia estratégica. Expressões como "vestir a camisa" funcionam como dispositivos simbólicos que escondem conflitos de interesse.' },
-
-{ id: 'lid-e04', semana: 1, topico: 'Hierarquia saudável', dificuldade: 'difícil', formato: 'multipla',
-  enunciado: `<p>Numa reunião de planejamento, um desenvolvedor pleno aponta que a arquitetura escolhida não suporta o pico de acessos
-previsto para a campanha de fim de ano. A tech lead, que tinha defendido essa arquitetura, para a apresentação, ouve com atenção,
-faz perguntas e reconhece que não tinha considerado aquele cenário. Em seguida, diz ao time: "Não quero impor nada. Vocês votam
-e decidem entre adiar a campanha ou lançar assim; se der errado, a decisão foi do time."</p>
-<p>Lindred Greer propõe, entre os pilares de uma hierarquia saudável, reduzir a distância de poder entre o líder e o time. À luz
-desse pilar, assinale a análise correta da conduta da tech lead.</p>`,
+{ id: 'lid-p03', semana: 1, topico: 'Lentes sociológicas do poder', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Em uma agência digital, o contrato prevê 40 horas semanais, mas os desenvolvedores trabalham em quase todos os fins de semana <b>sem receber por isso</b>. Ninguém foi ameaçado nem recebeu ordem da direção. São <b>os próprios desenvolvedores</b> que dizem "quem é bom de verdade vira a noite, faz parte da nossa cultura" e que criticam o colega que sai no horário.</p>
+<p>Com base nos conceitos de Pierre Bourdieu, assinale a opção que explica o que acontece nessa equipe.</p>`,
   alternativas: [
-    'Agiu bem nos dois momentos: ouviu o risco com humildade e, ao levar a escolha ao voto, incluiu o time numa decisão que afeta diretamente o trabalho dele.',
-    'Errou ao recuar: ao admitir diante do time que não tinha considerado o cenário, enfraqueceu a autoridade técnica que sustenta a liderança baseada em especialização.',
-    'O problema é de forma da estrutura: numa carreira em pirâmide de base larga, o pleno teria apontado o risco antes, e a líder não precisaria recuar.',
-    'Agiu bem nos dois momentos, pois reduzir a distância de poder significa justamente dividir com o time o peso das decisões difíceis.',
-    'Acertou no passo atrás, ao ouvir o risco, e errou no passo à frente: devia assumir a decisão difícil em vez de transferir o risco ao time.'
-  ],
-  correta: 4,
-  comentarios: [
-    'Errada. Soa participativo, mas liderança participativa não é consenso absoluto nem votação de tudo. Entregar a decisão de risco ao voto, com o aviso "se der errado, a decisão foi do time", só tira da líder a responsabilidade pela escolha.',
-    'Errada. Recuar para ouvir quem aponta um risco é exatamente o que o pilar pede (escuta ativa e humildade epistêmica). A especialização dá autoridade a quem tem competência real, não a quem nunca admite um erro; insistir para "não perder autoridade" leva ao silêncio do time.',
-    'Errada. Pirâmide × escada trata da competição entre colegas por cada degrau. O pleno falou e foi ouvido; o problema está na segunda metade da conduta da líder, não na forma da carreira.',
-    'Errada. É a leitura invertida do pilar. Reduzir a distância de poder é ouvir (passo atrás) e, depois, avançar e assumir o peso da escolha (passo à frente), sem terceirizar o risco para a equipe.',
-    'Correta. O pilar tem duas metades. Um passo atrás: recuar para ouvir o risco, mesmo contra o próprio plano (ela fez). Um passo à frente: avançar com firmeza e assumir a decisão difícil, sem terceirizar o risco para a equipe (ela não fez, ao delegar a escolha e a culpa ao voto).'
-  ],
-  comentario: 'Pilares de Greer: liderança baseada em especialização; áreas de domínio e autonomia real; pirâmide, não escada; reduzir a distância de poder (um passo atrás para ouvir, um passo à frente para assumir). A pegadinha é achar que "reduzir a distância" é o líder sumir ou decidir tudo por votação.' }
-);
-
-window.DATA.lideranca.questoes.push(
-{ id: 'lid-e05', semana: 1, topico: 'Fontes de poder', dificuldade: 'difícil', formato: 'assercao-razao',
-  enunciado: `<p>Numa fintech, a desenvolvedora sênior de segurança é a maior referência técnica da empresa: os colegas costumam
-seguir suas recomendações antes mesmo de o gerente opinar. Na véspera de um lançamento, ela identifica uma vulnerabilidade grave,
-mas não a menciona na reunião de liberação. Depois, explica a uma colega: "Da última vez que discordei do diretor, fui tirada do
-projeto principal."</p>
-<p>Considere as asserções a seguir.</p>
-<p>I. Nesse caso, o poder de competência da desenvolvedora não bastou para que o risco chegasse à decisão de lançamento.</p>
-<p style="text-align:center"><b>PORQUE</b></p>
-<p>II. O poder de competência é reconhecido pelos pares como legítimo, independentemente do cargo formal que a pessoa ocupa.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 1,
-  comentarios: [
-    'Errada. As duas são verdadeiras, mas II não explica I. II é a definição do poder de competência e, se algo, sugeriria que ela seria ouvida. O que explica o silêncio é outra coisa: a falta de segurança psicológica, depois da retaliação sofrida.',
-    'Correta. I é verdadeira: a vulnerabilidade não chegou à reunião. II é verdadeira: é a definição do poder de competência. Mas II não é a razão de I. O poder de competência só funciona quando existe segurança psicológica para exercê-lo sem medo de retaliação; a causa do silêncio é a punição anterior ("fui tirada do projeto"), um caso de silêncio estratégico.',
-    'Errada. II não é falsa; é a definição do poder de competência.',
-    'Errada. I não é falsa. A desenvolvedora se calou, e o risco não chegou à decisão.',
-    'Errada. As duas asserções são verdadeiras; o ponto é que a relação de causa não vale.'
-  ],
-  comentario: 'Poder de competência: domínio técnico reconhecido pelos pares, independentemente do cargo; em times de tecnologia costuma ser a fonte mais influente, mas só funciona com segurança psicológica. Quando discordar gera retaliação, aparece o silêncio estratégico, forma sutil de assédio moral em times de TI. Em asserção-razão, desconfie de um II que é só uma definição correta.' },
-
-{ id: 'lid-e06', semana: 1, topico: 'Hierarquia saudável', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>Faltam 24 horas para a entrada em produção de um aplicativo de telemedicina. Um teste de intrusão mostra que, em certas
-condições, um paciente consegue ver o prontuário de outro. Corrigir e testar de novo leva três semanas. A diretoria exige o
-lançamento: "O contrato com o plano de saúde vence amanhã. Subam e corrigimos depois." O tech lead avalia como agir.</p>
-<p>I. Uma conduta adequada é levar a decisão final a uma reunião restrita à diretoria e ao tech lead, poupando a equipe técnica da
-pressão e permitindo uma negociação mais franca.<br>
-II. Uma conduta adequada é registrar formalmente o risco, com o passo a passo para reproduzir a falha e o impacto sobre os dados
-dos pacientes, e levá-lo pelos canais formais de escalada.<br>
-III. Uma conduta adequada é propor alternativas baseadas em dados técnicos, como lançar sem o módulo de prontuário ou negociar
-um novo prazo a partir do tempo estimado de correção.<br>
-IV. Uma conduta adequada é assinar a liberação, já que a decisão de negócio cabe à diretoria, desde que a discordância do tech
-lead fique registrada na ata da reunião.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['II, apenas.', 'I e IV, apenas.', 'I, II e III, apenas.', 'II e III, apenas.', 'II, III e IV, apenas.'],
-  correta: 3,
-  comentarios: [
-    'Errada. III também é adequada: negociar prazo e escopo com dados técnicos é parte da conduta ética esperada.',
-    'Errada. São exatamente as duas condutas inadequadas: excluir a equipe técnica da decisão e assinar o que não é seguro.',
-    'Errada. I é inadequada, mesmo com a intenção de proteger a equipe. Decidir sem quem conhece o risco foi o que aconteceu na noite anterior ao lançamento do Challenger, quando executivos se reuniram sem os engenheiros e assinaram a autorização.',
-    'Correta. II e III seguem o checklist do tech lead ético: documentar riscos formalmente, usar canais formais de escalada e negociar prazos com dados técnicos. I exclui a equipe técnica da decisão. IV assina uma liberação sabidamente insegura: registrar a discordância em ata não substitui recusar a assinatura.',
-    'Errada. IV é inadequada. Ela parece prudente, porque deixa registro, mas o tech lead ético recusa assinar o que não é seguro; a ressalva em ata não protege os pacientes cujos dados ficariam expostos.'
-  ],
-  comentario: 'Checklist do tech lead ético: identificar as fontes de poder em jogo; documentar os riscos formalmente; usar canais formais de escalada; nunca excluir a equipe técnica da decisão; recusar assinar o que não é seguro; negociar prazos com dados técnicos. O tech lead ético não é o que nunca causa conflito, e sim o que diz não quando o sistema está em risco.' }
-);
-
-/* ---------- Semana 2: team building, cinco disfunções e motivação ---------- */
-window.DATA.lideranca.questoes.push(
-{ id: 'lid-e07', semana: 2, topico: 'Team building', dificuldade: 'fácil', formato: 'afirmativas',
-  enunciado: `<p>Cinco desenvolvedores experientes formam um novo time de produto. Cada um entrega a sua parte com qualidade, mas eles
-nunca combinaram um objetivo comum nem valores de trabalho, e na primeira entrega integrada o produto falha. A gerente propõe duas
-iniciativas: (a) uma tarde de jogos cooperativos ao ar livre, fora do escritório; (b) uma reunião conduzida com método para que o
-time reflita sobre por que a integração falhou e como superar o problema.</p>
-<p>Avalie as afirmações.</p>
-<p>I. O caso mostra que um conjunto de pessoas competentes não forma, por si só, um time: falta alinhamento em torno de um
-objetivo comum.<br>
-II. A iniciativa (a) tira o grupo do contexto habitual de trabalho, e a (b) organiza a reflexão do grupo sobre um desafio real;
-as duas são formas de team building.<br>
-III. A iniciativa (b) é uma ferramenta de gestão de projetos, e não de team building, que trabalha os laços do grupo por meio de
-experiências fora da rotina de trabalho.</p>
-<p>É correto o que se afirma em</p>`,
-  alternativas: ['I, apenas.', 'II, apenas.', 'I e II, apenas.', 'II e III, apenas.', 'I, II e III.'],
-  correta: 2,
-  comentarios: [
-    'Errada. II também está correta: tanto as ações fora do contexto habitual quanto as facilitações fazem parte do team building.',
-    'Errada. II está certa, mas I também: o caso é o exemplo de que talento individual sem objetivo comum não forma um time.',
-    'Correta. I: competência individual sem objetivo comum não faz um time. II: ações fora do contexto habitual e facilitações (reuniões para refletir de forma organizada sobre um desafio) são as duas formas de team building. III é falsa porque a facilitação é parte do team building, não algo fora dele.',
-    'Errada. Inclui III, que é falsa, e deixa de fora I, que é verdadeira.',
-    'Errada. III é falsa: team building não se limita a experiências fora da rotina; inclui as facilitações.'
-  ],
-  comentario: 'Team building: processo de fortalecer os laços entre os membros para que, em grupo, alcancem objetivos comuns. Benefícios: comunicação, motivação, confiança, produtividade. Formas: ações fora do contexto habitual (jogos, trabalhos manuais, música, ar livre) e facilitações (reflexão organizada sobre um desafio). Nem todo grupo é um time: falta o objetivo comum.' },
-
-{ id: 'lid-e08', semana: 2, topico: 'As 5 disfunções', dificuldade: 'fácil', formato: 'assercao-razao',
-  enunciado: `<p>Nas reuniões de um squad, todos concordam com tudo, ninguém contesta a proposta de quem fala primeiro, e as discussões
-terminam rápido. O gestor elogia: "Somos um time sem atrito." Mas as mesmas decisões voltam à pauta semanas depois, e ideias
-importantes nunca chegam a ser discutidas.</p>
-<p>Considere as asserções a seguir.</p>
-<p>I. Para manter esse bom funcionamento, o líder deve interromper as discussões que comecem a esquentar e evitar temas polêmicos,
-preservando a harmonia do grupo.</p>
-<p style="text-align:center"><b>PORQUE</b></p>
-<p>II. No modelo das cinco disfunções de Patrick Lencioni, a ausência de debate e a concordância geral são sinais de um time
-saudável, que já superou a disfunção do conflito.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-  correta: 4,
-  comentarios: [
-    'Errada. As duas asserções são falsas; não há o que justificar.',
-    'Errada. As duas asserções são falsas.',
-    'Errada. I é falsa: interromper ou evitar o conflito é o oposto do papel do líder diante do medo do conflito.',
-    'Errada. II é falsa: harmonia sem debate é sintoma da disfunção, não sinal de saúde.',
-    'Correta. I é falsa: diante do medo do conflito, o líder deve moderar as discussões de forma construtiva, sem interrompê-las nem evitá-las, e garantir que todas as vozes sejam ouvidas. II é falsa: reuniões repetitivas, ideias importantes não discutidas e decisões superficiais são justamente os sinais do medo do conflito. A "harmonia" do squad é artificial.'
-  ],
-  comentario: 'Medo do conflito: reuniões improdutivas e repetitivas, ideias importantes ignoradas, decisões superficiais. Remédios: "mineradores" que trazem os problemas à tona e "permissão em tempo real" para validar o debate. O objetivo é conflito produtivo de ideias, não ausência de atrito.' }
-);
-
-window.DATA.lideranca.questoes.push(
-{ id: 'lid-e09', semana: 2, topico: 'As 5 disfunções', dificuldade: 'média', formato: 'multipla',
-  enunciado: `<p>Num time de produto, as decisões são claras e ficam registradas: cada pessoa sabe o que foi combinado e com que prazo.
-Mesmo assim, a integração com o sistema de pagamentos está atrasada há duas sprints. Quando alguém percebe que um colega não
-entregou, não comenta nada; todos esperam que a gerente cobre. O padrão de qualidade das entregas varia muito de pessoa para
-pessoa.</p>
-<p>Segundo o modelo das cinco disfunções de Patrick Lencioni, qual disfunção esses sintomas indicam, e qual conduta da gerente é
-coerente com o modelo?</p>`,
-  alternativas: [
-    'Fuga da responsabilidade; tornar a cobrança coletiva, com padrões claros e revisões regulares, para que os colegas se cobrem entre si.',
-    'Fuga da responsabilidade; assumir pessoalmente o acompanhamento de cada entrega, com reuniões individuais semanais, para garantir um padrão único de qualidade.',
-    'Falta de comprometimento; revisar ao fim das reuniões o que foi decidido e fixar prazos com cenários de contingência, para que ninguém fique sem saber o que entregar.',
-    'Ausência de confiança; criar espaço para que cada um admita dificuldades e peça ajuda, com feedback 360°, já que ninguém expõe os atrasos dos colegas.',
-    'Falta de atenção aos resultados; implantar gestão à vista, com metas públicas e recompensas pelo resultado do time, já que cada um segue um padrão próprio.'
+    `Violência simbólica, pois a dominação é aceita como natural pelos próprios dominados, sem que exista uma ameaça aberta.`,
+    `Poder coercitivo, pois os desenvolvedores trabalham além do horário por medo de uma punição que foi anunciada pela direção da agência.`,
+    `Capital simbólico, pois os desenvolvedores acumulam prestígio técnico que lhes dá autoridade nas decisões da agência.`,
+    `Anomia, pois a falta de regra escrita sobre a jornada de trabalho permite que cada pessoa defina o próprio horário.`
   ],
   correta: 0,
   comentarios: [
-    'Correta. Prazos perdidos, cobrança delegada ao líder e padrões de desempenho inconsistentes são os sinais da fuga da responsabilidade. O papel do líder é tornar a responsabilização coletiva e fazer os membros se cobrarem entre si, com objetivos e padrões claros, revisões regulares e recompensas coletivas.',
-    'Errada. Acerta a disfunção, mas não a conduta, embora pareça zelosa. "A cobrança fica com o líder" é o sintoma; centralizá-la ainda mais reforça o problema, em vez de criar cobrança entre pares.',
-    'Errada. Falta de comprometimento aparece como demora para decidir e mudanças frequentes de direção. O enunciado descarta isso: as decisões são claras, registradas e todos sabem o prazo.',
-    'Errada. Não comentar o atraso do colega não é esconder a própria fraqueza. Os sinais da falta de confiança (esconder erros, evitar pedir ajuda, tentar impressionar) não aparecem; o problema é que ninguém cobra ninguém.',
-    'Errada. Falta de atenção aos resultados é colocar interesses pessoais acima do grupo, o que o caso não descreve. A variação de padrão aqui vem de ninguém cobrar ninguém e de tudo ficar para a gerente.'
-  ],
-  comentario: 'Pelo sintoma: esconder erros → confiança; evitar discussão → conflito; não decidir ou mudar de rumo → comprometimento; ninguém cobra ninguém (e tudo fica com o líder) → responsabilidade; o eu acima do nós → resultados.' },
+    `Correta. A marca da violência simbólica é a aceitação: quem é prejudicado defende a prática como "cultura" e cobra os colegas.`,
+    `Errada. Coerção depende de ameaça de punição, e o cenário diz que ninguém foi ameaçado. Confundir os dois é o erro mais comum.`,
+    `Errada. Capital simbólico é o prestígio que dá peso à palavra de alguém. O cenário mostra aceitação de sobrecarga, não ganho de autoridade.`,
+    `Errada. Há regra (contrato de 40 horas) e ninguém escolhe livremente o horário: o grupo pressiona quem sai na hora.`
+  ] },
 
-{ id: 'lid-e10', semana: 2, topico: 'As 5 disfunções', dificuldade: 'média', formato: 'afirmativas',
-  enunciado: `<p>A líder de um time de dados fez um diagnóstico com base no modelo das cinco disfunções de Patrick Lencioni e planejou
-uma intervenção para cada problema encontrado.</p>
-<p>I. Para a falta de atenção aos resultados, uma intervenção coerente com o modelo é expor as metas do time num painel visível a
-todos (gestão à vista) e vincular as recompensas ao resultado coletivo.<br>
-II. Para a falta de comprometimento, uma intervenção coerente com o modelo é adiar as decisões até que todo o time chegue a um
-consenso pleno, para que ninguém se sinta excluído e todos se comprometam com o resultado.<br>
-III. Para a ausência de confiança, uma intervenção coerente com o modelo é a líder evitar admitir os próprios erros diante do
-time, para preservar a autoridade que dá segurança ao grupo.<br>
-IV. Para o medo do conflito, uma intervenção coerente com o modelo é encarregar alguém de trazer à tona as discordâncias
-escondidas e validar, no momento em que o debate acontece, que ele é bem-vindo.</p>
+{ id: 'lid-p04', semana: 1, topico: 'Lentes sociológicas do poder', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Uma fintech se apresenta como "empresa sem chefes", organizada em squads autônomos. Dois fatos ocorreram no mesmo mês:</p>
+<ul><li><b>Fato 1:</b> o squad escolhe linguagem, arquitetura e divisão de tarefas, mas, quando um investidor pressionou, os fundadores <b>anteciparam a data de lançamento sem consultar o time</b>.</li>
+<li><b>Fato 2:</b> a daily passou a exibir um <b>ranking de tarefas concluídas por pessoa</b>, e os colegas começaram a cobrar quem aparece no fim da lista.</li></ul>
+<p>Com base na crítica à gestão horizontal (Ferreira) e na ideia de vigilância de Foucault, avalie as afirmativas.</p>
+<p>I. O fato 1 mostra que o time tem autonomia tática (decide o como), mas não tem autonomia estratégica (data de lançamento, orçamento).</p>
+<p>II. O fato 2 mostra que, na ausência de um chefe fiscalizador, o controle sobre o trabalho das pessoas deixou de existir.</p>
+<p>III. O fato 2 é um exemplo de vigilância descentralizada: o controle passa a ser exercido pelos pares e pelas métricas públicas.</p>
 <p>É correto o que se afirma em</p>`,
-  alternativas: ['I e II, apenas.', 'II e III, apenas.', 'I, II e IV, apenas.', 'I e IV, apenas.', 'III e IV, apenas.'],
-  correta: 3,
-  comentarios: [
-    'Errada. II é incoerente: esperar consenso pleno alimenta a demora para decidir, que é justamente um sintoma da falta de comprometimento. E IV, que é coerente, ficou de fora.',
-    'Errada. As duas são incoerentes com o modelo: II adia a decisão em nome do consenso, e III esconde a vulnerabilidade que o líder deveria demonstrar.',
-    'Errada. Inclui II, que soa inclusiva, mas contraria o modelo: o remédio para a falta de comprometimento é clareza (revisar decisões ao fim das reuniões, prazos claros, cenários de contingência), e não esperar que todos concordem.',
-    'Correta. I é o remédio para a falta de atenção aos resultados (gestão à vista, recompensas por resultado). IV descreve os "mineradores" e a "permissão em tempo real", remédios para o medo do conflito. II é falsa: comprometimento não exige consenso; exige decisões claras, em que todos sabem que suas contribuições foram consideradas. III é o contrário do recomendado: diante da falta de confiança, o líder deve demonstrar vulnerabilidade de forma genuína.',
-    'Errada. III é falsa: esconder os próprios erros reforça a invulnerabilidade, sintoma da ausência de confiança. E I, que é coerente, ficou de fora.'
+  alternativas: [
+    `I, apenas.`,
+    `II, apenas.`,
+    `I e III, apenas.`,
+    `I, II e III.`
   ],
-  comentario: 'Papel do líder em cada disfunção: confiança → demonstrar vulnerabilidade; conflito → moderar sem interromper nem evitar; comprometimento → garantir clareza nas decisões; responsabilidade → tornar a cobrança coletiva; resultados → ser exemplo no foco em resultados coletivos.' },
-
-{ id: 'lid-e11', semana: 2, topico: 'Motivação e propósito', dificuldade: 'difícil', formato: 'assercao-razao',
-  enunciado: `<p>Para acelerar a investigação de uma falha intermitente que derruba um serviço de mensagens sem padrão aparente, a
-gestora oferece um bônus em dinheiro a quem encontrar a causa até sexta-feira.</p>
-<p>Considere as asserções a seguir.</p>
-<p>I. Segundo Daniel Pink, em tarefas como essa, que exigem experimentar e criar uma solução nova, recompensas do tipo "se fizer
-isso, ganha aquilo" podem piorar o desempenho, porque estreitam o foco.</p>
-<p style="text-align:center"><b>PORQUE</b></p>
-<p>II. Na chamada motivação 3.0, descrita por Pink, o principal motor do comportamento é a combinação de recompensas e punições
-externas.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
   correta: 2,
   comentarios: [
-    'Errada. II é falsa, então não pode justificar I.',
-    'Errada. Só seria possível com as duas verdadeiras; II é falsa.',
-    'Correta. I é verdadeira: a tarefa é heurística (não há roteiro conhecido), e Pink argumenta que prêmios condicionados funcionam em tarefas algorítmicas, mas podem atrapalhar nas heurísticas, porque estreitam o foco. II é falsa: recompensa e punição ("cenoura e chicote") definem a motivação 2.0; a 3.0 é intrínseca, movida por autonomia, maestria e propósito.',
-    'Errada. I é verdadeira; é o argumento central de Pink sobre tarefas heurísticas.',
-    'Errada. I é verdadeira. Apenas II é falsa.'
-  ],
-  comentario: 'Pink: motivação 1.0 (sobrevivência), 2.0 (recompensa e punição) e 3.0 (intrínseca: autonomia, maestria, propósito). Tarefa algorítmica segue um roteiro conhecido; tarefa heurística exige criar uma solução nova. Pink não propõe deixar de pagar: propõe pagar de forma justa para "tirar o dinheiro da mesa".' },
+    `Errada. I é verdadeira, mas III também: o ranking transfere a fiscalização para o próprio grupo.`,
+    `Errada. II é falsa: o controle não sumiu, mudou de mãos. Sem chefe fiscalizando, os pares e as métricas fazem esse papel.`,
+    `Correta. I: a horizontalidade vale só no operacional (autonomia tática ≠ estratégica). III: vigilância panóptica descentralizada, entre pares.`,
+    `Errada. II é falsa: a ausência do chefe fiscalizador não elimina o controle, que passa a ser exercido pelo grupo.`
+  ] },
 
-{ id: 'lid-e12', semana: 2, topico: 'Motivação e propósito', dificuldade: 'média', formato: 'multipla',
-  enunciado: `<p>Uma equipe vai apresentar a diretores de hospitais um sistema de triagem para o pronto-socorro e escreveu cinco
-versões para a abertura da apresentação.</p>
-<p>Segundo o Golden Circle de Simon Sinek, qual abertura comunica "de dentro para fora", como fazem os líderes e as organizações
-que inspiram?</p>`,
+{ id: 'lid-p05', semana: 1, topico: 'Hierarquia saudável', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Uma startup de jogos com 15 pessoas se orgulha de <b>não ter regras de conduta nem canal de denúncia</b>: "aqui tudo se resolve na conversa". Depois que um desenvolvedor discordou de um sócio em uma reunião, o sócio passou a tirar tarefas dele e a fazer piadas humilhantes na frente do time. Ninguém reclama, porque <b>ninguém sabe a quem recorrer</b>.</p>
+<p>Com base nos conceitos de anomia, hiperburocracia e liderança participativa, avalie as afirmativas.</p>
+<p>I. A falta de regras formais protege o time, pois sem normas escritas o poder dos sócios fica mais limitado.</p>
+<p>II. O caso é de anomia, e o equilíbrio vem de regras claras de conduta, canal seguro de denúncia e diálogo aberto.</p>
+<p>III. A correção é adotar liderança participativa, entendida como decidir tudo por consenso e extinguir a hierarquia.</p>
+<p>É correto o que se afirma em</p>`,
   alternativas: [
-    '"Nosso sistema usa aprendizado de máquina, integra-se a qualquer prontuário e mostra a fila em tempo real. Ele organiza o atendimento por gravidade. Por isso, acreditamos que ninguém precisará esperar sem saber se está em risco."',
-    '"Acreditamos que ninguém deveria esperar horas sem saber se está em risco. Por isso, classificamos cada paciente pela gravidade desde a chegada. O resultado é um sistema de triagem com a fila em tempo real."',
-    '"Somos a empresa com mais hospitais clientes no país. Temos o menor custo por leito, implantação em uma semana e suporte 24 horas. Nosso sistema de triagem organiza a fila por gravidade e se integra ao prontuário."',
-    '"Nosso sistema de triagem custa menos que os concorrentes e é instalado em uma semana. Ele classifica os pacientes pela gravidade. Acreditamos que ninguém deveria esperar horas sem saber se está em risco."',
-    '"Classificamos cada paciente pela gravidade desde a chegada e mostramos a fila em tempo real. Acreditamos que ninguém deveria esperar horas sem saber se está em risco. Por isso, criamos este sistema de triagem."'
+    `I, apenas.`,
+    `II, apenas.`,
+    `I e III, apenas.`,
+    `II e III, apenas.`
   ],
   correta: 1,
   comentarios: [
-    'Errada. Tem as três camadas, mas na ordem errada: começa pelo produto e pelas funções (o quê), passa pelo funcionamento (como) e só no fim chega à crença (por quê). É a comunicação de fora para dentro, que Sinek associa à maioria das organizações.',
-    'Correta. A ordem é por quê (a crença de que ninguém deveria esperar sem saber se está em risco) → como (classificar pela gravidade desde a chegada) → o quê (o sistema de triagem). É o Golden Circle de dentro para fora.',
-    'Errada. Soa convincente, mas fala só de posição de mercado, preço, prazo e funções (o quê). Não há propósito nenhum na abertura.',
-    'Errada. Começa pelo preço e pelo produto (o quê) e deixa o propósito para o fim: ordem de fora para dentro.',
-    'Errada. Tem as três camadas, mas começa pelo como e só depois traz o por quê. Na comunicação de dentro para fora, o propósito vem primeiro.'
+    `Errada. I é falsa: sem regras, o poder de quem já manda se expande sem limite, o que favorece arbitrariedade e assédio.`,
+    `Correta. Só II é verdadeira: ausência de regras é anomia, e o remédio é regra clara + canal seguro + diálogo, sem cair no excesso de regras.`,
+    `Errada. I é falsa (falta de regra concentra poder) e III também (liderança participativa não é consenso absoluto).`,
+    `Errada. III é falsa: na liderança participativa a hierarquia continua; o gestor define o quê e o porquê, e o time decide o como.`
+  ] },
+
+{ id: 'lid-p06', semana: 1, topico: 'Hierarquia saudável', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Em uma empresa de automação industrial, a engenheira júnior Bia percebeu um erro no cálculo do tempo de <b>parada de emergência</b> de uma esteira. Ela não falou na reunião, porque o gerente <b>costuma ironizar quem discorda</b> e decide tudo sozinho em poucos minutos. O erro só apareceu nos testes em campo, com retrabalho de duas semanas.</p>
+<p>Com base no pilar "reduzir a distância de poder", de Lindred Greer, e na condição para o poder de competência funcionar, assinale a conduta do gerente que corrige a causa do problema.</p>`,
+  alternativas: [
+    `Ouvir o time sem retaliar quem discorda e depois assumir a decisão final, pois a competência só atua onde há segurança para falar.`,
+    `Entregar ao time a decisão sobre o risco e sair das reuniões, pois reduzir a distância de poder significa o líder deixar de decidir.`,
+    `Nomear a pessoa mais antiga da equipe como revisora dos cálculos, pois a autoridade técnica deve acompanhar o tempo de casa.`,
+    `Exigir que toda discordância seja registrada em formulário assinado, pois regras mais rígidas fazem os alertas chegarem ao líder.`
   ],
-  comentario: 'Golden Circle: por quê (propósito, causa, crença) no centro, depois como (processo, valores, diferencial) e, por fora, o quê (produto). A tese de Sinek: as pessoas não compram o que você faz, compram por que você faz. Ele liga o "o quê" à parte racional da decisão e o "por quê" à parte emocional, que move confiança e lealdade.' }
+  correta: 0,
+  comentarios: [
+    `Correta. O pilar tem duas metades: um passo atrás (escuta ativa) e um passo à frente (assumir a decisão). Sem segurança psicológica, quem sabe se cala.`,
+    `Errada. Reduzir a distância não é o líder sumir nem terceirizar o risco: ele recua para ouvir e avança para assumir a escolha.`,
+    `Errada. Para Greer, a autoridade vai para quem tem competência real, não para quem tem mais tempo de casa. E o medo de falar continuaria.`,
+    `Errada. Mais burocracia aumenta o custo de discordar e reforça o silêncio; a causa é o medo de retaliação, não a falta de formulário.`
+  ] },
+
+{ id: 'lid-p07', semana: 1, topico: 'Caso Challenger', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>Faltam 24 horas para o go-live do gateway de pagamentos de uma startup. A desenvolvedora de segurança encontra uma <b>falha na biblioteca de criptografia sob alto tráfego</b>; a correção leva três semanas. O diretor financeiro decide: "Subam assim e corrigimos em produção. <b>Quem travar a entrega sai do projeto</b>." Ele também pede à tech lead Marina que a desenvolvedora não participe da reunião final.</p>
+<p>Com base nas bases de poder de French e Raven e na conduta esperada de um tech lead ético, assinale a opção com o diagnóstico e a ação corretos.</p>`,
+  alternativas: [
+    `O diretor usa poder de especialista; Marina deve acatar, pois quem ocupa a diretoria tem o conhecimento para avaliar o risco técnico.`,
+    `O diretor usa poder legítimo e coercitivo; Marina deve documentar o risco, escalar por canal formal e negociar o prazo com dados.`,
+    `O diretor usa poder de referência; Marina deve corrigir a falha em segredo após o go-live, pois assim evita conflito com a diretoria.`,
+    `O diretor usa poder de recompensa; Marina deve tirar a desenvolvedora da reunião final, pois o alerta dela atrasa a decisão do grupo.`
+  ],
+  correta: 1,
+  comentarios: [
+    `Errada. O diretor decide pelo cargo, não por saber técnico; quem tem o poder de especialista é a desenvolvedora de segurança.`,
+    `Correta. Cargo (legítimo) + ameaça de punição (coercitivo). O tech lead ético documenta, escala, mantém a equipe técnica na decisão e negocia com dados.`,
+    `Errada. Não há admiração em jogo, e sim ameaça. Corrigir em segredo depois do go-live mantém os clientes expostos ao risco.`,
+    `Errada. Ameaçar tirar do projeto é punição, não recompensa. Excluir quem achou o risco repete o que foi feito com os engenheiros do Challenger.`
+  ] }
+);
+
+/* ---------- Semana 2: team building, disfunções, motivação e propósito ---------- */
+window.DATA.lideranca.questoes.push(
+{ id: 'lid-p08', semana: 2, topico: 'Team building', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>A equipe de suporte de uma empresa de software atrasou três entregas por <b>falhas na passagem de turno</b>. A coordenadora quer reunir o grupo para <b>analisar, com um roteiro definido, por que as passagens falham</b> e combinar ações. O RH sugeriu, no lugar disso, um dia de jogos ao ar livre.</p>
+<p>Com base na distinção entre atividades e facilitações de team building, assinale a opção que classifica corretamente o que a coordenadora propõe.</p>`,
+  alternativas: [
+    `Atividade, pois uma reunião de análise tira o grupo do contexto habitual e por isso conta como dinâmica de integração.`,
+    `Atividade, pois a proposta leva o grupo a competir em um jogo e a discutir depois as causas das falhas na passagem.`,
+    `Facilitação, pois a proposta é um encontro fora do ambiente de trabalho, com jogos que aproximam os integrantes.`,
+    `Facilitação, pois é uma reunião em que o grupo reflete com método sobre um desafio que está vivendo para superá-lo.`
+  ],
+  correta: 3,
+  comentarios: [
+    `Errada. Atividade é o que tira o time do contexto habitual (jogos, música, ar livre). Uma reunião de análise do próprio trabalho não faz isso.`,
+    `Errada. A coordenadora não propõe jogo algum; quem sugeriu jogos foi o RH, e isso sim seria uma atividade.`,
+    `Errada. O nome está certo, mas a justificativa descreve uma atividade (sair do ambiente e jogar), que é a sugestão do RH.`,
+    `Correta. Facilitação é a reunião conduzida com método para o grupo refletir sobre um desafio real, como uma retrospectiva.`
+  ] },
+
+{ id: 'lid-p09', semana: 2, topico: 'As 5 disfunções', dificuldade: 'fácil', formato: 'multipla',
+  enunciado: `<p>Na reunião de arquitetura de um squad, o tech lead apresenta sua proposta e <b>ninguém discorda</b>; a reunião termina em dez minutos. Logo depois, em um <b>chat paralelo</b>, quase todos criticam a proposta e apontam riscos que não foram ditos na reunião.</p>
+<p>Com base no modelo das 5 disfunções de equipe, de Patrick Lencioni, assinale a opção que identifica a disfunção e o papel do líder para tratá-la.</p>`,
+  alternativas: [
+    `Medo do conflito; o líder deve estimular e moderar o debate na reunião, sem evitá-lo, para que todas as posições apareçam.`,
+    `Falta de atenção aos resultados; o líder deve expor as metas do trimestre em um painel visível para toda a equipe.`,
+    `Fuga da responsabilidade; o líder deve cobrar pessoalmente cada integrante que criticou a proposta fora da reunião.`,
+    `Medo do conflito; o líder deve proibir o chat paralelo, pois as críticas feitas fora da reunião são a verdadeira causa do problema.`
+  ],
+  correta: 0,
+  comentarios: [
+    `Correta. Concordância na reunião e crítica por fora é harmonia artificial. O líder busca o debate e o modera, sem interromper nem evitar.`,
+    `Errada. Nada no cenário trata de metas ou de ego individual; o sintoma é a discordância que não aparece na reunião.`,
+    `Errada. Fuga da responsabilidade é não cobrar os pares pelo combinado. E punir quem criticou aumentaria o medo de discordar.`,
+    `Errada. A disfunção está certa, mas a medida trata o sintoma: sem o chat, as críticas continuam existindo e passam a não ser ditas em lugar nenhum.`
+  ] },
+
+{ id: 'lid-p10', semana: 2, topico: 'As 5 disfunções', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Um time de e-commerce combinou, com a participação de todos, que nenhum código sobe <b>sem testes e sem revisão</b>. Dois integrantes passaram a entregar sem testes. Os colegas percebem, <b>não dizem nada a eles</b> e esperam que a gerente resolva. Hoje, a gerente é a única pessoa que cobra o combinado.</p>
+<p>Com base no modelo de Lencioni, assinale a opção que identifica a disfunção e a medida que corrige a causa.</p>`,
+  alternativas: [
+    `Fuga da responsabilidade; a gerente deve cobrar com mais rigor e frequência, pois a cobrança é uma atribuição exclusiva de quem lidera o time.`,
+    `Ausência de confiança; a gerente deve substituir os dois integrantes, pois o time não confia em quem entrega sem testes.`,
+    `Fuga da responsabilidade; a gerente deve deixar os padrões explícitos e fazer os pares se cobrarem, sem centralizar em si.`,
+    `Falta de comprometimento; a gerente deve refazer a votação dos padrões, pois o time ainda não decidiu o que vai seguir.`
+  ],
+  correta: 2,
+  comentarios: [
+    `Errada. A disfunção está certa, mas o remédio agrava a causa: se só a líder cobra, os pares continuam sem se cobrar.`,
+    `Errada. Ausência de confiança é não se mostrar vulnerável (não admitir erro, não pedir ajuda). O cenário é de pares que não se cobram.`,
+    `Correta. Na fuga da responsabilidade, o líder torna os padrões claros e faz a cobrança ser coletiva, entre pares, sem ser a única fonte dela.`,
+    `Errada. O padrão foi decidido com a participação de todos e está claro; o que falta é alguém além da gerente cobrar o cumprimento.`
+  ] },
+
+{ id: 'lid-p11', semana: 2, topico: 'As 5 disfunções', dificuldade: 'difícil', formato: 'multipla',
+  enunciado: `<p>O diretor de uma startup de educação instalou um <b>painel com as metas do time</b> e criou um bônus pelo resultado coletivo. Três meses depois, nada mudou. Nas reuniões, <b>ninguém admite erro nem pede ajuda</b>; as dificuldades só aparecem quando o prazo estoura, e as discordâncias não são ditas.</p>
+<p>Lencioni organiza as 5 disfunções em uma pirâmide, em que cada uma depende da que está abaixo. Com base nesse modelo, assinale a opção que explica por que a medida não funcionou e o que o diretor deve fazer.</p>`,
+  alternativas: [
+    `A medida tratou a disfunção certa, mas com pouca força; o diretor deve aumentar o valor do bônus atrelado às metas exibidas no painel.`,
+    `O problema é a falta de comprometimento; o diretor deve definir prazos mais curtos, pois a pressão de tempo faz o time aderir às metas.`,
+    `O problema é o medo do conflito; o diretor deve decidir sozinho os temas polêmicos, pois assim poupa o time do desgaste do debate.`,
+    `A medida tratou o topo da pirâmide, mas a causa está na base, a ausência de confiança; o diretor deve admitir os próprios erros primeiro.`
+  ],
+  correta: 3,
+  comentarios: [
+    `Errada. Metas públicas tratam a falta de atenção aos resultados (topo). Aumentar o bônus insiste no nível errado.`,
+    `Errada. Comprometimento vem de debate aberto e decisões claras, não de prazo curto; e o debate não acontece porque falta confiança.`,
+    `Errada. O medo do conflito existe, mas nasce da falta de confiança. E o líder deve moderar o conflito, não evitá-lo decidindo sozinho.`,
+    `Correta. Não admitir erro nem pedir ajuda é ausência de confiança, a base. Trata-se primeiro a disfunção mais baixa; o líder dá o exemplo de vulnerabilidade.`
+  ] },
+
+{ id: 'lid-p12', semana: 2, topico: 'As 5 disfunções', dificuldade: 'média', formato: 'afirmativas',
+  enunciado: `<p>Em um squad de uma transportadora, as reuniões terminam <b>sem definir quem faz o quê nem até quando</b>, e os mesmos temas voltam duas semanas depois. Além disso, cada desenvolvedor destaca nas apresentações <b>os números do próprio módulo</b>, embora o produto como um todo não atinja a meta.</p>
+<p>Com base no modelo das 5 disfunções de Lencioni, avalie as afirmativas.</p>
+<p>I. A volta dos mesmos temas indica excesso de debate; o líder deve encurtar as discussões para que o time se comprometa.</p>
+<p>II. As decisões ambíguas indicam falta de comprometimento; o líder deve revisar as decisões ao fim da reunião, com responsáveis e prazos claros.</p>
+<p>III. O destaque aos números individuais indica falta de atenção aos resultados; o líder deve tornar públicas as metas do time e dar o exemplo de foco no resultado coletivo.</p>
+<p>É correto o que se afirma em</p>`,
+  alternativas: [
+    `I, apenas.`,
+    `I e II, apenas.`,
+    `II e III, apenas.`,
+    `I, II e III.`
+  ],
+  correta: 2,
+  comentarios: [
+    `Errada. I é falsa: o comprometimento nasce do debate em que todos são ouvidos; cortar a discussão piora a adesão.`,
+    `Errada. II é verdadeira, mas I é falsa: o problema não é debate demais, e sim decisão sem clareza.`,
+    `Correta. II: ambiguidade se trata com decisão revisada, responsável e prazo. III: status e ego se tratam com metas coletivas visíveis e exemplo do líder.`,
+    `Errada. I é falsa: Lencioni liga a falta de comprometimento à falta de debate e de clareza, não ao excesso de discussão.`
+  ] },
+
+{ id: 'lid-p13', semana: 2, topico: 'Motivação e propósito', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma empresa de robótica criou um <b>bônus por bug fechado</b> no firmware de seus robôs. Em dois meses, os desenvolvedores passaram a disputar os bugs fáceis e a entregar correções superficiais. O defeito mais grave, um <b>travamento intermitente que exige investigação</b>, continua parado, porque ninguém quer assumi-lo.</p>
+<p>Com base em Daniel Pink (<i>Drive</i>), assinale a opção com a decisão mais adequada para a liderança.</p>`,
+  alternativas: [
+    `Aumentar o valor do bônus por bug, pois a recompensa condicionada foi baixa demais para estimular a equipe a resolver os casos mais difíceis.`,
+    `Pagar de forma justa e dar autonomia, maestria e propósito, pois o prêmio condicionado reduz a criatividade em tarefa heurística.`,
+    `Trocar o bônus por multa a quem deixar bug aberto, pois a punição direciona o esforço da equipe melhor do que a recompensa.`,
+    `Reduzir o salário fixo e ampliar a parte variável, pois a motivação intrínseca aparece quando a renda depende do resultado.`
+  ],
+  correta: 1,
+  comentarios: [
+    `Errada. O problema não é o valor: recompensa "se-então" estreita o foco e atrapalha tarefas que exigem investigar e criar.`,
+    `Correta. Depurar um travamento intermitente é tarefa heurística. Pink propõe tirar o dinheiro da mesa com pagamento justo e cuidar da motivação intrínseca.`,
+    `Errada. Multa é a outra metade da motivação 2.0 (recompensa e punição) e tem o mesmo efeito sobre tarefas criativas.`,
+    `Errada. Renda condicionada ao resultado é motivação extrínseca. A intrínseca vem de autonomia, maestria e propósito.`
+  ] },
+
+{ id: 'lid-p14', semana: 2, topico: 'Motivação e propósito', dificuldade: 'média', formato: 'multipla',
+  enunciado: `<p>Uma startup criou um dispositivo que guia a rotina de pessoas com dificuldade cognitiva. No pitch para clínicas, a equipe abre com "<b>temos um aparelho com LEDs, botões e alerta em três níveis</b>", depois explica como ele é configurado e encerra sem dizer por que o projeto existe. As clínicas elogiam a tecnologia, mas <b>não se envolvem</b>.</p>
+<p>Com base no Golden Circle, de Simon Sinek, assinale a opção que descreve a mudança que torna a comunicação capaz de inspirar o público.</p>`,
+  alternativas: [
+    `Começar pelo que o produto é e detalhar mais as funções, pois o público decide pela quantidade de recursos técnicos oferecidos.`,
+    `Começar por como o aparelho é configurado, pois o processo é o círculo central do modelo e é o que gera identificação.`,
+    `Começar pelo porquê, a causa em que a equipe acredita, e só então explicar o como e o quê, pois é o propósito que inspira.`,
+    `Começar pelo preço e pelas condições de compra, pois o propósito só interessa ao público depois que a venda foi fechada.`
+  ],
+  correta: 2,
+  comentarios: [
+    `Errada. É o que a equipe já faz: comunicar de fora para dentro (o quê → como), que informa mas não inspira.`,
+    `Errada. O círculo central é o porquê; o como fica no círculo do meio.`,
+    `Correta. Quem inspira comunica de dentro para fora: por quê → como → o quê. As pessoas aderem ao porquê, não à lista de funções.`,
+    `Errada. Preço faz parte do "o quê". Para Sinek, o propósito vem primeiro e é o que leva as pessoas a aderir.`
+  ] }
 );

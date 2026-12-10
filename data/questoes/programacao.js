@@ -1,788 +1,621 @@
-// Questões novas de Programação (formato ENADE). Carregado depois de data/programacao.js
+// Questões de Programação (Linguagens Formais e Compiladores) no padrão da prova do Inteli:
+// 4 alternativas, cenário curto e decisão justificada. Carregado depois de data/programacao.js
 // e substitui a lista de questões da matéria.
 window.DATA = window.DATA || {};
 window.DATA.programacao.questoes = [];
 
 // ---------- Semana 1: linguagens formais e autômatos ----------
 window.DATA.programacao.questoes.push(
-  { id: 'prog-e01', semana: 1, topico: 'Alfabeto, cadeia e linguagem', dificuldade: 'fácil', formato: 'afirmativas',
-    enunciado: `<p>Um dispositivo de apoio a rotinas tem três botões, que enviam ao módulo de controle os símbolos <code>a</code>, <code>b</code> e <code>c</code>. Cada sequência de botões pressionados é tratada como uma cadeia sobre o alfabeto Σ = {a, b, c}. Para planejar os testes do firmware, a equipe anotou as afirmações a seguir.</p>
-<p>I. O conjunto de todas as cadeias de comprimento no máximo 2, incluindo a cadeia vazia ε, tem 12 elementos.</p>
-<p>II. Existem 27 cadeias de comprimento exatamente 3 sobre Σ.</p>
-<p>III. A linguagem {ε} é igual à linguagem vazia ∅, pois nenhuma das duas contém símbolos de Σ.</p>
-<p>IV. Σ* é um conjunto infinito, embora Σ seja finito e toda cadeia de Σ* tenha comprimento finito.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'II e IV, apenas.', 'I e III, apenas.', 'I, II e IV, apenas.', 'II, III e IV, apenas.'],
+  { id: 'prog-p01', semana: 1, topico: 'Alfabeto, cadeia e linguagem', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Um laboratório de robótica controla um braço mecânico por um painel com apenas dois botões, que enviam os símbolos <code>0</code> e <code>1</code>. Cada sequência de botões é uma cadeia sobre o alfabeto <b>Σ = {0, 1}</b>. Para montar o plano de testes, a equipe quer listar <b>todas as cadeias de comprimento no máximo 2</b>, contando também o caso em que nenhum botão é pressionado.</p>
+<p>Quantas cadeias entram nessa lista e por quê?</p>`,
+    alternativas: [
+      `São 6 cadeias, pois há 2 de comprimento 1 e 4 de comprimento 2, e a ausência de símbolos não forma uma cadeia.`,
+      `São 7 cadeias, pois há 1 de comprimento 0 (a cadeia vazia ε), 2 de comprimento 1 e 4 de comprimento 2.`,
+      `São 4 cadeias, pois o limite de comprimento 2 sobre um alfabeto de 2 símbolos resulta em 2 × 2 combinações.`,
+      `São 8 cadeias, pois um alfabeto de 2 símbolos com comprimento até 2 produz 2³ sequências diferentes.`
+    ],
     correta: 1,
     comentarios: [
-      'Errada. II está certa, mas I não: com ε são 1 + 3 + 9 = 13 cadeias. O valor 12 só vale para Σ⁺ (sem a cadeia vazia). Além disso, IV, que está certa, ficou de fora.',
-      'Correta. II: |Σ³| = |Σ|³ = 3³ = 27. IV: Σ* reúne cadeias de todos os comprimentos (0, 1, 2, …), então é infinito, mesmo com cada cadeia finita. I erra a conta (são 13) e III confunde {ε} com ∅.',
-      'Errada. I e III estão erradas. A conta de I esquece ε (são 13 cadeias), e {ε} tem um elemento, a cadeia vazia, enquanto ∅ não tem nenhum.',
-      'Errada. Inclui I. Σ⁰ = {ε}, Σ¹ tem 3 cadeias e Σ² tem 9; somando, 13. Quem chega a 12 esqueceu a cadeia vazia.',
-      'Errada. Inclui III. {ε} ≠ ∅: a primeira linguagem contém uma cadeia (a de comprimento zero); a segunda não contém cadeia nenhuma.'
-    ],
-    comentario: '|Σᵏ| = |Σ|ᵏ. Σ* = Σ⁰ ∪ Σ¹ ∪ Σ² ∪ … inclui ε; Σ⁺ = Σ* − {ε}. E {ε} tem um elemento, ∅ tem zero.' },
+      `Errada. A cadeia vazia ε é uma cadeia válida, de comprimento 0, e pertence a Σ*. Sem ela a conta dá 6, mas o enunciado pede para contar o caso sem botão pressionado.`,
+      `Correta. |Σ⁰| = 1 (só ε), |Σ¹| = 2 e |Σ²| = 2² = 4. Somando: 1 + 2 + 4 = 7.`,
+      `Errada. 2 × 2 = 4 conta apenas as cadeias de comprimento exatamente 2 (00, 01, 10, 11) e deixa de fora ε, 0 e 1.`,
+      `Errada. 2³ = 8 é a quantidade de cadeias de comprimento exatamente 3, que não entram na lista.`
+    ] },
 
-  { id: 'prog-e02', semana: 1, topico: 'Autômatos finitos', dificuldade: 'média', formato: 'codigo',
-    enunciado: `<p>Um sensor envia leituras como números binários, do bit mais significativo para o menos significativo. O firmware filtra as leituras com o simulador de AFD abaixo, em Python.</p>
-<pre><code>def afd(delta, q0, F, cadeia):
-    estado = q0
-    for c in cadeia:
-        estado = delta[estado][c]
-    return estado in F
-
-delta = {'r0': {'0': 'r0', '1': 'r1'},
-         'r1': {'0': 'r2', '1': 'r0'},
-         'r2': {'0': 'r1', '1': 'r2'}}
-
-for w in ['110', '1010', '1111', '']:
-    print(afd(delta, 'r0', {'r0'}, w))</code></pre>
-<p>Qual é a saída do programa, na ordem?</p>`,
+  { id: 'prog-p02', semana: 1, topico: 'Autômatos finitos', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>Uma fábrica valida a sequência de sinais de uma esteira com um AFD sobre Σ = {a, b}. O estado inicial é <b>q0</b> e o único estado final é <b>q2</b>. A tabela de transição é:</p>
+<table><tr><th>Estado</th><th>lendo a</th><th>lendo b</th></tr>
+<tr><td>q0</td><td>q1</td><td>q0</td></tr>
+<tr><td>q1</td><td>q1</td><td>q2</td></tr>
+<tr><td>q2</td><td>q1</td><td>q0</td></tr></table>
+<p>Simulando o autômato a partir de q0, qual das cadeias a seguir é <b>aceita</b>?</p>`,
     alternativas: [
-      '<code>True</code>, <code>False</code>, <code>True</code>, <code>False</code>',
-      '<code>True</code>, <code>True</code>, <code>True</code>, <code>False</code>',
-      '<code>False</code>, <code>False</code>, <code>True</code>, <code>True</code>',
-      '<code>True</code>, <code>False</code>, <code>True</code>, <code>True</code>',
-      '<code>True</code>, <code>False</code>, <code>False</code>, <code>True</code>'
+      `<code>abba</code>, pois a leitura passa por q2 no meio da cadeia e isso já é suficiente para a aceitação.`,
+      `<code>aabb</code>, pois a cadeia contém a sequência ab e o autômato chega a q2 ao lê-la.`,
+      `<code>baba</code>, pois a cadeia tem a mesma quantidade de a e de b e a leitura para em q2.`,
+      `<code>baab</code>, pois a leitura percorre q0, q0, q1, q1 e termina em q2 depois do último símbolo.`
     ],
     correta: 3,
     comentarios: [
-      'Errada. As três primeiras estão certas, mas a cadeia vazia é aceita: o laço não executa, o estado continua r0, e r0 ∈ F. ε é aceita sempre que o estado inicial é final.',
-      'Errada. 1010 termina em r1: r0 –1→ r1 –0→ r2 –1→ r2 –0→ r1. Como r1 ∉ F, a saída é False. Além disso, a cadeia vazia é aceita.',
-      'Errada. 110 é aceita: r0 –1→ r1 –1→ r0 –0→ r0, e r0 ∈ F.',
-      'Correta. 110: r0→r1→r0→r0 (aceita). 1010: r0→r1→r2→r2→r1 (rejeita). 1111: r0→r1→r0→r1→r0 (aceita). ε: o laço não roda, o estado fica em r0 ∈ F (aceita). O estado guarda o resto da divisão por 3 do número lido até ali: o AFD aceita os múltiplos de 3 (6, 15 e 0 sim; 10 não).',
-      'Errada. 1111 é aceita: r0 –1→ r1 –1→ r0 –1→ r1 –1→ r0. É o número 15, múltiplo de 3.'
-    ],
-    comentario: 'Para rastrear um AFD, aplique δ símbolo a símbolo e olhe só o estado em que a leitura termina. Aqui, δ(r, b) leva ao estado (2r + b) mod 3. Ler um bit dobra o valor e soma o bit, então o estado é o resto do número por 3.' },
+      `Errada. abba percorre q1, q2, q0, q1 e termina em q1. Passar por um estado final no meio não conta: o que vale é o estado depois do último símbolo.`,
+      `Errada. aabb percorre q1, q1, q2, q0 e termina em q0. O último b tira o autômato de q2.`,
+      `Errada. baba percorre q0, q1, q2, q1 e termina em q1. Esse AFD não conta símbolos; ele aceita as cadeias que terminam em ab.`,
+      `Correta. b mantém q0, a leva a q1, a mantém q1, b leva a q2. A cadeia acabou num estado final, então é aceita (o AFD aceita cadeias que terminam em ab).`
+    ] },
 
-  { id: 'prog-e03', semana: 1, topico: 'Autômatos finitos', dificuldade: 'difícil', formato: 'multipla',
-    enunciado: `<p>Um controlador industrial recebe, por um canal serial, sequências de bits que representam eventos (1 = peça detectada, 0 = esteira parada). Uma sequência só deve disparar a embalagem se o número de peças detectadas for múltiplo de 3 (zero inclusive) e se a esteira estiver parada no último evento. A equipe vai implementar o teste com um AFD completo (com transição definida para todo par estado/símbolo) sobre Σ = {0, 1} que reconheça</p>
-<p class="mono">L = { w ∈ {0,1}* | o número de 1s em w é múltiplo de 3 e w termina em 0 }</p>
-<p>Para economizar memória no microcontrolador, o AFD deve ter o menor número possível de estados. Esse número é</p>`,
-    alternativas: ['2.', '3.', '4.', '5.', '6.'],
-    correta: 2,
-    comentarios: [
-      'Errada. Dois estados só distinguem "aceita / não aceita agora". Não bastam para lembrar quantos 1s já foram lidos (resto 0, 1 ou 2).',
-      'Errada. Três estados guardam o resto por 3, mas não distinguem, com resto 0, se o último símbolo foi 0 (aceita) ou 1 (rejeita). As cadeias 0 e 111 têm o mesmo resto e só a primeira está em L.',
-      'Correta. Estados necessários: resto 0 e terminou em 0 (o único final); resto 0 e não terminou em 0 (inclui ε, que é o inicial); resto 1; resto 2. Com resto 1 ou 2 não importa o último símbolo: a cadeia já está fora de L e o próximo símbolo sobrescreve essa informação. Os quatro são distinguíveis (ex.: de resto 0 não final, ler 0 aceita; de resto 1, ler 0 não aceita).',
-      'Errada. Não há um quinto estado distinguível. Não é preciso estado de erro: nenhuma cadeia fica definitivamente fora de L, porque sempre dá para completar o número de 1s e terminar com 0.',
-      'Errada. Seis é o produto "3 restos × 2 valores do último símbolo", um AFD correto mas não mínimo. Para os restos 1 e 2, as versões "terminou em 0" e "terminou em 1" se comportam igual para qualquer continuação e podem ser fundidas.'
+  { id: 'prog-p03', semana: 1, topico: 'AFN e equivalência com AFD', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Uma equipe de sistemas embarcados desenhou um <b>AFN com transições ε</b> de 4 estados para reconhecer comandos válidos de um controle remoto. O firmware, porém, só consegue estar em <b>um estado por vez</b>. Um integrante propôs descartar o desenho, alegando que um autômato não determinístico reconhece linguagens que um determinístico não reconhece.</p>
+<p>Qual é a decisão mais adequada?</p>`,
+    alternativas: [
+      `Converter o AFN em um AFD equivalente, pois os dois modelos reconhecem as mesmas linguagens, mesmo que o AFD precise de mais estados.`,
+      `Descartar o AFN e redesenhar a linguagem do controle, pois o não determinismo reconhece uma classe de linguagens maior do que a dos AFDs.`,
+      `Trocar o AFN por um autômato de pilha, pois as transições ε exigem uma memória auxiliar para registrar os ramos em aberto.`,
+      `Manter o AFN e remover as transições ε do desenho, pois sem elas o autômato passa a ser determinístico sem outra alteração.`
     ],
-    comentario: 'Duas cadeias podem cair no mesmo estado quando nenhuma continuação as separa (uma aceita e a outra não). Monte o produto das informações necessárias e depois funda os estados que se comportam igual: aqui, 6 viram 4.' },
-
-  { id: 'prog-e04', semana: 1, topico: 'AFN e equivalência com AFD', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Um engenheiro precisa reconhecer cadeias sobre Σ = {a, b} cujo penúltimo símbolo é <code>a</code>. Ele desenhou o AFN abaixo, com estado inicial q0 e F = {q2}.</p>
-<div class="tabela-rolavel"><table><tr><th>δ</th><th>a</th><th>b</th></tr>
-<tr><td>→ q0</td><td>{q0, q1}</td><td>{q0}</td></tr>
-<tr><td>q1</td><td>{q2}</td><td>{q2}</td></tr>
-<tr><td>* q2</td><td>∅</td><td>∅</td></tr></table></div>
-<p>Sobre esse autômato, avalie as afirmações.</p>
-<p>I. Depois de ler <code>ab</code>, o conjunto de estados ativos é {q0, q2}.</p>
-<p>II. A cadeia <code>aba</code> é aceita, porque, durante a leitura, um dos ramos passa por q2.</p>
-<p>III. Um AFD equivalente obtido pela construção dos subconjuntos tem no máximo 2³ = 8 estados.</p>
-<p>IV. Como q0 tem duas transições possíveis com <code>a</code>, o autômato reconhece uma linguagem que não é regular.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e III, apenas.', 'I e II, apenas.', 'II e IV, apenas.', 'I, II e III, apenas.', 'I, III e IV, apenas.'],
     correta: 0,
     comentarios: [
-      'Correta. I: {q0} –a→ {q0, q1} –b→ {q0} ∪ {q2} = {q0, q2}. III: cada estado do AFD é um subconjunto de Q = {q0, q1, q2}, e há 2³ = 8 subconjuntos (aqui só 4 são alcançáveis). II e IV estão erradas.',
-      'Errada. II está errada: a aceitação olha os estados ativos ao fim da leitura. Depois de aba, os ativos são {q0, q1} (q2 não tem saída com a, e esse ramo morre). Passar por q2 no meio não conta.',
-      'Errada. II e IV estão erradas. Além disso, I e III, que estão certas, ficaram de fora.',
-      'Errada. Inclui II. Depois de ler aba, o conjunto ativo é {q0, q1}, sem q2: a cadeia é rejeitada (o penúltimo símbolo de aba é b).',
-      'Errada. Inclui IV. Todo AFN reconhece uma linguagem regular, pois existe um AFD equivalente. Não determinismo muda a facilidade de projeto, não o poder.'
-    ],
-    comentario: 'Simule um AFN acompanhando o conjunto de estados ativos. A cadeia é aceita se, ao terminar a leitura, algum estado ativo é final. A construção dos subconjuntos dá um AFD com até 2^|Q| estados.' }
-);
+      `Correta. Todo AFN tem um AFD equivalente (cada estado do AFD representa um conjunto de estados do AFN). O preço possível é o número de estados, não o poder de reconhecimento.`,
+      `Errada. AFN e AFD têm o mesmo poder: ambos reconhecem exatamente as linguagens regulares.`,
+      `Errada. Transição ε não é memória; é só uma mudança de estado sem consumir símbolo. Pilha só é necessária para linguagens livres de contexto.`,
+      `Errada. Mesmo sem ε, um AFN pode ter vários destinos (ou nenhum) para o mesmo símbolo. Tirar as transições ε não o torna determinístico.`
+    ] },
 
-window.DATA.programacao.questoes.push(
-  { id: 'prog-e05', semana: 1, topico: 'AFN e equivalência com AFD', dificuldade: 'fácil', formato: 'assercao-razao',
-    enunciado: `<p>Uma equipe precisa reconhecer comandos de um protocolo e desenhou primeiro um autômato finito não determinístico (AFN), que ficou menor e mais fácil de entender. Na revisão, discutiu-se se seria possível colocar no firmware um autômato determinístico (AFD), mais simples de executar.</p>
-<p>Avalie as asserções a seguir e a relação proposta entre elas.</p>
-<p>I. A equipe pode substituir o AFN por um AFD que reconhece exatamente a mesma linguagem.</p>
-<p>PORQUE</p>
-<p>II. Em um AFN, a cadeia é aceita quando pelo menos um dos ramos da computação termina a leitura em um estado final.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 1,
-    comentarios: [
-      'Errada. As duas são verdadeiras, mas II só descreve o critério de aceitação do AFN. O que garante I é a construção dos subconjuntos: cada estado do AFD representa um conjunto de estados do AFN.',
-      'Correta. I é verdadeira: AFN e AFD têm o mesmo poder (ambos reconhecem as linguagens regulares), e a construção dos subconjuntos produz o AFD equivalente. II também é verdadeira (aceitação existencial), mas não explica por que a conversão existe.',
-      'Errada. II é verdadeira: basta um ramo terminar em estado final. Não é "todos os ramos" nem "a maioria".',
-      'Errada. I é verdadeira. Para todo AFN existe um AFD equivalente, possivelmente com mais estados (até 2^|Q|).',
-      'Errada. As duas asserções são verdadeiras.'
-    ],
-    comentario: 'Equivalência AFN = AFD é de poder, não de tamanho: o AFD pode precisar de até 2^|Q| estados. A justificativa é a construção dos subconjuntos, não a regra de aceitação.' },
-
-  { id: 'prog-e06', semana: 1, topico: 'Autômato de pilha', dificuldade: 'difícil', formato: 'multipla',
-    enunciado: `<p>Um sistema de inventário registra cada movimento como um símbolo: <code>a</code> = caixa grande recebida, <code>b</code> = caixa pequena recebida, <code>c</code> = vaga ocupada na prateleira. O autômato de pilha (AP) abaixo, com F = {q4}, reconhece L₁ = {aⁱbʲcᵏ | i, j, k ≥ 0 e k = i + j}. A notação "x, y → z" significa: lê x da fita, desempilha y, empilha z (ε = nada).</p>
-<div class="tabela-rolavel"><table><tr><th>De</th><th>Para</th><th>Transição</th></tr>
-<tr><td>q0</td><td>q1</td><td>ε, ε → $</td></tr>
-<tr><td>q1</td><td>q1</td><td>a, ε → X</td></tr>
-<tr><td>q1</td><td>q2</td><td>ε, ε → ε</td></tr>
-<tr><td>q2</td><td>q2</td><td>b, ε → X</td></tr>
-<tr><td>q2</td><td>q3</td><td>ε, ε → ε</td></tr>
-<tr><td>q3</td><td>q3</td><td>c, X → ε</td></tr>
-<tr><td>q3</td><td>q4</td><td>ε, $ → ε</td></tr></table></div>
-<p>Como uma caixa grande passou a ocupar duas vagas, a linguagem desejada agora é L₂ = {aⁱbʲcᵏ | i, j, k ≥ 0 e k = 2i + j}. Qual modificação faz o AP reconhecer L₂?</p>`,
+  { id: 'prog-p04', semana: 1, topico: 'AFN e equivalência com AFD', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Em uma startup de segurança, um filtro de mensagens foi modelado como um <b>AFN</b>. Ao simular a cadeia <code>0110</code>, a estagiária encontrou <b>três ramos</b> de computação: o primeiro <b>trava</b> no terceiro símbolo, por falta de transição; o segundo lê a cadeia inteira e termina em um estado <b>não final</b>; o terceiro lê a cadeia inteira e termina em um estado <b>final</b>.</p>
+<p>Qual é a conclusão correta sobre a cadeia?</p>`,
     alternativas: [
-      'Trocar, em q3, a transição c, X → ε por c, X → X, para que cada c apenas confira a marca do topo sem retirá-la da pilha.',
-      'Fazer cada <code>b</code> empilhar dois X: em q2, ler b com b, ε → X indo para um estado auxiliar s, que volta a q2 com ε, ε → X.',
-      'Fazer cada <code>c</code> desempilhar dois X: em q3, ler c com c, X → ε indo para um estado auxiliar s, que volta a q3 com ε, X → ε.',
-      'Trocar a transição ε, $ → ε, de q3 para q4, por c, $ → ε, para que um c extra seja lido quando o marcador volta ao topo.',
-      'Fazer cada <code>a</code> empilhar dois X: em q1, ler a com a, ε → X indo para um estado auxiliar r, que volta a q1 com ε, ε → X.'
+      `A cadeia é rejeitada, pois em um AFN todos os ramos precisam terminar em estado final para haver aceitação.`,
+      `A cadeia é rejeitada, pois a maioria dos ramos não chegou a um estado final ao fim da leitura.`,
+      `A cadeia é aceita, pois basta que um dos ramos leia toda a entrada e termine em um estado final.`,
+      `A cadeia fica indefinida, pois um ramo que trava impede o autômato de concluir a computação.`
     ],
-    correta: 4,
-    comentarios: [
-      'Errada. Com c, X → X a pilha nunca diminui: o $ não volta ao topo enquanto houver X, e o AP só aceitaria a cadeia vazia.',
-      'Errada. Dobrar os X de cada b reconhece k = i + 2j: é a caixa pequena que passaria a ocupar duas vagas.',
-      'Errada. Se cada c desempilha dois X, o AP reconhece 2k = i + j, ou seja, metade das vagas. É o efeito inverso do desejado.',
-      'Errada. Exigir um c a mais para tirar o $ reconhece k = i + j + 1. Não muda o peso de cada a.',
-      'Correta. Com dois X por a e um X por b, a pilha guarda 2i + j marcas acima do $. Cada c remove uma, e o $ só volta ao topo quando k = 2i + j. A transição extra ε, ε → X não lê a fita: é o "empilhar o segundo X" sem consumir símbolo.'
-    ],
-    comentario: 'Num AP de contagem, o que entra na pilha por símbolo define o peso de cada símbolo. A pilha é o contador; o $ marca o fundo e indica quando a contagem zerou.' },
-
-  { id: 'prog-e07', semana: 1, topico: 'Hierarquia de Chomsky', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Ao especificar as camadas de um compilador, uma equipe precisa saber, para cada padrão de entrada, qual é a classe mais restrita da hierarquia de Chomsky que o descreve: isso decide se basta um autômato finito, se é preciso uma pilha ou se nem uma pilha resolve. Avalie as afirmações.</p>
-<p>I. L₁ = {w ∈ {a,b}* | w tem número par de <code>a</code> e termina em <code>b</code>} é regular.</p>
-<p>II. L₂ = {aⁿbᵐcⁿ⁺ᵐ | n, m ≥ 0} é livre de contexto e não é regular.</p>
-<p>III. L₃ = {ww | w ∈ {a,b}*} é livre de contexto, pois um autômato de pilha pode empilhar a primeira metade e conferir a segunda com ela.</p>
-<p>IV. L₄ = {aⁿbⁿcⁿ | n ≥ 1} não é livre de contexto.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'II e III, apenas.', 'I, III e IV, apenas.', 'I, II e IV, apenas.', 'I, II, III e IV.'],
-    correta: 3,
-    comentarios: [
-      'Errada. I e II estão certas, mas IV também está: depois de casar a com b, a pilha está vazia e não sobra informação para conferir os c.',
-      'Errada. III está errada: a pilha devolve os símbolos em ordem inversa, o que serve para wwᴿ, não para ww.',
-      'Errada. Inclui III e deixa de fora II, que está certa (um X por a e por b, um X retirado por c).',
-      'Correta. I: basta um AFD que guarde a paridade dos a e se o último símbolo lido foi b (memória fixa). II: empilha um X por a e por b e desempilha um por c; uma pilha basta, e a contagem ilimitada impede ser regular. IV: casar a com b consome a contagem, e não sobra nada para os c (é sensível ao contexto).',
-      'Errada. III está errada. ww exige comparar a segunda metade na mesma ordem da primeira, e a pilha entrega o reverso. ww não é livre de contexto.'
-    ],
-    comentario: 'Roteiro: memória fixa basta → regular. Uma comparação aninhada (último que entra casa com o primeiro que sai) → livre de contexto. Duas comparações cruzadas ou cópia na mesma ordem (aⁿbⁿcⁿ, ww) → sensível ao contexto.' },
-
-  { id: 'prog-e08', semana: 1, topico: 'Lema do bombeamento', dificuldade: 'difícil', formato: 'assercao-razao',
-    enunciado: `<p>Um sistema de telemetria só aceita rajadas com um número primo de pulsos, ou seja, a linguagem L = {aᵖ | p é primo}. Um estagiário propõe validar as rajadas com um AFD. A revisora responde que isso é impossível e anota:</p>
-<p>I. L = {aᵖ | p é primo} não é regular.</p>
-<p>PORQUE</p>
-<p>II. Se uma linguagem satisfaz as condições do lema do bombeamento para linguagens regulares, então ela é regular.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
     correta: 2,
     comentarios: [
-      'Errada. II é falsa, então não pode justificar I. O lema dá uma condição necessária para ser regular, não suficiente.',
-      'Errada. II é falsa. Existem linguagens não regulares que satisfazem as condições do lema; satisfazê-lo não prova nada.',
-      'Correta. I é verdadeira: suponha L regular com comprimento de bombeamento p; tome s = aⁿ com n primo e n ≥ p + 2, e y = aᵏ (1 ≤ k ≤ p). Bombeando com i = n − k, o comprimento fica (n − k) + (n − k)k = (n − k)(k + 1), produto de dois fatores maiores que 1, logo não primo: contradição. II é falsa: o lema diz "se é regular, então bombeia". A recíproca não vale.',
-      'Errada. I é verdadeira: os comprimentos primos não seguem um padrão periódico, e o lema do bombeamento leva a uma contradição.',
-      'Errada. I é verdadeira; só II é falsa.'
-    ],
-    comentario: 'O lema do bombeamento serve para provar que uma linguagem NÃO é regular (por contradição). Ele é uma implicação "regular ⇒ bombeável"; a recíproca é falsa.' }
-);
+      `Errada. A exigência é de pelo menos um ramo de aceitação, não de todos.`,
+      `Errada. Não há votação entre ramos. Um único ramo que aceita é suficiente.`,
+      `Correta. O AFN aceita a cadeia se existe algum ramo que consome toda a entrada e para em estado final. O terceiro ramo faz isso.`,
+      `Errada. Um ramo sem transição disponível simplesmente morre; os outros ramos continuam valendo.`
+    ] },
 
-window.DATA.programacao.questoes.push(
-  { id: 'prog-e09', semana: 1, topico: 'Autômato de pilha', dificuldade: 'média', formato: 'assercao-razao',
-    enunciado: `<p>Um formato de pacote de rede é válido quando a carga útil é seguida do seu espelho, sem nenhum marcador no meio: a linguagem é {wwᴿ | w ∈ {a,b}*} (por exemplo, <code>abba</code> e <code>baab</code>). A equipe quer um reconhecedor que nunca precise "voltar atrás" e cogita um autômato de pilha determinístico. Sobre essa ideia, considere:</p>
-<p>I. Para toda linguagem livre de contexto existe um autômato de pilha determinístico que a reconhece.</p>
-<p>PORQUE</p>
-<p>II. Para reconhecer {wwᴿ}, um autômato de pilha precisa "adivinhar" em que ponto termina a primeira metade, já que nada na cadeia marca o meio.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
+  { id: 'prog-p05', semana: 1, topico: 'Hierarquia de Chomsky', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Uma empresa de logística recebe arquivos de configuração em que blocos são abertos com <code>{</code> e fechados com <code>}</code>. Os blocos podem ficar <b>um dentro do outro, sem limite de profundidade</b>, e cada abertura precisa do seu fechamento. A equipe tentou validar o arquivo com uma <b>expressão regular</b> e o validador falha em arquivos com muitos níveis.</p>
+<p>Qual é o diagnóstico correto e a decisão mais adequada?</p>`,
+    alternativas: [
+      `A linguagem é regular e o defeito está na expressão escrita; a equipe deve acrescentar mais repetições para cobrir todos os níveis que faltam.`,
+      `A linguagem é sensível ao contexto, pois cada fechamento depende de uma abertura distante; a equipe deve usar uma máquina de Turing.`,
+      `A linguagem é livre de contexto, pois o aninhamento sem limite exige uma pilha; a equipe deve usar uma gramática ou um autômato de pilha.`,
+      `A linguagem é regular, pois usa apenas dois símbolos; a equipe deve trocar a expressão regular por um AFD com mais estados.`
+    ],
+    correta: 2,
+    comentarios: [
+      `Errada. Qualquer expressão regular cobre só uma profundidade limitada; a memória de um autômato finito é fixa e o aninhamento não tem limite.`,
+      `Errada. Uma única comparação aninhada (abre/fecha) é o caso típico de linguagem livre de contexto. Sensível ao contexto seria preciso para comparações cruzadas, como aⁿbⁿcⁿ.`,
+      `Correta. Para casar cada fechamento com a abertura mais recente é preciso lembrar uma quantidade ilimitada de aberturas, na ordem inversa: isso é uma pilha.`,
+      `Errada. O tamanho do alfabeto não define a classe. Um AFD tem a mesma limitação da expressão regular: número fixo de estados.`
+    ] },
+
+  { id: 'prog-p06', semana: 1, topico: 'Autômato de pilha', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Um protocolo de um laboratório de redes define que uma transmissão válida tem <b>n sinais de início</b> (<code>a</code>) seguidos de exatamente <b>n sinais de término</b> (<code>b</code>), com n ≥ 1, ou seja, a linguagem <b>aⁿbⁿ</b>. A equipe vai reconhecer as transmissões com um <b>autômato de pilha</b>.</p>
+<p>Qual estratégia de uso da pilha reconhece essa linguagem?</p>`,
+    alternativas: [
+      `Empilhar um símbolo para cada <code>a</code> e outro para cada <code>b</code>, aceitando quando a pilha tiver altura par ao fim da entrada.`,
+      `Empilhar um símbolo para cada <code>a</code>, desempilhar um para cada <code>b</code> e aceitar se a entrada acabar com a pilha de volta ao marcador <code>$</code>.`,
+      `Guardar a quantidade de <code>a</code> lidos no estado atual e dispensar a pilha, pois a contagem cabe nos estados do autômato.`,
+      `Desempilhar um símbolo para cada <code>a</code> e empilhar um para cada <code>b</code>, aceitando quando a pilha estiver cheia ao fim da entrada.`
+    ],
+    correta: 1,
+    comentarios: [
+      `Errada. Altura par só mostra que o total de símbolos é par; aceitaria aaab ou abab, que não têm a forma aⁿbⁿ.`,
+      `Correta. A pilha conta os a; cada b cancela um a. Se sobra só o marcador $ quando a entrada termina, as quantidades são iguais.`,
+      `Errada. O número de estados é fixo e n não tem limite. É por isso que aⁿbⁿ não é regular e precisa da pilha.`,
+      `Errada. No início a pilha só tem o marcador, então não há o que desempilhar ao ler a. E pilha "cheia" não existe: ela não tem limite.`
+    ] },
+
+  { id: 'prog-p07', semana: 1, topico: 'Hierarquia de Chomsky', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>Uma equipe que projeta um formato de dados precisa escolher o reconhecedor mais simples para três partes do formato:</p>
+<ul><li><b>Códigos de produto</b>: uma letra seguida de um ou mais dígitos.</li>
+<li><b>Fórmulas</b>: expressões com parênteses balanceados, aninhados sem limite.</li>
+<li><b>Lotes</b>: n marcas de entrada, depois n de conferência, depois n de saída (<b>aⁿbⁿcⁿ</b>).</li></ul>
+<p>Com base na hierarquia de Chomsky, assinale a opção que classifica corretamente as três partes.</p>`,
+    alternativas: [
+      `Códigos são regulares; fórmulas são regulares; lotes são livres de contexto, pois uma pilha consegue comparar as três quantidades.`,
+      `Códigos são livres de contexto; fórmulas são sensíveis ao contexto; lotes são recursivamente enumeráveis, pois exigem contagem.`,
+      `Códigos são regulares; fórmulas são sensíveis ao contexto; lotes são livres de contexto, pois os lotes não têm aninhamento.`,
+      `Códigos são regulares; fórmulas são livres de contexto; lotes são sensíveis ao contexto, pois comparam três quantidades entre si.`
+    ],
     correta: 3,
     comentarios: [
-      'Errada. I é falsa. Os autômatos de pilha determinísticos reconhecem só uma parte das linguagens livres de contexto.',
-      'Errada. I é falsa, então não há relação de justificativa a avaliar.',
-      'Errada. A situação é a inversa: I é falsa e II é verdadeira.',
-      'Correta. I é falsa: a definição padrão de AP é não determinística justamente porque a versão determinística não reconhece todas as LLCs. II é verdadeira: o AP empilha a primeira metade e, num ponto escolhido de forma não determinística (ε, ε → ε), passa a comparar cada símbolo lido com o topo. É o exemplo clássico de LLC que exige não determinismo.',
-      'Errada. II é verdadeira. Sem marcador central, só o "chute" do meio permite comparar as metades.'
+      `Errada. Parênteses balanceados não são regulares (exigem pilha), e aⁿbⁿcⁿ não é livre de contexto: depois de casar os a com os b, a pilha já esvaziou e não há como conferir os c.`,
+      `Errada. Tudo foi classificado um nível acima do necessário. Letra seguida de dígitos se resolve com memória fixa, portanto é regular.`,
+      `Errada. As duas últimas estão trocadas: o aninhamento dos parênteses é livre de contexto, e a comparação de três quantidades é que pede sensível ao contexto.`,
+      `Correta. Memória fixa basta para os códigos (regular); uma comparação aninhada pede pilha (livre de contexto); duas comparações ligadas, como em aⁿbⁿcⁿ, estão além da pilha (sensível ao contexto).`
+    ] },
+
+  { id: 'prog-p08', semana: 1, topico: 'Lema do bombeamento', dificuldade: 'média', formato: 'afirmativas',
+    enunciado: `<p>Ao revisar o projeto de um validador de entradas, uma equipe discutiu quais linguagens podem ser reconhecidas por um autômato finito e registrou as afirmações a seguir.</p>
+<p>I. Toda linguagem com um número <b>finito</b> de cadeias é regular.</p>
+<p>II. A linguagem <b>aⁿbⁿ</b> é regular, pois é descrita pela expressão regular <code>a*b*</code>.</p>
+<p>III. O lema do bombeamento é usado para provar que uma linguagem <b>não</b> é regular.</p>
+<p>É correto o que se afirma em</p>`,
+    alternativas: [`I e III, apenas.`, `I e II, apenas.`, `III, apenas.`, `I, II e III.`],
+    correta: 0,
+    comentarios: [
+      `Correta. I: basta um autômato com um caminho para cada cadeia. III: o lema dá uma propriedade de toda linguagem regular; mostrar que ela falha prova que a linguagem não é regular. II é falsa.`,
+      `Errada. II é falsa: <code>a*b*</code> aceita qualquer quantidade de a seguida de qualquer quantidade de b (por exemplo, aab), sem exigir quantidades iguais.`,
+      `Errada. III é verdadeira, mas I também é: uma linguagem finita se reconhece listando as cadeias, sem precisar de memória ilimitada.`,
+      `Errada. II é falsa. Igualar as quantidades de a e b exige contar sem limite, o que um autômato finito não faz.`
+    ] },
+
+  { id: 'prog-p09', semana: 1, topico: 'Autômato de pilha', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>Um sistema de telemetria envia cada mensagem <b>duas vezes seguidas</b>, na mesma ordem, para detectar erros: a transmissão válida tem a forma <b>ww</b> (por exemplo, <code>abbabb</code>). A equipe já tem um <b>autômato de pilha</b> que reconhece <b>wwᴿ</b> (a mensagem seguida do seu reverso, como <code>abbbba</code>) e pretende adaptá-lo para ww.</p>
+<p>Qual é o diagnóstico correto?</p>`,
+    alternativas: [
+      `A adaptação funciona, pois ww e wwᴿ têm o mesmo comprimento e a pilha só precisa conferir se as duas metades têm exatamente o mesmo tamanho.`,
+      `A adaptação não funciona, pois a pilha devolve os símbolos na ordem inversa; ww não é livre de contexto e pede um modelo mais poderoso.`,
+      `A adaptação é desnecessária, pois ww é uma linguagem regular e um AFD com um estado por símbolo da mensagem já resolve o caso.`,
+      `A adaptação não funciona, pois um autômato de pilha não consegue adivinhar o meio da cadeia, nem em ww nem em wwᴿ.`
     ],
-    comentario: 'Para autômatos finitos, determinismo não muda o poder (AFN = AFD). Para autômatos de pilha, muda: AP determinístico < AP não determinístico. wwᴿ é LLC, mas precisa do não determinismo.' },
+    correta: 1,
+    comentarios: [
+      `Errada. Não basta conferir tamanhos: os símbolos precisam coincidir posição a posição, e a pilha entrega o último empilhado primeiro.`,
+      `Correta. Em wwᴿ o primeiro símbolo da segunda metade casa com o topo da pilha. Em ww ele teria de casar com o fundo. A linguagem ww está fora das livres de contexto (é sensível ao contexto).`,
+      `Errada. A mensagem w tem tamanho livre; um AFD precisaria lembrar w inteiro com um número fixo de estados.`,
+      `Errada. O autômato de pilha é não determinístico e "adivinha" o meio abrindo ramos; é assim que ele reconhece wwᴿ. O obstáculo em ww é a ordem de saída da pilha.`
+    ] }
+);
 
 // ---------- Semana 3: análise léxica e gramáticas ----------
-  { id: 'prog-e10', semana: 3, topico: 'Análise léxica', dificuldade: 'fácil', formato: 'multipla',
-    enunciado: `<p>Uma DSL descreve rotinas de autocuidado. O analisador léxico da linguagem é o código Python abaixo; cada token é uma tupla (tipo, valor, linha).</p>
-<pre><code>PALAVRAS = {'rotina': 'ROTINA', 'passo': 'PASSO', 'espera': 'ESPERA'}
-SIMBOLOS = {'{': 'ABRECHAVE', '}': 'FECHACHAVE', ';': 'PONTOVIRGULA'}
-
-def lexer(codigo):
-    tokens, i, linha = [], 0, 1
-    while i &lt; len(codigo):
-        c = codigo[i]
-        if c == '\\n':
-            linha += 1; i += 1
-        elif c in ' \\t':
-            i += 1
-        elif c.isalpha():
-            ini = i
-            while i &lt; len(codigo) and codigo[i].isalpha():
-                i += 1
-            lexema = codigo[ini:i]
-            tokens.append((PALAVRAS.get(lexema, 'ID'), lexema, linha))
-        elif c.isdigit():
-            ini = i
-            while i &lt; len(codigo) and codigo[i].isdigit():
-                i += 1
-            tokens.append(('NUM', codigo[ini:i], linha))
-        elif c in SIMBOLOS:
-            tokens.append((SIMBOLOS[c], c, linha)); i += 1
-        else:
-            raise Exception(f"Erro léxico: '{c}' na linha {linha}")
-    tokens.append(('EOF', '', linha))
-    return tokens</code></pre>
-<p>Uma terapeuta digitou o programa abaixo, escrevendo o tempo como <code>30s</code>:</p>
-<pre><code>rotina banho {
-    passo toalha espera 30s;
-}</code></pre>
-<p>O que acontece na análise léxica desse programa?</p>`,
+window.DATA.programacao.questoes.push(
+  { id: 'prog-p10', semana: 3, topico: 'Etapas do compilador', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma empresa mantém o compilador de uma linguagem própria, que hoje gera código para um <b>único processador</b>. Um cliente pediu suporte a um <b>segundo processador</b>, com outro conjunto de instruções. A <b>linguagem-fonte não muda</b>: mesma sintaxe e mesmas regras de tipos.</p>
+<p>Qual parte do compilador precisa ser alterada?</p>`,
     alternativas: [
-      'Lança "Erro léxico: \'s\' na linha 2", pois o lexema 30s começa como número e não termina como número.',
-      'Gera (NUM, \'30\', 2) e (ID, \'s\', 2), sem erro léxico; a ordem NUM ID fica para a análise sintática.',
-      'Gera um único token (ID, \'30s\', 2), pois o lexema mistura dígitos e letras e por isso não pode ser número.',
-      'Gera um único token (NUM, \'30s\', 2), pois o tipo do lexema é decidido pelo primeiro caractere lido.',
-      'Gera (NUM, \'30\', 2) e descarta o s, como faz com espaços, já que s sozinho não é palavra reservada.'
-    ],
-    correta: 1,
-    comentarios: [
-      'Errada. s é letra, e letras são aceitas (viram ID ou palavra reservada). O lexer só lança erro para caracteres que não se encaixam em nenhum caso, como # ou @.',
-      'Correta. Ao ver 3, o lexer lê dígitos enquanto houver (30) e para no s. Na volta do laço, s é letra: vira um lexema de uma letra só, que não é palavra reservada, então é ID. O léxico não sabe se "NUM ID" faz sentido; quem decide isso é a gramática.',
-      'Errada. O lexema começa com dígito, então entra no ramo de números, que para no primeiro caractere que não é dígito. Nenhum ramo junta dígitos e letras.',
-      'Errada. O ramo de números usa isdigit() no laço: o s encerra o número 30.',
-      'Errada. O lexer só descarta espaços, tabulações e quebras de linha. O s vira o token (ID, \'s\', 2).'
-    ],
-    comentario: 'O analisador léxico reconhece lexemas por padrões locais (letras, dígitos, símbolos) e não julga a ordem entre eles. 30s vira NUM seguido de ID; dar erro léxico nesse caso seria uma decisão de projeto diferente, que este código não implementa.' },
-
-  { id: 'prog-e11', semana: 3, topico: 'Análise léxica', dificuldade: 'fácil', formato: 'assercao-razao',
-    enunciado: `<p>Numa linguagem sensível a maiúsculas e minúsculas, <code>while</code> é palavra reservada, e identificadores são sequências de letras. Um programador digitou, por engano:</p>
-<pre><code>whille (x &gt; 1) { x = x - 1; }</code></pre>
-<p>Considere as asserções sobre a fase de análise léxica desse trecho.</p>
-<p>I. O analisador léxico acusa erro em <code>whille</code>, porque essa palavra não é uma palavra reservada da linguagem.</p>
-<p>PORQUE</p>
-<p>II. O analisador léxico verifica se cada identificador foi declarado antes de ser usado.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 4,
-    comentarios: [
-      'Errada. As duas asserções são falsas.',
-      'Errada. As duas asserções são falsas.',
-      'Errada. I é falsa: whille é uma sequência de letras válida e vira um token ID.',
-      'Errada. II é falsa: declaração prévia é verificação semântica, que precisa da tabela de símbolos.',
-      'Correta. I é falsa: o léxico não "corrige" palavras; whille casa com o padrão de identificador e vira ID. O erro aparece depois, quando o sintático encontra ID seguido de ( onde esperava outra coisa. II é falsa: saber se um nome foi declarado depende de outro ponto do programa, e isso é tarefa da análise semântica.'
-    ],
-    comentario: 'Erro léxico de verdade é caractere ou lexema que não casa com nenhum padrão (ex.: # numa linguagem que não o usa). Palavra reservada digitada errado vira identificador; declaração prévia é assunto do semântico.' },
-
-  { id: 'prog-e12', semana: 3, topico: 'Análise léxica', dificuldade: 'difícil', formato: 'codigo',
-    enunciado: `<p>O analisador léxico abaixo trata <code>if</code> como palavra reservada e usa um caractere de lookahead para distinguir <code>=</code> de <code>==</code> e <code>&gt;</code> de <code>&gt;=</code>.</p>
-<pre><code>def lexer(cod):
-    toks, i, linha = [], 0, 1
-    while i &lt; len(cod):
-        c = cod[i]
-        if c == '\\n':
-            linha += 1; i += 1
-        elif c == ' ':
-            i += 1
-        elif c.isalpha():
-            ini = i
-            while i &lt; len(cod) and cod[i].isalnum():   # letras ou dígitos
-                i += 1
-            lex = cod[ini:i]
-            toks.append(('IF' if lex == 'if' else 'ID', lex, linha))
-        elif c.isdigit():
-            ini = i
-            while i &lt; len(cod) and cod[i].isdigit():
-                i += 1
-            toks.append(('NUM', cod[ini:i], linha))
-        elif c in '&lt;&gt;=':
-            if i + 1 &lt; len(cod) and cod[i + 1] == '=':
-                toks.append(('OPREL', c + '=', linha)); i += 2
-            elif c == '=':
-                toks.append(('ATRIB', c, linha)); i += 1
-            else:
-                toks.append(('OPREL', c, linha)); i += 1
-        else:
-            raise Exception(f"Erro léxico: '{c}' na linha {linha}")
-    return toks
-
-print(lexer("if if2&gt;=10\\nx==y=3"))</code></pre>
-<p>Qual é a sequência de tipos dos tokens gerados?</p>`,
-    alternativas: [
-      'IF, ID, OPREL, NUM, ID, OPREL, ID, ATRIB, NUM (9 tokens).',
-      'IF, IF, NUM, OPREL, NUM, ID, OPREL, ID, ATRIB, NUM (10 tokens).',
-      'IF, ID, OPREL, NUM, ID, ATRIB, ATRIB, ID, ATRIB, NUM (10 tokens).',
-      'IF, ID, OPREL, ATRIB, NUM, ID, ATRIB, ATRIB, ID, ATRIB, NUM (11 tokens).',
-      'Nenhuma: o lexer lança erro léxico em <code>if2</code>, pois o lexema começa com uma palavra reservada.'
+      `O backend (geração de código), pois é a parte que depende da máquina-alvo; as análises léxica, sintática e semântica são mantidas.`,
+      `O analisador léxico, pois os tokens precisam ser redefinidos para cada processador em que o programa será executado.`,
+      `O analisador sintático, pois a gramática da linguagem-fonte precisa refletir as instruções disponíveis no novo processador.`,
+      `O frontend inteiro, pois as três análises dependem da máquina-alvo e apenas a geração de código pode ser reaproveitada.`
     ],
     correta: 0,
     comentarios: [
-      'Correta. if → IF. if2: começa com letra e o laço usa isalnum(), então o lexema é if2 inteiro, que não é "if" → ID. &gt;= → OPREL (o lookahead vê o =). 10 → NUM. Na linha 2: x → ID, == → OPREL, y → ID, = seguido de 3 (não de =) → ATRIB, 3 → NUM.',
-      'Errada. Separa if2 em if + 2. O laço de identificadores continua enquanto houver letra ou dígito (isalnum), então o lexema é if2, e a consulta é feita no lexema inteiro.',
-      'Errada. Trata == como duas atribuições. Ao ver o primeiro =, o lookahead encontra outro = e gera um único OPREL com valor ==, avançando duas posições.',
-      'Errada. Ignora o lookahead nos dois operadores: &gt;= vira um único OPREL, e == também.',
-      'Errada. Não há regra que proíba identificador começando com as letras de uma palavra reservada. if2 é um identificador válido.'
-    ],
-    comentario: 'O lexer pega o lexema mais longo possível (if2, &gt;=, ==) e só depois decide o tipo. Palavra reservada é consultada sobre o lexema inteiro.' }
-);
+      `Correta. O frontend (léxico, sintático, semântico) depende só da linguagem-fonte. O backend traduz para a máquina-alvo, e é ele que muda.`,
+      `Errada. Os tokens são definidos pela linguagem-fonte, que não mudou.`,
+      `Errada. A gramática descreve o programa-fonte, não as instruções do processador.`,
+      `Errada. Está invertido: o frontend é a parte independente da máquina e a geração de código é a dependente.`
+    ] },
 
-window.DATA.programacao.questoes.push(
-  { id: 'prog-e13', semana: 3, topico: 'Gramáticas', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Num protocolo de mensagens, cada <code>a</code> abre uma requisição e cada <code>b</code> confirma uma requisição aberta; pode haver requisições sem confirmação, mas nunca confirmação sobrando. A equipe escreveu a gramática G, com variável inicial S:</p>
-<pre><code>S → a S b | A
-A → a A | ε</code></pre>
-<p>Avalie as afirmações sobre G.</p>
-<p>I. G gera a cadeia <code>abb</code>.</p>
-<p>II. G gera a cadeia <code>aaab</code>.</p>
-<p>III. A linguagem gerada por G é {aⁱbʲ | i ≥ j ≥ 0}.</p>
-<p>IV. A linguagem gerada por G é regular, pois cada regra de G tem no máximo uma variável no lado direito.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['II, apenas.', 'I e IV, apenas.', 'I, II e III, apenas.', 'III e IV, apenas.', 'II e III, apenas.'],
-    correta: 4,
+  { id: 'prog-p11', semana: 3, topico: 'Análise léxica', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Em uma escola técnica, um grupo testa o compilador que está construindo com a linha abaixo, escrita com um parêntese a menos:</p>
+<pre>se ( nota &gt; 6 entao aprovado = 1</pre>
+<p>O <b>analisador léxico</b> terminou sem acusar erro e entregou a lista de tokens. O grupo concluiu que o léxico está com defeito, já que a linha está errada.</p>
+<p>Qual é o diagnóstico correto?</p>`,
+    alternativas: [
+      `O léxico está com defeito, pois cabe a ele conferir se cada parêntese aberto tem o fechamento correspondente.`,
+      `O léxico está correto e o erro será acusado apenas pelo analisador semântico, pois a falta de um parêntese é uma incompatibilidade de tipos.`,
+      `O léxico está com defeito, pois deveria ter descartado o token do parêntese aberto ao notar que ele não tem par.`,
+      `O léxico está correto, pois cada lexema da linha é válido; a ordem dos tokens é conferida pelo analisador sintático, que acusará o erro.`
+    ],
+    correta: 3,
     comentarios: [
-      'Errada. III também está certa: S → aSb coloca um a e um b por vez, e A acrescenta a extras. Resultado: pelo menos tantos a quanto b.',
-      'Errada. I e IV estão erradas. Para gerar abb seria preciso mais b do que a, e nenhuma regra acrescenta b sozinho.',
-      'Errada. Inclui I. Cada b é gerado junto com um a (S → aSb), então nunca há mais b do que a.',
-      'Errada. IV está errada. Ter uma única variável por regra não basta: em S → aSb a variável fica no meio, e a linguagem exige comparar contagens.',
-      'Correta. II: S ⇒ aSb ⇒ aAb ⇒ aaAb ⇒ aaaAb ⇒ aaab. III: S → aSb usado j vezes produz aʲ…bʲ, e A preenche o meio com a extras, gerando aⁱbʲ com i ≥ j. I é falsa (mais b do que a) e IV também: {aⁱbʲ | i ≥ j} exige contar sem limite, então não é regular.'
+      `Errada. Casar parênteses exige pilha (linguagem livre de contexto). O léxico trata o código como linguagem regular e olha cada lexema isolado.`,
+      `Errada. O semântico cuida de tipos e declarações. A estrutura da frase, incluindo parênteses, é assunto do sintático.`,
+      `Errada. O léxico não corrige o programa nem conhece a estrutura; ele só classifica lexemas em tokens.`,
+      `Correta. A linha é lexicamente certa e sintaticamente errada: todos os lexemas pertencem à linguagem, mas a sequência de tokens não segue a gramática.`
+    ] },
+
+  { id: 'prog-p12', semana: 3, topico: 'Análise léxica', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma equipe documenta a saída do analisador léxico de uma linguagem de scripts. Na <b>linha 7</b> do programa de teste aparece:</p>
+<pre>preco = 42</pre>
+<p>O léxico da equipe representa cada token como <b>〈tipo, valor, linha〉</b>. Assinale a opção que apresenta o token gerado para o lexema <code>42</code>.</p>`,
+    alternativas: [
+      `〈42, NUMERO, 7〉, pois o lexema ocupa a posição do tipo e a classe à qual ele pertence fica no campo de valor.`,
+      `〈IDENTIFICADOR, 42, 7〉, pois todo lexema que aparece do lado direito de uma atribuição é classificado como identificador.`,
+      `〈NUMERO, 42, 7〉, pois o tipo é a classe do lexema, o valor é o texto lido e a linha indica onde ele apareceu.`,
+      `〈NUMERO, preco, 7〉, pois o campo de valor guarda o nome da variável que vai receber o número na atribuição.`
     ],
-    comentario: 'Leia uma gramática perguntando o que cada regra acrescenta à cadeia. Regras que colocam símbolos dos dois lados da variável (S → aSb) criam dependência entre contagens, sinal de linguagem livre de contexto e não regular.' },
-
-  { id: 'prog-e14', semana: 3, topico: 'Ambiguidade e precedência', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Uma calculadora embarcada precisa interpretar expressões como <code>n + n * n</code>. Foram propostas duas gramáticas (n representa um número):</p>
-<pre><code>G1:  E → E + E | E * E | ( E ) | n
-
-G2:  E → E + T | T
-     T → T * F | F
-     F → ( E ) | n</code></pre>
-<p>Avalie as afirmações.</p>
-<p>I. G1 é ambígua, pois a cadeia <code>n + n * n</code> tem duas árvores sintáticas diferentes.</p>
-<p>II. G1 e G2 geram a mesma linguagem; portanto, G2 também é ambígua.</p>
-<p>III. Em G2, na árvore de <code>n + n * n</code>, o operador + fica mais perto da raiz e, por isso, é calculado por último.</p>
-<p>IV. Em G2, a regra F → ( E ) permite gerar <code>(n + n) * n</code> com o + abaixo do * na árvore, forçando a soma a ser calculada primeiro.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'III e IV, apenas.', 'I, III e IV, apenas.', 'II, III e IV, apenas.', 'I, II, III e IV.'],
     correta: 2,
     comentarios: [
-      'Errada. II está errada, e III e IV, que estão certas, ficaram de fora.',
-      'Errada. I também está certa: em G1, n + n * n pode ter + na raiz, n + (n * n), ou * na raiz, (n + n) * n.',
-      'Correta. I: duas árvores para a mesma cadeia caracterizam ambiguidade. III: em G2 o + só aparece no nível E e o * no nível T, mais fundo; o que está mais perto da raiz é calculado por último. IV: F → ( E ) volta ao topo da gramática e põe uma soma inteira como operando do *. II erra porque ambiguidade é propriedade da gramática, não da linguagem.',
-      'Errada. Inclui II. Duas gramáticas podem gerar a mesma linguagem e só uma delas ser ambígua; G2 dá uma única árvore para cada cadeia.',
-      'Errada. II está errada: ambiguidade é propriedade da gramática. G2 gera as mesmas cadeias que G1 sem ambiguidade.'
-    ],
-    comentario: 'Para remover a ambiguidade de expressões, crie um nível de gramática por precedência: o operador de menor precedência fica no nível mais alto (perto da raiz) e o de maior precedência, mais fundo.' },
+      `Errada. Os campos estão trocados: o tipo é a classe (NUMERO) e o valor é o lexema (42).`,
+      `Errada. O tipo vem do padrão que o lexema casa (dígitos formam um número), não da posição na frase. O léxico nem sabe o que é uma atribuição.`,
+      `Correta. Lexema é o texto (42); tipo de token é a classe (NUMERO); o token junta tipo, valor e linha.`,
+      `Errada. preco é outro lexema, com seu próprio token 〈IDENTIFICADOR, preco, 7〉. Relacionar os dois é trabalho das etapas seguintes.`
+    ] },
 
-  { id: 'prog-e15', semana: 3, topico: 'Gramáticas', dificuldade: 'difícil', formato: 'assercao-razao',
-    enunciado: `<p>Para gerar sequências de abertura e fechamento de válvulas, um engenheiro escreveu a gramática abaixo, com variável inicial S, e afirmou que um autômato finito bastaria para reconhecê-la.</p>
-<pre><code>S → a A | ε
-A → S b</code></pre>
-<p>Avalie as asserções.</p>
-<p>I. A linguagem gerada por essa gramática é regular.</p>
-<p>PORQUE</p>
-<p>II. Uma gramática é regular quando cada regra tem no máximo uma variável no lado direito e essa variável fica numa das extremidades.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 4,
-    comentarios: [
-      'Errada. As duas asserções são falsas.',
-      'Errada. As duas asserções são falsas.',
-      'Errada. I é falsa. Derivando: S ⇒ aA ⇒ aSb ⇒ aaAb ⇒ aaSbb ⇒ aabb. A gramática gera {aⁿbⁿ | n ≥ 0}, que não é regular.',
-      'Errada. II é falsa. A condição de II é necessária, mas não suficiente: a gramática precisa ser toda linear à direita (A → aB) ou toda linear à esquerda (A → Ba).',
-      'Correta. I é falsa: a gramática gera ε, ab, aabb, …, ou seja, {aⁿbⁿ | n ≥ 0}, que exige contar sem limite. II é falsa: a regra S → aA é linear à direita e A → Sb é linear à esquerda. Cada regra, sozinha, tem a variável na ponta, mas misturar os dois estilos pode gerar linguagem não regular, como aqui.'
+  { id: 'prog-p13', semana: 3, topico: 'Análise léxica', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Dois grupos implementaram o analisador léxico da mesma linguagem, em que identificadores começam com letra. Para a entrada <code>2x</code>, o léxico do <b>grupo A</b> acusa <b>erro léxico</b>. O léxico do <b>grupo B</b> emite os tokens <b>NUMERO(2)</b> e <b>IDENTIFICADOR(x)</b>, e o programa só é rejeitado depois, pelo <b>analisador sintático</b>.</p>
+<p>Qual avaliação das duas implementações é correta?</p>`,
+    alternativas: [
+      `Só o grupo A está correto, pois toda sequência de caracteres que não forma um único token precisa ser rejeitada já na etapa de análise léxica.`,
+      `As duas são aceitáveis, pois o que conta como erro léxico depende de como os padrões dos tokens foram definidos em cada implementação.`,
+      `Só o grupo B está correto, pois o analisador léxico não pode acusar erros; essa função cabe apenas ao analisador sintático.`,
+      `Nenhuma está correta, pois <code>2x</code> é um erro semântico e deve ser detectado com a consulta à tabela de símbolos.`
     ],
-    comentario: 'Gramática regular: todas as regras no formato A → aB, A → a, A → ε (ou todas no formato espelhado A → Ba). Misturar linear à direita com linear à esquerda permite "um a de cada lado", que é exatamente aⁿbⁿ.' },
+    correta: 1,
+    comentarios: [
+      `Errada. Não existe essa regra. Separar 2x em dois tokens válidos é uma leitura legítima; o erro aparece na etapa seguinte.`,
+      `Correta. Erros léxicos dependem da implementação: A definiu um padrão que trata "dígito colado em letra" como inválido; B deixou a sequência de tokens para o sintático julgar. Nos dois casos o programa é rejeitado.`,
+      `Errada. O léxico acusa erro quando encontra um símbolo ou lexema que não casa com nenhum padrão.`,
+      `Errada. Erro semântico envolve significado (declaração, tipos). Aqui o problema é a forma do texto ou a ordem dos tokens.`
+    ] },
+
+  { id: 'prog-p14', semana: 3, topico: 'Gramáticas', dificuldade: 'fácil', formato: 'codigo',
+    enunciado: `<p>Uma equipe descreveu o formato de um sinal de sincronização com a gramática abaixo, em que <b>S</b> é a variável inicial e <b>ε</b> é a cadeia vazia:</p>
+<pre>S → aS | bA
+A → bA | ε</pre>
+<p>Qual das cadeias a seguir é <b>gerada</b> por essa gramática?</p>`,
+    alternativas: [
+      `<code>aabb</code>, pela derivação S ⇒ aS ⇒ aaS ⇒ aabA ⇒ aabbA ⇒ aabb.`,
+      `<code>aba</code>, pela derivação S ⇒ aS ⇒ abA ⇒ abaS ⇒ aba.`,
+      `<code>aaa</code>, pela derivação S ⇒ aS ⇒ aaS ⇒ aaaS ⇒ aaaA ⇒ aaa.`,
+      `<code>bab</code>, pela derivação S ⇒ bA ⇒ baS ⇒ babA ⇒ bab.`
+    ],
+    correta: 0,
+    comentarios: [
+      `Correta. S gera zero ou mais a e depois obriga um b; A gera zero ou mais b e termina com ε. A linguagem é "vários a seguidos de pelo menos um b".`,
+      `Errada. Depois do primeiro b a derivação está em A, e A só gera b ou ε. Não existe regra A → aS.`,
+      `Errada. S não tem regra que termine sem passar por bA, então toda cadeia gerada tem pelo menos um b. Não existe S → ε.`,
+      `Errada. Depois de um b não há como voltar a gerar a: A não tem regra com a.`
+    ] },
+
+  { id: 'prog-p15', semana: 3, topico: 'Ambiguidade e precedência', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>Uma startup criou uma calculadora de preços com a gramática <code>E → E + E | E * E | num</code>. Para a entrada <code>2 + 3 * 4</code>, o sistema devolve <b>14</b> em um servidor e <b>20</b> em outro, pois cada versão do analisador monta uma <b>árvore sintática diferente</b> para a mesma cadeia.</p>
+<p>Qual medida corrige a causa do problema?</p>`,
+    alternativas: [
+      `Exigir que o usuário escreva parênteses em toda operação, pois a gramática atual está correta e o defeito está apenas nas entradas digitadas no sistema.`,
+      `Trocar a ordem das alternativas para <code>E → E * E | E + E | num</code>, pois a regra escrita primeiro passa a ter a maior precedência.`,
+      `Mover a decisão para o analisador léxico, pois ele pode emitir o token da multiplicação antes do token da soma.`,
+      `Reescrever a gramática em níveis, com EXPR para a soma, TERM para a multiplicação e FACTOR para os números, pois isso deixa uma única árvore.`
+    ],
+    correta: 3,
+    comentarios: [
+      `Errada. Trata o sintoma. A gramática é ambígua: a mesma cadeia tem duas árvores, e isso é um defeito da gramática.`,
+      `Errada. A ordem das alternativas não altera o conjunto de árvores possíveis; a gramática continua ambígua.`,
+      `Errada. O léxico entrega os tokens na ordem em que aparecem no texto. Precedência é estrutura, definida pela gramática.`,
+      `Correta. Com EXPR → EXPR + TERM | TERM, TERM → TERM * FACTOR | FACTOR, FACTOR → num, a multiplicação fica mais funda na árvore e é calculada antes: só resta a árvore que dá 14.`
+    ] },
+
+  { id: 'prog-p16', semana: 3, topico: 'Autômato de pilha', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Um grupo de pesquisa tem a <b>gramática livre de contexto</b> de uma linguagem de consultas e quer obter um <b>autômato de pilha equivalente</b>, que aceite exatamente as cadeias geradas pela gramática. O autômato começa empilhando o marcador <code>$</code> e a variável inicial <b>S</b>.</p>
+<p>Como o autômato deve usar a pilha a partir daí?</p>`,
+    alternativas: [
+      `Se o topo é uma variável, troca-a pelo lado direito de uma de suas regras; se é um terminal, compara-o com a entrada e desempilha.`,
+      `Se o topo é uma variável, compara-a com a entrada e desempilha; se é um terminal, troca-o pelo lado direito de uma das regras da gramática.`,
+      `Empilha cada símbolo lido da entrada e, ao final, compara o conteúdo da pilha com o lado direito da regra da variável inicial.`,
+      `Empilha uma cópia de S para cada símbolo lido da entrada e aceita a cadeia quando a pilha tiver a altura da entrada.`
+    ],
+    correta: 0,
+    comentarios: [
+      `Correta. A pilha guarda o que ainda falta derivar. Variável no topo: aplica uma regra (sem ler a entrada). Terminal no topo: tem de ser igual ao próximo símbolo da entrada. Aceita ao chegar em $ com a entrada consumida.`,
+      `Errada. Está invertido: variáveis não aparecem na entrada, então não há o que comparar; terminais não têm regras.`,
+      `Errada. Isso só copia a entrada para a pilha (invertida) e não simula a derivação, que pode aplicar muitas regras.`,
+      `Errada. Contar símbolos não verifica a estrutura da cadeia; aceitaria qualquer entrada.`
+    ] }
+);
 
 // ---------- Semana 4: DSL e características de linguagens ----------
-  { id: 'prog-e16', semana: 4, topico: 'Características de linguagens', dificuldade: 'fácil', formato: 'multipla',
-    enunciado: `<p>Uma startup de agricultura criou uma linguagem de domínio específico para programar irrigação. Um programa típico é:</p>
-<pre><code>regar setor3 por 20 min as 06:00;
-regar setor5 por 15 min as 18:30;</code></pre>
-<p>Depois de um incidente em que um setor ficou alagado, a equipe alterou o compilador: agora ele recusa, ainda na compilação, qualquer programa com duração negativa ou maior que 120 minutos, com uma mensagem que aponta a linha do erro. O programa só é enviado ao controlador da bomba se passar nessa verificação.</p>
-<p>Essa decisão de projeto melhora principalmente qual critério de avaliação de linguagens?</p>`,
-    alternativas: ['Legibilidade.', 'Redigibilidade (facilidade de escrita).', 'Confiabilidade.', 'Portabilidade.', 'Ortogonalidade.'],
+window.DATA.programacao.questoes.push(
+  { id: 'prog-p17', semana: 4, topico: 'Linguagens de domínio específico', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma seguradora quer que seus <b>analistas de risco</b>, que não são programadores, escrevam e revisem as regras de cálculo de apólices, hoje codificadas em Java pela equipe de TI. As regras usam sempre o <b>mesmo vocabulário</b> (cliente, faixa etária, sinistro, desconto) e não exigem recursos gerais como interface gráfica ou acesso a rede.</p>
+<p>Qual escolha de linguagem é a mais adequada para as regras?</p>`,
+    alternativas: [
+      `Uma linguagem de propósito geral mais recente, pois ela atende a todos os problemas e dispensa os analistas de aprender algo novo.`,
+      `Uma linguagem de domínio específico (DSL), pois ela usa os termos do negócio e restringe o que se escreve ao que o domínio precisa.`,
+      `Uma linguagem de montagem, pois a proximidade com o processador reduz os erros de interpretação das regras do negócio.`,
+      `Uma linguagem de propósito geral com mais bibliotecas, pois a quantidade de recursos disponíveis facilita a leitura por não programadores.`
+    ],
+    correta: 1,
+    comentarios: [
+      `Errada. Trocar uma linguagem geral por outra mantém o problema: os analistas continuam sem conseguir ler e escrever as regras.`,
+      `Correta. DSL foca em um domínio: é menos geral, mas mais legível e mais fácil de escrever para os especialistas daquele domínio (como SQL para consultas).`,
+      `Errada. Linguagem de montagem é a de menor nível de abstração, a mais distante do vocabulário do negócio.`,
+      `Errada. Mais recursos gerais aumentam o que o leitor precisa conhecer; não aproximam a linguagem do domínio.`
+    ] },
+
+  { id: 'prog-p18', semana: 4, topico: 'Características de linguagens', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Uma fintech adotou uma linguagem que <b>converte tipos automaticamente</b> e não verifica tipos antes da execução. Escrever código ficou rápido, mas em produção uma soma entre um valor monetário e um texto foi executada <b>sem nenhum aviso</b> e gerou saldos errados.</p>
+<p>Com base nos critérios de avaliação de linguagens (legibilidade, redigibilidade, confiabilidade e custo), qual é o diagnóstico correto?</p>`,
+    alternativas: [
+      `A linguagem perdeu em redigibilidade, pois as conversões automáticas obrigam o programador a escrever mais código para cada operação.`,
+      `A linguagem perdeu em legibilidade, pois o defeito foi causado por nomes de variáveis pouco claros, e não pelo tratamento dos tipos.`,
+      `A linguagem ganhou em redigibilidade e perdeu em confiabilidade, pois sem verificação de tipos o erro só aparece em execução, ou nem aparece.`,
+      `A linguagem ganhou em confiabilidade, pois ao converter os tipos ela evita que o programa seja interrompido por um erro.`
+    ],
     correta: 2,
     comentarios: [
-      'Errada. A forma de ler os programas não muda: a sintaxe é a mesma. A mudança está no que o compilador aceita.',
-      'Errada. Escrever um programa não ficou mais fácil nem mais curto; ao contrário, há mais restrições.',
-      'Correta. Confiabilidade é o programa se comportar como especificado em todas as condições. Verificar valores na compilação impede que um erro chegue à bomba, como a verificação de tipos e as restrições que impedem erros.',
-      'Errada. Portabilidade é rodar em máquinas diferentes. A decisão não trata de outro controlador ou plataforma.',
-      'Errada. Ortogonalidade é combinar poucas construções de forma previsível. Aqui nenhuma construção foi acrescentada ou combinada.'
+      `Errada. É o contrário: conversão automática reduz o que se escreve, por isso a redigibilidade aumentou.`,
+      `Errada. O cenário aponta a conversão de tipos como causa; nada indica problema de nomes.`,
+      `Correta. Confiabilidade é o programa fazer o que foi especificado em todas as condições, e a verificação de tipos é um dos fatores. A facilidade de escrever foi paga com erros silenciosos.`,
+      `Errada. Não interromper não é ser confiável. O programa continuou e produziu um resultado errado, que é a pior falha.`
+    ] },
+
+  { id: 'prog-p19', semana: 4, topico: 'Linguagens de domínio específico', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Uma equipe de <b>três pessoas</b> precisa entregar em <b>um mês</b> uma DSL para descrever rotinas de irrigação de uma fazenda. Todo o sistema já é escrito em <b>Python</b>, e a equipe não tem experiência em construir analisadores léxicos e sintáticos. Entre as diretrizes de projeto de DSL de <b>Karsai et al.</b> está a de reutilizar linguagens e definições existentes sempre que possível.</p>
+<p>Com base nessa diretriz, qual decisão é a mais adequada?</p>`,
+    alternativas: [
+      `Criar uma DSL externa, pois uma sintaxe própria dispensa a construção de analisador léxico e de analisador sintático.`,
+      `Criar uma DSL externa, pois apenas uma linguagem com compilador próprio pode ser considerada de domínio específico.`,
+      `Criar uma DSL interna em Python, pois isso obriga a equipe a escrever um novo compilador, o que aumenta o controle da equipe sobre a sintaxe final.`,
+      `Criar uma DSL interna em Python, pois ela reaproveita o analisador e as ferramentas da linguagem hospedeira e reduz o esforço de construção.`
     ],
-    comentario: 'Verificações feitas cedo (tipos, faixas de valores, regras do domínio) aumentam a confiabilidade: o erro é pego antes da execução, quando custa menos.' }
+    correta: 3,
+    comentarios: [
+      `Errada. É o contrário: a DSL externa tem sintaxe própria e por isso exige construir léxico, sintático e o restante do tradutor.`,
+      `Errada. DSL interna também é DSL: ela é expressa com os recursos de uma linguagem hospedeira.`,
+      `Errada. A decisão está certa, a justificativa não: a DSL interna existe justamente para não escrever um compilador novo.`,
+      `Correta. Com prazo curto, equipe pequena e sistema já em Python, reutilizar a hospedeira segue a diretriz e elimina o trabalho de construir o frontend. O custo é ficar limitado à sintaxe do Python.`
+    ] }
 );
-
-window.DATA.programacao.questoes.push(
-  { id: 'prog-e17', semana: 4, topico: 'Linguagens de domínio específico', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Uma equipe de terapia ocupacional vai descrever rotinas de vestir (meia → calça → camisa → blusa) para um dispositivo que acende uma luz em cada peça e espera um botão. Estão em discussão duas opções: uma DSL <b>interna</b>, escrita como API em Python, por exemplo <code>rotina("vestir").passo("meia", 60).passo("calca", 60)</code>, e uma DSL <b>externa</b>, com sintaxe própria, por exemplo <code>passo meia espera 60;</code>. Avalie as afirmações.</p>
-<p>I. A DSL interna dispensa analisador léxico e sintático próprios, porque aproveita os da linguagem hospedeira; em troca, herda a sintaxe e as mensagens de erro do Python.</p>
-<p>II. A DSL externa dá liberdade total de notação, ao custo de implementar analisador léxico, sintático, semântico e gerador de código.</p>
-<p>III. Para não limitar usuários futuros, uma DSL bem projetada deve incluir construções de propósito geral, como ponteiros, classes e recursão.</p>
-<p>IV. SQL não é uma DSL, pois é uma linguagem grande, com muitas construções.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'I e III, apenas.', 'II e IV, apenas.', 'I, II e III, apenas.', 'I, II e IV, apenas.'],
-    correta: 0,
-    comentarios: [
-      'Correta. I: a DSL interna é código Python válido; quem faz a análise léxica e sintática é o próprio Python, por isso ela é barata de construir e herda a sintaxe da hospedeira. II: a externa tem gramática própria e precisa de todo o frontend e do gerador. III contraria as diretrizes de projeto de DSL (evitar generalidade desnecessária). IV erra o que define uma DSL.',
-      'Errada. III está errada: as diretrizes recomendam refletir só os conceitos necessários do domínio e limitar o número de elementos. Construções de propósito geral aproximam a DSL de uma GPL mal feita.',
-      'Errada. IV está errada, e I, que está certa, ficou de fora. O que define uma DSL é o foco num domínio (consultas a bancos de dados, no caso do SQL), não o tamanho.',
-      'Errada. Inclui III. Generalidade desnecessária prejudica a simplicidade e a legibilidade para quem é do domínio.',
-      'Errada. Inclui IV. SQL é o exemplo clássico de DSL, apesar de grande.'
-    ],
-    comentario: 'DSL interna: barata, sem parser próprio, presa à sintaxe da hospedeira. DSL externa: notação livre, exige compilador completo. Em qualquer caso, a diretriz é limitar a linguagem ao que o domínio precisa.' },
-
-  { id: 'prog-e18', semana: 4, topico: 'Características de linguagens', dificuldade: 'média', formato: 'assercao-razao',
-    enunciado: `<p>Uma DSL de rotinas terapêuticas descreve cada passo assim:</p>
-<pre><code>passo meia espera 60;
-passo calca espera 60;</code></pre>
-<p>Um desenvolvedor propõe trocar essa sintaxe por códigos compactos, como <code>P1W60</code> e <code>P2W60</code>, porque os programas ficariam bem menores. As rotinas são escritas e revisadas por terapeutas e mantidas por anos. Avalie as asserções.</p>
-<p>I. A troca encurta os programas, mas tende a aumentar o custo total de uso da linguagem ao longo da vida do software.</p>
-<p>PORQUE</p>
-<p>II. O custo de manutenção, em geral o maior componente do custo de uma linguagem, depende fortemente da legibilidade dos programas.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 0,
-    comentarios: [
-      'Correta. I é verdadeira: códigos como P1W60 são rápidos de digitar, mas difíceis de ler e revisar, o que aumenta o treinamento e a chance de erro. II é verdadeira e explica I: o custo inclui treinar, escrever, compilar, executar e manter, e a manutenção (que depende de ler o código) costuma pesar mais.',
-      'Errada. II não é um fato solto: é exatamente o mecanismo que faz a perda de legibilidade virar aumento de custo.',
-      'Errada. II é verdadeira. Manter um programa exige lê-lo; se a leitura é difícil, a manutenção fica cara.',
-      'Errada. I é verdadeira. Escrever menos caracteres melhora a redigibilidade, mas pode piorar a legibilidade e, com ela, o custo.',
-      'Errada. As duas asserções são verdadeiras.'
-    ],
-    comentario: 'Redigibilidade e legibilidade podem entrar em conflito: notação compacta é rápida de escrever e lenta de ler. Como a manutenção domina o custo, a legibilidade costuma pesar mais, sobretudo quando quem usa a linguagem não é programador.' },
 
 // ---------- Semana 5: análise sintática ----------
-  { id: 'prog-e19', semana: 5, topico: 'Parser descendente recursivo', dificuldade: 'média', formato: 'codigo',
-    enunciado: `<p>A sintaxe de uma DSL de rotinas é dada pela gramática:</p>
-<pre><code>&lt;rotina&gt; ::= ROTINA ID ABRECHAVE &lt;passos&gt; FECHACHAVE
-&lt;passos&gt; ::= &lt;passo&gt; &lt;passos&gt; | ε
-&lt;passo&gt;  ::= PASSO ID ESPERA NUM PONTOVIRGULA</code></pre>
-<p>O analisador sintático descendente recursivo recebe a lista de tipos de token (o último é EOF):</p>
-<pre><code>class Parser:
-    def __init__(self, tokens):
-        self.tokens = tokens
-        self.posicao = -1
-        self.proximoToken()
-    def proximoToken(self):
-        if self.posicao &lt;= len(self.tokens) - 2:
-            self.posicao += 1
-            self.tokenCorrente = self.tokens[self.posicao]
-    def comparar(self, esperado):
-        if self.tokenCorrente == esperado:
-            self.proximoToken()
-        else:
-            raise Exception(f"Erro sintático: esperava '{esperado}', mas obtive '{self.tokenCorrente}'")
-    def analisar(self):
-        self.rotina()
-        self.comparar('EOF')
-    def rotina(self):
-        self.comparar('ROTINA'); self.comparar('ID'); self.comparar('ABRECHAVE')
-        self.passos()
-        self.comparar('FECHACHAVE')
-    def passos(self):
-        if self.tokenCorrente == 'PASSO':
-            self.passo()
-            self.passos()
-    def passo(self):
-        for t in ['PASSO', 'ID', 'ESPERA', 'NUM', 'PONTOVIRGULA']:
-            self.comparar(t)</code></pre>
-<p>O programa <code>rotina vestir { passo meia espera 60; passo calca 60; }</code> gera os tokens</p>
-<pre><code>ROTINA ID ABRECHAVE PASSO ID ESPERA NUM PONTOVIRGULA PASSO ID NUM PONTOVIRGULA FECHACHAVE EOF</code></pre>
-<p>O que acontece ao chamar <code>Parser(tokens).analisar()</code>?</p>`,
+window.DATA.programacao.questoes.push(
+  { id: 'prog-p20', semana: 5, topico: 'Parser descendente recursivo', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma equipe vai escrever à mão o analisador sintático de uma linguagem de comandos para drones. A gramática é pequena, por exemplo <code>S → a S b | a b</code>, e a equipe escolheu a técnica de <b>análise descendente recursiva</b>.</p>
+<p>Assinale a opção que descreve como a gramática é transformada em código nessa técnica.</p>`,
     alternativas: [
-      'O programa é aceito, pois todos os tokens pertencem à linguagem.',
-      'É lançado "Erro sintático: esperava \'PONTOVIRGULA\', mas obtive \'NUM\'".',
-      'É lançado "Erro sintático: esperava \'FECHACHAVE\', mas obtive \'PASSO\'".',
-      'É lançado "Erro sintático: esperava \'ESPERA\', mas obtive \'NUM\'".',
-      'O analisador léxico rejeita o programa antes, pois falta a palavra espera no segundo passo.'
+      `Cada não terminal vira uma função; no corpo, cada terminal vira uma comparação com o token atual e cada não terminal vira uma chamada de função.`,
+      `Cada terminal vira uma função; no corpo, cada não terminal vira uma comparação com o token atual, e a pilha de chamadas do programa não é utilizada.`,
+      `Cada regra vira uma linha de uma tabela de estados, e um laço único empilha tokens e os reduz das folhas até a raiz da árvore.`,
+      `Cada não terminal vira uma expressão regular, e o analisador léxico passa a reconhecer sozinho toda a estrutura do programa.`
     ],
-    correta: 3,
+    correta: 0,
     comentarios: [
-      'Errada. Todos os tokens serem válidos só garante passar pelo léxico. A ordem PASSO ID NUM não segue a regra de &lt;passo&gt;.',
-      'Errada. O erro aparece antes do NUM ser comparado com PONTOVIRGULA: depois de PASSO e ID, o parser espera ESPERA.',
-      'Errada. Depois do primeiro passo, passos() vê PASSO como token corrente e chama passo() de novo, em vez de devolver o controle a rotina().',
-      'Correta. O primeiro passo é consumido inteiro. passos() se chama de novo, vê PASSO e entra em passo(): compara PASSO ✔, ID ✔ e, ao comparar ESPERA, o token corrente é NUM. comparar lança a exceção com esses dois nomes.',
-      'Errada. O léxico só classifica os lexemas e não sabe que espera deveria aparecer ali. Falta de um token na sequência é erro sintático.'
-    ],
-    comentario: 'No parser descendente recursivo, cada não terminal é uma função e cada terminal é um comparar. O erro é acusado no primeiro comparar cujo token corrente não bate, e a mensagem traz o tipo esperado e o encontrado.' },
+      `Correta. Uma função por não terminal; terminal é conferido com comparar/match (que avança para o próximo token); não terminal é chamada, inclusive recursiva. A árvore é montada da raiz para as folhas.`,
+      `Errada. Está invertido. Terminais são tokens a conferir, não funções, e a recursão usa a pilha de chamadas.`,
+      `Errada. Essa é a descrição da análise ascendente (shift-reduce), não da descendente recursiva.`,
+      `Errada. Uma gramática livre de contexto como aⁿbⁿ não cabe em expressão regular; por isso existe o analisador sintático.`
+    ] },
 
-  { id: 'prog-e20', semana: 5, topico: 'LL(1), FIRST e FOLLOW', dificuldade: 'difícil', formato: 'multipla',
-    enunciado: `<p>Para gerar um parser preditivo (LL(1)), uma ferramenta calcula os conjuntos FIRST e FOLLOW da gramática abaixo, em que S é a variável inicial, minúsculas são terminais e $ marca o fim da entrada.</p>
-<pre><code>S → A B d
-A → a A | ε
-B → b | c B | ε</code></pre>
-<p>Quais são, respectivamente, FIRST(S) e FOLLOW(A)?</p>`,
+  { id: 'prog-p21', semana: 5, topico: 'Parser descendente recursivo', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>Um grupo implementou o parser descendente recursivo abaixo. <code>comparar(t)</code> confere se o token atual é <code>t</code> e avança; se não for, acusa erro. Depois de <code>S()</code>, a entrada precisa ter acabado.</p>
+<pre>S(): comparar('a'); A(); comparar('b')
+
+A(): se token == 'c':
+         comparar('c'); comparar('d'); A(); comparar('e')
+     senão:
+         comparar('f')</pre>
+<p>Qual das cadeias a seguir é <b>aceita</b> por esse parser?</p>`,
     alternativas: [
-      'FIRST(S) = {a}; FOLLOW(A) = {b, c}.',
-      'FIRST(S) = {a, b, c, d}; FOLLOW(A) = {b, c, d}.',
-      'FIRST(S) = {a, b, c}; FOLLOW(A) = {b, c, d, $}.',
-      'FIRST(S) = {a, b, c, ε}; FOLLOW(A) = {b, c}.',
-      'FIRST(S) = {a, b, c, d}; FOLLOW(A) = {d, $}.'
+      `<code>acdfb</code>, pois depois de <code>c d</code> a função A reconhece <code>f</code> e retorna para S.`,
+      `<code>acdeb</code>, pois depois de <code>c d</code> a função A pode retornar sem consumir nenhum token.`,
+      `<code>acdfeb</code>, pois A consome <code>c d</code>, chama A para o <code>f</code> e depois confere o <code>e</code>.`,
+      `<code>afeb</code>, pois A reconhece <code>f</code> e o <code>e</code> é conferido antes do <code>b</code> final.`
+    ],
+    correta: 2,
+    comentarios: [
+      `Errada. Quem entrou pelo ramo do c precisa fechar com e. Depois de c d f, o parser espera e e encontra b.`,
+      `Errada. A não tem alternativa vazia: depois de c d, a chamada interna de A exige c ou f, e o token é e.`,
+      `Correta. S: a. A (ramo c): c, d, A interno (ramo senão): f, depois e. De volta a S: b. Corresponde a S → aAb, A → cdAe | f.`,
+      `Errada. O e só é consumido no ramo que começou com c d. Aqui A consome só f, e S espera b, mas encontra e.`
+    ] },
+
+  { id: 'prog-p22', semana: 5, topico: 'LL(1), FIRST e FOLLOW', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Uma equipe transformou a regra <code>E → E + T | T</code> diretamente em uma função de um parser descendente recursivo. No primeiro teste, o programa <b>estourou a pilha de chamadas</b> sem consumir nenhum token: a função <code>E()</code> começa chamando <code>E()</code>.</p>
+<p>Qual correção resolve a causa do problema e mantém a mesma linguagem?</p>`,
+    alternativas: [
+      `Aumentar o limite da pilha de chamadas, pois expressões longas exigem mais níveis de recursão do que o padrão permite.`,
+      `Reescrever como <code>E → T E'</code> e <code>E' → + T E' | ε</code>, pois isso elimina a recursão à esquerda sem mudar a linguagem.`,
+      `Reescrever como <code>E → T + E + T</code>, pois colocar T no início da regra impede que a função chame a si mesma.`,
+      `Fatorar a regra como <code>E → E X</code> e <code>X → + T | ε</code>, pois o prefixo comum das alternativas é a causa do laço.`
     ],
     correta: 1,
     comentarios: [
-      'Errada. Esquece que A e B podem derivar ε. Se A some, S pode começar com o que inicia B; se B também some, S começa com d.',
-      'Correta. FIRST(S): FIRST(A) − {ε} = {a}; A pode sumir, então entra FIRST(B) − {ε} = {b, c}; B também pode sumir, então entra d. FOLLOW(A): em S → A B d, depois de A vem "B d", cujo FIRST é {b, c, d}. A regra A → aA só repete FOLLOW(A). Nenhuma regra põe $ depois de A.',
-      'Errada. FIRST(S) precisa de d (quando A e B somem, a cadeia começa com d). E $ não segue A: depois de A sempre vem pelo menos o d.',
-      'Errada. S não deriva ε, porque d é obrigatório; logo ε ∉ FIRST(S). Em FOLLOW(A) falta d, que aparece quando B deriva ε.',
-      'Errada. FOLLOW(A) contém o que pode vir logo depois de A, que inclui b e c (início de B). $ só entraria se A pudesse terminar a cadeia, e o d impede isso.'
+      `Errada. Trata o sintoma. A recursão não consome entrada, então é infinita com qualquer tamanho de pilha.`,
+      `Correta. A → Aα | β vira A → βA', A' → αA' | ε. Aqui α é "+ T" e β é "T". A linguagem continua sendo T + T + … + T.`,
+      `Errada. Essa regra muda a linguagem (obriga pelo menos dois sinais de +) e não tem caso base: nunca termina de derivar.`,
+      `Errada. Fatoração resolve prefixo comum, mas E → E X continua começando por E: a recursão à esquerda permanece.`
+    ] },
+
+  { id: 'prog-p23', semana: 5, topico: 'LL(1), FIRST e FOLLOW', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Na linguagem de automação de uma fábrica, o comando condicional tem duas formas:</p>
+<pre>CMD → se COND entao CMD
+    | se COND entao CMD senao CMD</pre>
+<p>O parser descendente da equipe decide a regra olhando <b>apenas o próximo token</b>. Ao encontrar <code>se</code>, ele não consegue escolher entre as duas alternativas, pois ambas começam igual.</p>
+<p>Qual correção deixa a gramática adequada a esse parser?</p>`,
+    alternativas: [
+      `Eliminar a recursão à esquerda, pois a variável CMD aparece no lado direito das duas alternativas e provoca um laço.`,
+      `Passar o reconhecimento do comando para o analisador léxico, pois <code>se</code>, <code>entao</code> e <code>senao</code> são palavras reservadas.`,
+      `Remover a alternativa com <code>senao</code>, pois uma gramática LL(1) não admite variáveis com mais de uma regra.`,
+      `Fatorar o prefixo comum: <code>CMD → se COND entao CMD RESTO</code> e <code>RESTO → senao CMD | ε</code>, adiando a escolha.`
     ],
-    comentario: 'FIRST(X₁X₂…) soma FIRST(X₁) e, enquanto o símbolo atual pode virar ε, soma o do seguinte. FOLLOW(A) olha o que vem depois de A nos lados direitos; FOLLOW nunca contém ε.' }
+    correta: 3,
+    comentarios: [
+      `Errada. Não há recursão à esquerda: as alternativas começam com o terminal se, não com CMD.`,
+      `Errada. O léxico reconhece as palavras, mas a estrutura aninhada do comando é livre de contexto e fica com o sintático.`,
+      `Errada. LL(1) admite várias regras por variável, desde que não disputem o mesmo token. E remover a regra mudaria a linguagem.`,
+      `Correta. A → αβ1 | αβ2 vira A → αA', A' → β1 | β2. A decisão passa para depois do trecho comum, quando o próximo token (senao ou outro) já a resolve.`
+    ] },
+
+  { id: 'prog-p24', semana: 5, topico: 'Análise ascendente', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>Uma empresa de ferramentas de desenvolvimento tem uma gramática de expressões com <b>recursão à esquerda</b> (<code>E → E - T | T</code>), escolhida porque representa diretamente a associatividade à esquerda da subtração. A equipe <b>não quer reescrever a gramática</b> e precisa decidir entre um parser <b>descendente recursivo</b> e um parser <b>ascendente (LR)</b> gerado por ferramenta.</p>
+<p>Qual é a decisão mais adequada?</p>`,
+    alternativas: [
+      `Usar o parser ascendente, pois ele empilha tokens (shift) e reduz pelo lado direito das regras, das folhas à raiz, e aceita recursão à esquerda.`,
+      `Usar o parser descendente recursivo, pois ele monta a árvore da raiz às folhas e por isso lida com recursão à esquerda sem ajustes.`,
+      `Usar o parser ascendente, pois ele escolhe a regra olhando o próximo token antes de ler o lado direito, exatamente como exige a recursão à esquerda.`,
+      `Usar qualquer um dos dois, pois a recursão à esquerda só afeta o analisador léxico e é indiferente para o analisador sintático.`
+    ],
+    correta: 0,
+    comentarios: [
+      `Correta. O LR só decide reduzir depois de ter visto o lado direito inteiro na pilha, então E → E - T não causa laço. O descendente exigiria reescrever a gramática.`,
+      `Errada. No descendente, a função E chamaria E antes de consumir qualquer token: laço infinito.`,
+      `Errada. A decisão está certa, mas a justificativa descreve o parser descendente (preditivo). O ascendente decide depois de ler o lado direito.`,
+      `Errada. O léxico nem usa a gramática livre de contexto. A recursão à esquerda é problema específico da análise descendente.`
+    ] }
 );
-
-window.DATA.programacao.questoes.push(
-  { id: 'prog-e21', semana: 5, topico: 'LL(1), FIRST e FOLLOW', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Uma equipe quer escrever à mão um parser descendente recursivo, sem retrocesso, para uma linguagem de comandos. Para isso, a gramática precisa ser LL(1). Avalie as afirmações sobre as gramáticas consideradas.</p>
-<p>I. A gramática E → E + T | T, T → id não é ambígua, mas também não é LL(1), por causa da recursão à esquerda.</p>
-<p>II. A gramática E → T E', E' → + T E' | ε, T → id gera a mesma linguagem que a de I e não tem recursão à esquerda.</p>
-<p>III. A gramática S → if C then S | if C then S else S | x, depois de fatorada à esquerda, torna-se LL(1), sem conflitos na tabela preditiva.</p>
-<p>IV. Na gramática de II, com E como variável inicial, o parser escolhe a regra E' → ε quando o token corrente pertence a FOLLOW(E') = {$}.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'II e III, apenas.', 'I, II e III, apenas.', 'III e IV, apenas.', 'I, II e IV, apenas.'],
-    correta: 4,
-    comentarios: [
-      'Errada. IV também está certa: FOLLOW(E) = {$}, e em E → T E\' o E\' fica no fim, então FOLLOW(E\') herda {$}.',
-      'Errada. III está errada, e I e IV, que estão certas, ficaram de fora.',
-      'Errada. Inclui III. A fatoração tira o prefixo comum, mas a gramática do if continua ambígua (dangling else), e gramática ambígua nunca é LL(1).',
-      'Errada. Inclui III, que está errada, e deixa de fora I e II, que estão certas.',
-      'Correta. I: as duas regras de E começam com id (FIRST igual), e a função E() chamaria a si mesma antes de consumir token. II: é a eliminação padrão de recursão à esquerda (T seguido de zero ou mais "+ T"). IV: E\' → ε é escolhida quando o token está em FOLLOW(E\') = {$}. III falha: depois de fatorar (S → if C then S S\'; S\' → else S | ε), sobra conflito em S\', pois else está em FIRST(else S) e em FOLLOW(S\').'
-    ],
-    comentario: 'Gramática ambígua nunca é LL(1), mas não ser ambígua não basta: recursão à esquerda e prefixos comuns também impedem a decisão com 1 token. Eliminar recursão à esquerda e fatorar mudam a gramática, não a linguagem.' },
-
-  { id: 'prog-e22', semana: 5, topico: 'Análise ascendente', dificuldade: 'média', formato: 'assercao-razao',
-    enunciado: `<p>Uma equipe precisa analisar expressões com subtração, como <code>n - n - n</code>, e quer manter a gramática natural, recursiva à esquerda, que já dá a associatividade correta:</p>
-<pre><code>E → E - n | n</code></pre>
-<p>Em vez de reescrever a gramática para um parser descendente, ela decide usar um gerador de analisadores ascendentes (shift-reduce, família LR). Avalie as asserções.</p>
-<p>I. Um analisador ascendente consegue usar diretamente essa gramática recursiva à esquerda.</p>
-<p>PORQUE</p>
-<p>II. O analisador ascendente lê a entrada da direita para a esquerda.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 2,
-    comentarios: [
-      'Errada. II é falsa, então não pode justificar I.',
-      'Errada. II é falsa. O R de LR vem da derivação mais à direita (reconstruída de trás para frente), não da direção de leitura.',
-      'Correta. I é verdadeira: o shift-reduce empilha tokens e reduz o topo quando ele casa com o lado direito de uma regra. Para n - n - n: shift n, reduce E → n, shift -, shift n, reduce E → E - n, e assim por diante, obtendo (n - n) - n sem laço infinito. II é falsa: o ascendente também lê da esquerda para a direita.',
-      'Errada. I é verdadeira. A recursão à esquerda só é problema para o parser descendente, cuja função E() chamaria a si mesma antes de consumir um token.',
-      'Errada. I é verdadeira; só II é falsa.'
-    ],
-    comentario: 'Descendente (LL): constrói a árvore da raiz para as folhas e não aceita recursão à esquerda. Ascendente (LR): das folhas para a raiz, aceita recursão à esquerda. Os dois leem a entrada da esquerda para a direita.' },
 
 // ---------- Semana 6: árvore sintática abstrata e expressões ----------
-  { id: 'prog-e23', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'fácil', formato: 'multipla',
-    enunciado: `<p>Uma calculadora científica avalia expressões com uma pilha, a partir da notação pós-fixa (polonesa reversa), obtida pelo percurso em pós-ordem da árvore sintática abstrata (AST). Considere a expressão abaixo, com a precedência usual (* e / antes de + e −) e associatividade à esquerda entre operadores de mesma precedência:</p>
-<p class="mono">a − b * (c + d) / e</p>
-<p>Qual é a notação pós-fixa correspondente?</p>`,
-    alternativas: [
-      '<code>a b − c d + * e /</code>',
-      '<code>a b c + d * e / −</code>',
-      '<code>− a / * b + c d e</code>',
-      '<code>a b c d + * e / −</code>',
-      '<code>a b c d + * − e /</code>'
-    ],
-    correta: 3,
-    comentarios: [
-      'Errada. Calcula a − b primeiro, como se a subtração tivesse precedência sobre * e /. Essa sequência corresponde a ((a − b) * (c + d)) / e.',
-      'Errada. Ignora os parênteses: soma b + c antes de multiplicar por d. Em (c + d), a soma é um operando inteiro do *.',
-      'Errada. Essa é a notação pré-fixa (pré-ordem: raiz, esquerda, direita). A pós-fixa põe cada operador depois dos seus operandos.',
-      'Correta. A árvore é a − ((b * (c + d)) / e): * e / associam à esquerda, então o * é feito antes do /, e o − fica na raiz. Pós-ordem: a, depois a subárvore direita (b c d + *, depois e /) e, por fim, o −.',
-      'Errada. Faz a subtração antes da divisão: corresponde a (a − b * (c + d)) / e. O / tem precedência sobre o −.'
-    ],
-    comentario: 'Monte a AST respeitando precedência e associatividade (o operador calculado por último fica na raiz) e percorra em pós-ordem: esquerda, direita, raiz.' },
-
-  { id: 'prog-e24', semana: 6, topico: 'Construção da AST', dificuldade: 'difícil', formato: 'codigo',
-    enunciado: `<p>O parser abaixo constrói a AST de expressões com subtração (<code>-</code>) e potência (<code>^</code>). <code>comparar</code> consome o token esperado e o devolve; <code>NoInterno(op, esq=…, dir=…)</code> cria um nó de operador e <code>NoFolha</code>, uma folha.</p>
-<pre><code>def expr():
-    esq = term()
-    return expr2(esq)
-
-def expr2(esq):
-    if tokenCorrente.tipo == 'OPSUB':
-        comparar('OPSUB')
-        dir = term()
-        no = NoInterno('-', esq=esq, dir=dir)
-        return expr2(no)
-    return esq
-
-def term():
-    esq = factor()
-    if tokenCorrente.tipo == 'OPPOW':
-        comparar('OPPOW')
-        dir = term()
-        return NoInterno('^', esq=esq, dir=dir)
-    return esq
-
-def factor():
-    t = comparar('NUM')
-    return NoFolha('num', t.valor)</code></pre>
-<p>Para a entrada <code>2 ^ 3 ^ 2 - 10 - 2</code>, qual é o percurso em pós-ordem da AST construída e o valor da expressão que ela representa?</p>`,
-    alternativas: [
-      '<code>2 3 ^ 2 ^ 10 - 2 -</code>; valor 52.',
-      '<code>2 3 2 ^ ^ 10 2 - -</code>; valor 504.',
-      '<code>2 3 ^ 2 ^ 10 2 - -</code>; valor 56.',
-      '<code>2 ^ 3 ^ 2 - 10 - 2</code>; valor 500.',
-      '<code>2 3 2 ^ ^ 10 - 2 -</code>; valor 500.'
-    ],
-    correta: 4,
-    comentarios: [
-      'Errada. Trata a potência como associativa à esquerda, (2³)² = 64. Mas term() chama term() para o operando da direita, então 3 ^ 2 vira a subárvore direita: 2^(3^2) = 2⁹ = 512.',
-      'Errada. A potência está certa, mas a subtração não: expr2 passa o nó já pronto como esq da próxima operação, o que dá (512 − 10) − 2, e não 512 − (10 − 2).',
-      'Errada. Erra as duas associatividades: potência à esquerda e subtração à direita, dando 64 − (10 − 2) = 56.',
-      'Errada. Essa sequência é o percurso em-ordem, que repete a expressão sem parênteses e perde o agrupamento. A pós-ordem põe cada operador depois dos operandos.',
-      'Correta. term() analisa 2 ^ 3 ^ 2 como 2 ^ (3 ^ 2) (recursão no operando direito ⇒ associativa à direita) = 512. expr2 acumula: (512 − 10) = 502, depois 502 − 2 = 500 (acumulador ⇒ associativa à esquerda). Pós-ordem: 2 3 2 ^ ^ 10 - 2 -.'
-    ],
-    comentario: 'Passar o nó pronto adiante (expr2(no)) faz a árvore crescer para a esquerda: associatividade à esquerda. Chamar recursivamente para o operando da direita (dir = term()) faz crescer para a direita: associatividade à direita.' }
-);
-
 window.DATA.programacao.questoes.push(
-  { id: 'prog-e25', semana: 6, topico: 'AST e percursos', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Num compilador, o analisador sintático entrega às etapas seguintes uma árvore sintática abstrata (AST). Para a expressão <code>(2 + 3) * 4</code>, a AST tem raiz <code>*</code>, com filho esquerdo <code>+</code> (cujos filhos são 2 e 3) e filho direito 4. Avalie as afirmações.</p>
-<p>I. O percurso em pré-ordem dessa AST produz a notação polonesa reversa <code>2 3 + 4 *</code>.</p>
-<p>II. O percurso em-ordem dessa AST produz <code>2 + 3 * 4</code>, que, lida sem parênteses, representa outra expressão.</p>
-<p>III. A árvore sintática (de derivação) e a AST de uma mesma expressão têm o mesmo número de nós, pois representam a mesma cadeia.</p>
-<p>IV. As folhas da AST guardam, além do valor, a linha do token de origem, que a análise semântica usa nas mensagens de erro.</p>
+  { id: 'prog-p25', semana: 6, topico: 'AST e percursos', dificuldade: 'fácil', formato: 'afirmativas',
+    enunciado: `<p>Uma equipe que desenvolve um interpretador de fórmulas para planilhas decidiu que o parser devolverá uma <b>árvore sintática abstrata (AST)</b> em vez da árvore sintática completa. Durante a revisão do projeto, foram feitas as afirmações a seguir.</p>
+<p>I. A AST não precisa de nós para os parênteses, pois a forma da árvore já registra o agrupamento.</p>
+<p>II. Na AST de uma expressão, os nós internos são operadores e as folhas são valores.</p>
+<p>III. Na AST de <code>2 + 3 * 4</code>, a raiz é o operador <code>*</code>, pois ele é calculado primeiro.</p>
 <p>É correto o que se afirma em</p>`,
-    alternativas: ['I e II, apenas.', 'II e IV, apenas.', 'I, II e IV, apenas.', 'II, III e IV, apenas.', 'III e IV, apenas.'],
-    correta: 1,
-    comentarios: [
-      'Errada. I está errada: pré-ordem visita a raiz primeiro e dá * + 2 3 4. A polonesa reversa vem da pós-ordem. Além disso, IV, que está certa, ficou de fora.',
-      'Correta. II: em-ordem (esquerda, raiz, direita) dá 2 + 3 * 4 e perde o agrupamento, que pela precedência usual vale 14, não 20. IV: o NoFolha guarda valor e linha justamente para o semântico apontar onde está o erro. I confunde pré-ordem com pós-ordem e III ignora que a AST é enxuta.',
-      'Errada. Inclui I. A pós-ordem (esquerda, direita, raiz) é que gera 2 3 + 4 *; a pré-ordem gera * + 2 3 4.',
-      'Errada. Inclui III. A árvore de derivação tem nós para as variáveis de passagem (EXPR, TERM, FACTOR) e para os parênteses; a AST descarta tudo isso, então tem menos nós.',
-      'Errada. III está errada, e II, que está certa, ficou de fora.'
-    ],
-    comentario: 'Pré-ordem: raiz, esquerda, direita. Em-ordem: esquerda, raiz, direita (perde parênteses). Pós-ordem: esquerda, direita, raiz (gera a polonesa reversa). A AST é menor que a árvore de derivação, mas guarda o que as próximas etapas precisam, como a linha.' },
-
-  { id: 'prog-e26', semana: 6, topico: 'AST e percursos', dificuldade: 'fácil', formato: 'assercao-razao',
-    enunciado: `<p>Um compilador de uma linguagem de planilhas recebe a fórmula <code>(2 + 3) * 4</code>. O analisador sintático constrói a AST, que será usada pelo gerador de código. A equipe discute se é preciso criar nós para os parênteses. Avalie as asserções.</p>
-<p>I. A AST dessa expressão não precisa guardar os parênteses.</p>
-<p>PORQUE</p>
-<p>II. Nessa AST, o nó <code>+</code> é filho do nó <code>*</code>, e essa posição já obriga a calcular a soma antes da multiplicação.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 0,
-    comentarios: [
-      'Correta. I é verdadeira: a AST guarda só o que importa para o significado. II é verdadeira e justifica I: para calcular o *, é preciso antes o valor dos filhos; como o + é filho do *, a soma é feita primeiro. A estrutura da árvore substitui os parênteses.',
-      'Errada. II é exatamente o motivo de I: a posição na árvore já codifica a ordem que os parênteses indicavam.',
-      'Errada. II é verdadeira. Numa AST de expressão, cada operador é pai dos seus operandos, e o + é operando esquerdo do *.',
-      'Errada. I é verdadeira. Os parênteses só existem no texto para forçar o agrupamento; depois que a árvore está montada, eles não acrescentam informação.',
-      'Errada. As duas asserções são verdadeiras.'
-    ],
-    comentario: 'Na AST, a precedência e o agrupamento estão na forma da árvore: o que está mais fundo é calculado antes. Por isso parênteses, ponto e vírgula e variáveis de passagem somem.' },
-
-  { id: 'prog-e27', semana: 5, topico: 'Parser descendente recursivo', dificuldade: 'média', formato: 'afirmativas',
-    enunciado: `<p>Um analisador sintático descendente recursivo trata a gramática abaixo, que descreve um bloco de atribuições. Ele tem um método por não terminal, um método <code>comparar(tipo)</code> que consome o token esperado ou lança erro, e um método <code>analisar()</code> que chama <code>bloco()</code>.</p>
-<pre><code>&lt;bloco&gt;           ::= ABREBLOCO &lt;lista_atribuicao&gt; FECHABLOCO
-&lt;lista_atribuicao&gt; ::= &lt;atribuicao&gt; &lt;lista_atribuicao&gt; | ε
-&lt;atribuicao&gt;       ::= ID ASSIGN (ID | INT) SEMICOLON</code></pre>
-<p>Avalie as afirmações sobre esse analisador.</p>
-<p>I. Quando o token corrente não é ID, o método <code>lista_atribuicao()</code> deve chamar <code>comparar('FECHABLOCO')</code> antes de retornar.</p>
-<p>II. Esse parser rejeita o programa <code>{ y = x; }</code> se <code>x</code> nunca recebeu valor antes.</p>
-<p>III. Se <code>analisar()</code> não chamar <code>comparar('EOF')</code> depois de <code>bloco()</code>, o parser aceitará programas com tokens sobrando depois do fechamento do bloco.</p>
-<p>IV. A pilha de chamadas de função faz, nesse parser, o papel da pilha de um autômato de pilha.</p>
-<p>É correto o que se afirma em</p>`,
-    alternativas: ['III, apenas.', 'I e II, apenas.', 'III e IV, apenas.', 'I, III e IV, apenas.', 'II, III e IV, apenas.'],
+    alternativas: [`I, apenas.`, `II e III, apenas.`, `I e II, apenas.`, `I, II e III.`],
     correta: 2,
     comentarios: [
-      'Errada. IV também está certa: cada chamada recursiva empilha um contexto que só é retomado quando a parte interna termina, como o AP faz com os símbolos.',
-      'Errada. I e II estão erradas. Quem consome FECHABLOCO é bloco(); e variável sem valor é erro semântico.',
-      'Correta. III: sem o comparar(\'EOF\') final, o parser para de ler assim que bloco() termina e não percebe o lixo depois. IV: a recursão usa a pilha de chamadas como memória, o que permite tratar linguagens livres de contexto. I e II estão erradas.',
-      'Errada. Inclui I. Na produção ε, lista_atribuicao só decide parar e retorna sem consumir nada; se consumisse FECHABLOCO, o comparar de bloco() falharia logo depois.',
-      'Errada. Inclui II. A sequência ABREBLOCO ID ASSIGN ID SEMICOLON FECHABLOCO segue a gramática; saber se x tem valor exige a tabela de símbolos, na análise semântica.'
-    ],
-    comentario: 'Produção ε no parser recursivo: a função testa o token corrente e, se ele não inicia a regra, apenas retorna. Quem consome o terminal seguinte é a função que chamou.' },
+      `Errada. I é verdadeira, mas II também: operadores ficam nos nós internos e números ou identificadores ficam nas folhas.`,
+      `Errada. III é falsa (a raiz é +) e I, que é verdadeira, ficou de fora.`,
+      `Correta. I e II descrevem a AST: só o que tem significado, com operadores acima dos operandos. III é falsa: o operador calculado primeiro fica mais fundo; a raiz é o +, calculado por último.`,
+      `Errada. III é falsa. O operador mais perto da raiz é o último a ser calculado; em 2 + 3 * 4 a raiz é +.`
+    ] },
 
-// ---------- Semana 7: análise semântica ----------
-  { id: 'prog-e28', semana: 7, topico: 'Etapas do compilador', dificuldade: 'fácil', formato: 'multipla',
-    enunciado: `<p>Uma DSL de rotinas tem palavras reservadas <code>rotina</code>, <code>passo</code> e <code>espera</code>; identificadores são sequências de letras; números são sequências de dígitos; os símbolos válidos são <code>{</code>, <code>}</code> e <code>;</code>. Cada passo segue a regra <code>passo ID espera NUM ;</code>, e o compilador consulta um cadastro com as peças do dispositivo (meia, calca, camisa, blusa). Considere quatro programas, cada um com um único erro:</p>
-<p>(1) <code>rotina vestir { passo meia espera 6#0; }</code></p>
-<p>(2) <code>rotina vestir { passo meia 60 espera; }</code></p>
-<p>(3) <code>rotina vestir { passo luva espera 60; }</code>, sendo que luva não está no cadastro.</p>
-<p>(4) Um arquivo com duas rotinas, ambas chamadas <code>vestir</code>, cada uma bem formada.</p>
-<p>Em qual etapa do compilador cada erro é detectado, na ordem (1), (2), (3), (4)?</p>`,
+  { id: 'prog-p26', semana: 6, topico: 'Construção da AST', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>O parser de uma calculadora científica usa a gramática abaixo e cria um nó de AST para cada operador:</p>
+<pre>EXPR   → EXPR + TERM | TERM
+TERM   → TERM * FACTOR | FACTOR
+FACTOR → num</pre>
+<p>Escrevendo cada nó como <code>operador(filho esquerdo, filho direito)</code>, qual AST o parser produz para a entrada <code>2 + 3 * 4 + 5</code>?</p>`,
     alternativas: [
-      'Léxica, sintática, semântica, semântica.',
-      'Léxica, sintática, sintática, semântica.',
-      'Sintática, sintática, semântica, semântica.',
-      'Léxica, léxica, semântica, sintática.',
-      'Léxica, sintática, semântica, sintática.'
+      `<code>+(2, +(*(3, 4), 5))</code>, pois a soma associa à direita e a multiplicação fica no meio da árvore.`,
+      `<code>+(+(2, *(3, 4)), 5)</code>, pois a multiplicação fica mais funda e as somas associam à esquerda.`,
+      `<code>+(*(+(2, 3), 4), 5)</code>, pois os operadores são agrupados na ordem em que aparecem.`,
+      `<code>*(+(2, 3), +(4, 5))</code>, pois a multiplicação é o operador central e vira a raiz.`
+    ],
+    correta: 1,
+    comentarios: [
+      `Errada. O valor seria o mesmo, mas a regra EXPR → EXPR + TERM é recursiva à esquerda: a primeira soma fica no filho esquerdo da segunda.`,
+      `Correta. TERM é chamado mais fundo, então 3 * 4 vira um nó só. Depois, EXPR + TERM acumula à esquerda: (2 + 3*4) + 5. Resultado: 19.`,
+      `Errada. Agrupar na ordem de leitura ignora a precedência: daria (2 + 3) * 4 + 5 = 25.`,
+      `Errada. Isso corresponde a (2 + 3) * (4 + 5) = 45. O operador de maior precedência fica longe da raiz, não nela.`
+    ] },
+
+  { id: 'prog-p27', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>Uma calculadora de bolso trabalha com <b>notação polonesa reversa</b>, avaliada com uma pilha. O compilador da calculadora recebe <code>(8 - 2) * 3</code>, monta a AST <code>*(-(8, 2), 3)</code> e gera a saída percorrendo a árvore em <b>pós-ordem</b> (filho esquerdo, filho direito, nó).</p>
+<p>Qual é a sequência gerada e o valor obtido ao avaliá-la?</p>`,
+    alternativas: [
+      `<code>* - 8 2 3</code>, com valor 18, pois a pós-ordem visita o nó antes dos seus dois filhos.`,
+      `<code>8 - 2 * 3</code>, com valor 2, pois a pós-ordem visita o nó entre os seus dois filhos.`,
+      `<code>8 2 3 - *</code>, com valor −8, pois os operadores vão ao final na ordem inversa da leitura.`,
+      `<code>8 2 - 3 *</code>, com valor 18, pois cada operador aparece logo depois dos seus dois operandos.`
+    ],
+    correta: 3,
+    comentarios: [
+      `Errada. Nó antes dos filhos é pré-ordem (notação prefixa), não pós-ordem.`,
+      `Errada. Nó entre os filhos é o percurso em ordem, que devolve a expressão infixa sem os parênteses e perde o agrupamento.`,
+      `Errada. Essa sequência calcula 2 − 3 = −1 e depois 8 × (−1) = −8: é a expressão 8 * (2 − 3), outra árvore.`,
+      `Correta. Pós-ordem: 8, 2, −, 3, *. Na pilha: empilha 8 e 2; o − desempilha os dois e empilha 6; empilha 3; o * dá 18.`
+    ] },
+
+  { id: 'prog-p28', semana: 6, topico: 'Ambiguidade e precedência', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>O interpretador de uma startup de finanças calcula <code>10 - 4 - 3</code> e devolve <b>9</b>, quando o esperado é <b>3</b>. A função do parser para a subtração lê o primeiro operando, e, ao encontrar <code>-</code>, <b>chama a si mesma para analisar todo o restante</b> da expressão antes de montar o nó. A potência (<code>2 ^ 3 ^ 2</code>), feita do mesmo jeito, dá o resultado esperado, <b>512</b>.</p>
+<p>Qual é o diagnóstico correto e a correção adequada?</p>`,
+    alternativas: [
+      `A subtração está associando à direita, como 10 − (4 − 3); a função deve acumular o nó em um laço, usando o nó já montado como filho esquerdo.`,
+      `A subtração está com precedência menor que a da potência; a função da subtração deve ser chamada mais fundo na gramática do que a função da potência.`,
+      `A subtração está associando à esquerda, como (10 − 4) − 3; a função deve recursar antes de montar o nó, como é feito na potência.`,
+      `O analisador léxico está lendo <code>- 3</code> como um número negativo; os tokens de sinal e de subtração devem ser separados.`
     ],
     correta: 0,
     comentarios: [
-      'Correta. (1): # não pertence a nenhum padrão de token, erro léxico. (2): todos os tokens são válidos, mas a ordem NUM ESPERA viola a regra do passo, erro sintático. (3): luva é um ID válido na posição certa; só a consulta ao cadastro revela o problema, erro semântico. (4): nome repetido é verificação de unicidade, que exige comparar com uma declaração anterior, erro semântico.',
-      'Errada. Em (3), a sequência PASSO ID ESPERA NUM PONTOVIRGULA está correta para a gramática. Saber se a peça existe depende de informação externa à sintaxe.',
-      'Errada. Em (1), o caractere # não forma lexema válido, então o léxico para antes de o parser ver qualquer coisa.',
-      'Errada. Em (2), cada lexema é válido (passo, meia, 60, espera, ;); o problema é a ordem, que é assunto do sintático. Em (4), cada rotina é bem formada: a repetição do nome é semântica.',
-      'Errada. Em (4), cada rotina segue a gramática. Detectar que o nome já foi usado exige lembrar declarações anteriores (tabela de símbolos), o que a gramática livre de contexto não expressa.'
-    ],
-    comentario: 'Léxico: caracteres e lexemas válidos. Sintático: ordem dos tokens segundo a gramática. Semântico: tudo o que depende de informação de outro ponto do programa ou de fora dele (declarações, tipos, unicidade, cadastros).' }
+      `Correta. Recursar antes de montar associa à direita: 10 − (4 − 3) = 9. Serve para a potência (2 ^ (3 ^ 2) = 512), não para a subtração. Acumulando em laço, monta-se (10 − 4) − 3 = 3.`,
+      `Errada. A expressão só tem subtrações; precedência entre operadores diferentes não entra no cálculo. O defeito é de associatividade.`,
+      `Errada. Está invertido: (10 − 4) − 3 daria 3, que é o resultado esperado, e a função já recursa antes de montar.`,
+      `Errada. Com − 3 lido como número, faltaria um operador entre 4 e −3 e haveria erro sintático, não o valor 9.`
+    ] }
 );
 
+// ---------- Semana 7: análise semântica ----------
 window.DATA.programacao.questoes.push(
-  { id: 'prog-e29', semana: 7, topico: 'Análise semântica', dificuldade: 'média', formato: 'assercao-razao',
-    enunciado: `<p>O compilador de uma DSL de rotinas recebeu um arquivo com duas rotinas chamadas <code>vestir</code>. Cada rotina, isoladamente, está bem formada, e o arquivo passou sem erros pelas análises léxica e sintática. Avalie as asserções.</p>
-<p>I. Declarar duas vezes a mesma rotina no mesmo escopo é um erro que deve ser apontado pela análise semântica (verificação de unicidade).</p>
-<p>PORQUE</p>
-<p>II. O analisador semântico percorre a árvore sintática abstrata (AST), e não a lista de tokens.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
+  { id: 'prog-p29', semana: 7, topico: 'Análise semântica', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Em uma linguagem que <b>exige declaração</b> de variáveis antes do uso, um estudante compilou o programa abaixo. A variável <code>y</code> <b>não foi declarada</b> em nenhum ponto.</p>
+<pre>inteiro x;
+x = y + 1;</pre>
+<p>Em qual etapa do compilador o erro é detectado e por quê?</p>`,
+    alternativas: [
+      `Na análise léxica, pois <code>y</code> não casa com o padrão de nenhum token conhecido pela linguagem.`,
+      `Na análise semântica, pois tokens e estrutura estão corretos e só a tabela de símbolos mostra que <code>y</code> não existe.`,
+      `Na análise sintática, pois a gramática da linguagem lista os nomes das variáveis que cada programa pode utilizar.`,
+      `Na geração de código, pois só ao reservar memória o compilador percebe que falta um endereço para <code>y</code>.`
+    ],
     correta: 1,
     comentarios: [
-      'Errada. As duas são verdadeiras, mas II só diz qual estrutura o semântico percorre. O motivo de I é outro: detectar a repetição exige comparar um nome com uma declaração feita em outro ponto do programa, o que uma gramática livre de contexto não expressa.',
-      'Correta. I é verdadeira: unicidade é uma das verificações semânticas, feita com a tabela de símbolos (ao declarar vestir pela segunda vez, o nome já está lá). II também é verdadeira, mas não justifica I: percorrer a AST não explica por que esse erro escapa da sintaxe.',
-      'Errada. II é verdadeira: o semântico recebe a árvore produzida pelo sintático e a percorre com métodos visitantes.',
-      'Errada. I é verdadeira. Como cada rotina é bem formada, a gramática aceita o arquivo; só a comparação com a declaração anterior revela o erro.',
-      'Errada. As duas asserções são verdadeiras.'
-    ],
-    comentario: 'O semântico trata do que depende de contexto: declaração prévia, tipos, unicidade, inicialização. A ferramenta é a tabela de símbolos, preenchida e consultada enquanto a AST é percorrida.' },
+      `Errada. y é um identificador perfeitamente válido para o léxico, que olha cada lexema isolado.`,
+      `Correta. Saber se y foi declarada depende de outro ponto do programa. O semântico percorre a AST, registra as declarações na tabela de símbolos e acusa o uso de um nome ausente.`,
+      `Errada. x = y + 1; segue a gramática de uma atribuição. Uma gramática livre de contexto não consegue ligar uso e declaração.`,
+      `Errada. A geração de código só acontece depois que o programa passou pelas verificações do frontend.`
+    ] },
 
-  { id: 'prog-e30', semana: 7, topico: 'Tradução dirigida por sintaxe', dificuldade: 'difícil', formato: 'afirmativas',
-    enunciado: `<p>Um compilador usa uma definição dirigida por sintaxe, em que cada símbolo da gramática carrega atributos e cada regra calcula esses atributos:</p>
-<div class="tabela-rolavel"><table><tr><th>Produção</th><th>Regra semântica</th></tr>
-<tr><td>E → E₁ + T</td><td>E.val = E₁.val + T.val</td></tr>
-<tr><td>E → T</td><td>E.val = T.val</td></tr>
-<tr><td>T → T₁ * F</td><td>T.val = T₁.val × F.val</td></tr>
-<tr><td>T → F</td><td>T.val = F.val</td></tr>
-<tr><td>F → num</td><td>F.val = valor do token num</td></tr>
-<tr><td>D → Tipo L</td><td>L.tipo = Tipo.tipo</td></tr>
-<tr><td>L → L₁ , id</td><td>L₁.tipo = L.tipo; registra id com L.tipo na tabela de símbolos</td></tr>
-<tr><td>L → id</td><td>registra id com L.tipo na tabela de símbolos</td></tr></table></div>
-<p>Avalie as afirmações.</p>
-<p>I. Para a entrada <code>3 * 5 + 4</code>, o atributo val da raiz vale 19, e val é um atributo sintetizado, pois é calculado a partir dos filhos.</p>
-<p>II. Atributos herdados podem ser calculados em um único percurso em pós-ordem, visitando todos os filhos antes do pai.</p>
-<p>III. Na regra D → Tipo L, o atributo tipo de L é herdado, pois vem de um irmão à esquerda.</p>
-<p>IV. Ao verificar o tipo de <code>a + b</code>, o analisador pode fixar o tipo do resultado antes de visitar <code>a</code> e <code>b</code>, pois o operador + já determina esse tipo.</p>
+  { id: 'prog-p30', semana: 7, topico: 'Análise semântica', dificuldade: 'média', formato: 'afirmativas',
+    enunciado: `<p>Uma equipe está implementando o analisador semântico de uma linguagem com <b>verificação estática</b> de tipos. Para alinhar o projeto, os integrantes registraram as afirmações a seguir.</p>
+<p>I. A tabela de símbolos guarda um registro para <b>cada ocorrência</b> de um identificador no programa.</p>
+<p>II. Com verificação estática, somar um número com um valor lógico é acusado <b>em compilação</b>, antes de o programa rodar.</p>
+<p>III. Um <code>break</code> fora de laço é um erro <b>semântico</b>: a frase é aceita pela gramática, mas não faz sentido naquele ponto.</p>
 <p>É correto o que se afirma em</p>`,
-    alternativas: ['I, apenas.', 'I e III, apenas.', 'II e III, apenas.', 'I, III e IV, apenas.', 'I, II e IV, apenas.'],
-    correta: 1,
+    alternativas: [`I e II, apenas.`, `III, apenas.`, `II e III, apenas.`, `I, II e III.`],
+    correta: 2,
     comentarios: [
-      'Errada. III também está certa: L.tipo é calculado a partir de Tipo, irmão à esquerda de L. A informação desce e anda para o lado, característica de atributo herdado.',
-      'Correta. I: as folhas dão 3, 5 e 4; T.val = 3 × 5 = 15 sobe para E₁, e a raiz faz 15 + 4 = 19. Como val só depende dos filhos, é sintetizado. III: L.tipo vem do irmão Tipo, então é herdado. II e IV estão erradas.',
-      'Errada. II está errada: um atributo herdado depende do pai ou dos irmãos e precisa estar pronto antes de visitar o filho, o que não acontece se o pai só é tratado depois dos filhos. Além disso, I, que está certa, ficou de fora.',
-      'Errada. Inclui IV. O tipo de a + b depende dos tipos de a e b (num + num dá num; num + logico é erro), então a verificação é em pós-ordem: filhos primeiro.',
-      'Errada. II e IV estão erradas, e III, que está certa, ficou de fora.'
+      `Errada. I é falsa: a tabela tem um registro por identificador declarado (nome, tipo, escopo), consultado a cada ocorrência.`,
+      `Errada. III é verdadeira, mas II também: estática quer dizer verificada em compilação, como em C e Java.`,
+      `Correta. II descreve a verificação estática (a dinâmica só acusaria em execução, como em Python). III é um dos erros semânticos clássicos. I confunde registro por identificador com registro por ocorrência.`,
+      `Errada. I é falsa. Se x aparece dez vezes, a tabela continua com um único registro de x.`
+    ] },
+
+  { id: 'prog-p31', semana: 7, topico: 'Tradução dirigida por sintaxe', dificuldade: 'difícil', formato: 'multipla',
+    enunciado: `<p>Em um compilador didático, a equipe anota os nós da árvore com atributos. Há dois casos em discussão:</p>
+<ul><li><b>Caso 1</b>: o tipo do nó <code>a + b</code> é calculado a partir dos tipos dos nós <code>a</code> e <code>b</code>.</li>
+<li><b>Caso 2</b>: na declaração <code>inteiro a, b</code>, o tipo <code>inteiro</code> é repassado para a lista de nomes, que fica ao lado dele na árvore.</li></ul>
+<p>Com base na tradução dirigida por sintaxe, assinale a opção que classifica corretamente os atributos.</p>`,
+    alternativas: [
+      `Os dois casos usam atributo sintetizado, pois toda informação de tipo é calculada das folhas em direção à raiz da árvore.`,
+      `O caso 1 usa atributo herdado, pois o nó recebe os tipos dos filhos; o caso 2 usa sintetizado, pois o tipo é produzido pela declaração.`,
+      `Os dois casos usam atributo herdado, pois em ambos o valor do atributo vem de outro nó da árvore, e não do próprio nó.`,
+      `O caso 1 usa atributo sintetizado, pois o valor sobe dos filhos; o caso 2 usa herdado, pois o valor vem do nó irmão ou do pai.`
     ],
-    comentario: 'Sintetizado sobe (dos filhos para o pai) e é avaliado em pós-ordem. Herdado desce ou anda para o lado (do pai e dos irmãos à esquerda para o filho) e precisa ser calculado antes de visitar o filho.' },
+    correta: 3,
+    comentarios: [
+      `Errada. No caso 2 o tipo não sobe das folhas: ele sai de um nó (inteiro) e é levado para os nós vizinhos da lista.`,
+      `Errada. Está invertido. Receber dos filhos é a definição de sintetizado; receber do pai ou do irmão é herdado.`,
+      `Errada. Todo atributo calculado depende de outros nós. O que distingue é a direção: dos filhos (sintetizado) ou do pai/irmão (herdado).`,
+      `Correta. Verificação de tipos de expressões é sintetizada (num + num dá num). Distribuir o tipo de uma declaração pelos nomes é o exemplo típico de atributo herdado.`
+    ] }
+);
 
 // ---------- Semana 8: geração de código ----------
-  { id: 'prog-e31', semana: 8, topico: 'Código de três endereços', dificuldade: 'média', formato: 'multipla',
-    enunciado: `<p>Um transpilador gera Python a partir de uma linguagem de projeto. Para expressões, o gerador percorre a AST em pós-ordem e emite código de três endereços: cada nó de operador vira uma instrução <code>tN = x op y</code>, com um temporário novo. Os temporários são numerados na ordem em que são criados (t1, t2, …), e a precedência e a associatividade são as usuais (* e / antes de + e −, à esquerda).</p>
-<p class="mono">y = (a + b) * (a - c) / 2;</p>
-<p>Qual é o código gerado?</p>`,
+window.DATA.programacao.questoes.push(
+  { id: 'prog-p32', semana: 8, topico: 'Tradutor, compilador e transpilador', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma startup escreve seu sistema web em uma linguagem de alto nível com tipos. Antes da publicação, uma ferramenta lê esse código e produz <b>código-fonte em outra linguagem de alto nível</b>, que é a que os navegadores executam. A saída continua legível por pessoas e <b>não é código de máquina</b>.</p>
+<p>Como essa ferramenta é classificada?</p>`,
     alternativas: [
-      '<code>t1 = a + b</code>; <code>t2 = t1 * a</code>; <code>t3 = t2 - c</code>; <code>t4 = t3 / 2</code>; <code>y = t4</code>',
-      '<code>t1 = a + b</code>; <code>t2 = a - c</code>; <code>t3 = t1 * t2 / 2</code>; <code>y = t3</code>',
-      '<code>t1 = a - c</code>; <code>t2 = t1 / 2</code>; <code>t3 = a + b</code>; <code>t4 = t3 * t2</code>; <code>y = t4</code>',
-      '<code>t1 = a + b</code>; <code>t2 = a - c</code>; <code>t3 = t1 * t2</code>; <code>t4 = t3 / 2</code>; <code>y = t4</code>',
-      '<code>t1 = a - c</code>; <code>t2 = a + b</code>; <code>t3 = t2 * t1</code>; <code>t4 = t3 / 2</code>; <code>y = t4</code>'
+      `Transpilador, pois traduz de uma linguagem de alto nível para outra linguagem de alto nível (fonte para fonte).`,
+      `Compilador tradicional, pois toda ferramenta que traduz programas gera código de máquina para um processador.`,
+      `Analisador léxico, pois a ferramenta apenas separa o texto do programa em tokens e os entrega ao navegador.`,
+      `Interpretador, pois a ferramenta executa o programa linha a linha no momento em que o usuário abre a página.`
     ],
-    correta: 3,
+    correta: 0,
     comentarios: [
-      'Errada. Ignora os parênteses de (a - c): multiplica t1 por a e só depois subtrai c, calculando ((a + b) * a − c) / 2.',
-      'Errada. t3 = t1 * t2 / 2 tem dois operadores e quatro endereços. No código de três endereços cada instrução tem no máximo um operador binário.',
-      'Errada. Faz a divisão antes da multiplicação, como se * e / associassem à direita: (a + b) * ((a − c) / 2). Com * e / à esquerda, a árvore é ((a + b) * (a − c)) / 2.',
-      'Correta. AST: / na raiz, com filho esquerdo * (filhos a + b e a − c) e filho direito 2. Pós-ordem: a b + a c − * 2 /. Cada operador, na ordem da pós-ordem, gera uma instrução: +, −, *, /. Quatro operadores, quatro temporários.',
-      'Errada. Visita a subárvore direita antes da esquerda. A pós-ordem é esquerda, direita, raiz: (a + b) gera o primeiro temporário.'
-    ],
-    comentario: 'Código de três endereços sai da pós-ordem da AST: cada nó de operador gera uma instrução e um temporário, e o pai usa os temporários dos filhos. Número de temporários = número de operadores binários.' },
+      `Correta. Tradutor é o termo geral. Compilador costuma gerar código de máquina ou intermediário; transpilador (source-to-source) gera outra linguagem de alto nível.`,
+      `Errada. O enunciado diz que a saída não é código de máquina, e nem todo tradutor gera código de máquina.`,
+      `Errada. O léxico é só a primeira etapa de um tradutor; aqui há tradução completa do programa.`,
+      `Errada. A ferramenta não executa nada: ela produz outro programa, que será executado depois pelo navegador.`
+    ] },
 
-  { id: 'prog-e32', semana: 8, topico: 'Código de três endereços', dificuldade: 'fácil', formato: 'assercao-razao',
-    enunciado: `<p>Um transpilador traduz uma DSL para Python. Seu gerador percorre a AST de cada expressão em pós-ordem e emite código de três endereços, sem nenhuma otimização (expressões repetidas não são reaproveitadas). Para a atribuição abaixo, a equipe discute quantos temporários serão criados.</p>
-<p class="mono">x = (b + c) * (b + c);</p>
-<p>I. O código gerado para essa atribuição usa exatamente 2 temporários.</p>
-<p>PORQUE</p>
-<p>II. Nesse gerador, cada nó de operador binário da AST gera exatamente uma instrução e um temporário novo.</p>
-<p>A respeito dessas asserções, assinale a opção correta.</p>`,
-    correta: 3,
-    comentarios: [
-      'Errada. I é falsa, então não há justificativa a avaliar.',
-      'Errada. I é falsa: são 3 temporários.',
-      'Errada. A situação é a inversa: I é falsa e II é verdadeira.',
-      'Correta. I é falsa: a AST tem três operadores (os dois + e o *), e sem otimização cada um vira uma instrução: t1 = b + c, t2 = b + c, t3 = t1 * t2, x = t3. II é verdadeira: o visitante de expressão cria um temporário por nó de operador e devolve esse temporário ao pai. Reaproveitar t1 seria uma otimização, que este gerador não faz.',
-      'Errada. II é verdadeira. É ela que permite contar os temporários: 3 operadores, 3 temporários.'
+  { id: 'prog-p33', semana: 8, topico: 'Código de três endereços', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>O gerador de código de um compilador percorre a AST em pós-ordem e emite <b>código de três endereços</b>: cada instrução tem no máximo um operador, e cada operador binário recebe um <b>temporário novo</b>. A instrução a traduzir, com a precedência usual, é:</p>
+<pre>x = a + b * c - d</pre>
+<p>Qual sequência o gerador produz?</p>`,
+    alternativas: [
+      `<pre>t1 = a + b
+t2 = t1 * c
+t3 = t2 - d
+x = t3</pre>`,
+      `<pre>t1 = b * c
+t2 = t1 - d
+t3 = a + t2
+x = t3</pre>`,
+      `<pre>t1 = b * c
+t2 = a + t1
+t3 = t2 - d
+x = t3</pre>`,
+      `<pre>t1 = b * c
+t2 = a + t1 - d
+x = t2</pre>`
     ],
-    comentario: 'Sem otimização, número de temporários = número de operadores binários na AST, mesmo que duas subexpressões sejam iguais. Eliminar a subexpressão comum (calcular b + c uma vez só) é tarefa de otimização.' }
+    correta: 2,
+    comentarios: [
+      `Errada. Calcula na ordem de leitura e ignora a precedência: equivale a ((a + b) * c) − d.`,
+      `Errada. Aqui a soma e a subtração foram associadas à direita: a + ((b * c) − d). O valor coincide neste caso, mas a AST é (a + b*c) − d, e a pós-ordem emite a soma antes da subtração.`,
+      `Correta. A AST é −(+(a, *(b, c)), d). Em pós-ordem: primeiro b * c, depois a soma, depois a subtração. Três operadores binários, três temporários.`,
+      `Errada. A segunda instrução tem dois operadores e quatro operandos; código de três endereços admite só um operador por instrução.`
+    ] }
 );
