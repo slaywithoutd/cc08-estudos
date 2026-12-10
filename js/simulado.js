@@ -58,12 +58,12 @@
     const total = U.todasQuestoes().length;
     el.innerHTML = `<div class="migalha"><a href="#/">Início</a> › Simulado</div>
       <h1>Simulado da prova</h1>
-      <p class="muted">Objetivas de todas as matérias, sorteadas na proporção do peso de cada uma (Computação e Matemática pesam mais), mais uma discursiva de Matemática e uma integradora de Computação. As respostas só são corrigidas quando você entregar.</p>
+      <p class="muted">No formato da prova do Inteli: <strong>20 objetivas</strong> de 4 alternativas (3 pontos cada) e <strong>2 discursivas</strong> (20 pontos cada), em 3 horas e sem calculadora. As objetivas são sorteadas na proporção do peso de cada matéria (Computação e Matemática pesam mais). As respostas só são corrigidas quando você entregar.</p>
       ${total ? '' : '<p class="aviso">Ainda não há questões cadastradas.</p>'}
       <div class="card">
         <div class="filtros">
           <div class="campo"><label for="sim-n">Questões objetivas</label>
-            <select id="sim-n">${[10, 20, 30, 40].filter((x) => x <= Math.max(10, total)).map((x) => `<option ${x === 30 ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+            <select id="sim-n">${[10, 20, 30, 40].filter((x) => x <= Math.max(10, total)).map((x) => `<option ${x === 20 ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
           <div class="campo"><label for="sim-t">Cronômetro</label>
             <select id="sim-t"><option value="0">Sem tempo</option><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180" selected>3 h</option><option value="240">4 h</option></select></div>
           <label class="linha" style="font-weight:400"><input type="checkbox" id="sim-d" checked> Incluir as 2 discursivas</label>

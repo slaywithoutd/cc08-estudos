@@ -1,5 +1,7 @@
 // data/aulas/arquitetura.js — carregado depois de data/arquitetura.js
 // Aulas em formato de revisão (fichas por tema, sem animação), resumo rápido e glossário.
+window.DATA = window.DATA || {};
+window.DATA.arquitetura = window.DATA.arquitetura || {};
 window.DATA.arquitetura.aulas = [];
 
 // ================================================================
@@ -7,120 +9,104 @@ window.DATA.arquitetura.aulas = [];
 // ================================================================
 window.DATA.arquitetura.aulas.push({
   semana: 2,
-  titulo: 'Fundamentos, desempenho, memória, pipelines e paralelismo',
+  titulo: "Fundamentos, desempenho, memória, pipelines e paralelismo",
   resumo: {
     "pontos": [
-      "A <b>ISA</b> é o contrato entre software e hardware; a organização (microarquitetura) é como cada chip a implementa.",
-      "Von Neumann: instruções e dados na mesma memória (flexível, gargalo). Harvard: memórias separadas. Chips reais usam Harvard modificada (L1 separadas).",
-      "<b>Tempo = IC × CPI / f</b>. Clock sozinho não decide: outra ISA muda IC e CPI.",
-      "<b>Amdahl</b>: speedup = 1 / ((1 − F) + F/S); o teto é 1 / (1 − F). F é fração do <i>tempo</i>.",
-      "<b>AMAT</b> = acerto + taxa de falta × penalidade. Cache: tag | índice | deslocamento; faltas compulsória, de capacidade e de conflito.",
-      "Pipeline de k estágios: k + (N − 1) ciclos. Aumenta a vazão, não encurta a instrução. Load-use custa 1 bolha mesmo com adiantamento.",
-      "Só RAW obriga a esperar; WAR e WAW somem com renomeação. CPI = 1 + f<sub>desvio</sub> × taxa de erro × penalidade.",
-      "Superescalar + fora de ordem + ROB + especulação (Spectre). SMT mistura threads no mesmo ciclo. Flynn: GPU = SIMD, multicore = MIMD."
+      "Von Neumann: programa e dados na mesma memória (gargalo de Von Neumann). Harvard: memórias separadas.",
+      "<b>ISA</b> é o conjunto de instruções que o software enxerga; a organização é como o chip as executa.",
+      "<b>Tempo = IC × CPI / f</b>. Clock maior não garante menos tempo.",
+      "<b>Amdahl</b>: S = 1 / ((1 − F) + F/s); o ganho máximo é 1 / (1 − F). F é fração do tempo.",
+      "SRAM: cache, rápida, volátil. DRAM: memória principal, volátil. Flash: não volátil, escrita lenta, desgasta.",
+      "<b>AMAT</b> = acerto + taxa de falta × penalidade. Endereço na cache: tag | índice | deslocamento.",
+      "Pipeline: k + (N − 1) ciclos; aumenta a vazão, não acelera cada instrução. Só a dependência RAW obriga a esperar."
     ],
-    "chave": "Desempenho se compara pelo tempo de execução (IC × CPI / f), e o ganho de qualquer melhoria é limitado pela parte que não melhorou (Amdahl).",
-    "pegadinha": "Usar a taxa de acerto no lugar da taxa de erro (CPI de desvio) ou esquecer o tempo de acerto no AMAT."
+    "chave": "Desempenho se mede pelo tempo de execução, e o ganho de uma melhoria é limitado pela parte que não melhorou (Amdahl).",
+    "pegadinha": "Usar a taxa de acerto no lugar da taxa de erro no CPI de desvio, ou esquecer o tempo de acerto no AMAT."
   },
   slides: [
-      { titulo: 'Base: portas, Von Neumann × Harvard, ISA e tradução',
+      { titulo: 'Von Neumann × Harvard, ISA e RISC × CISC',
         html: `<div class="grid g2">
-  <div class="card"><span class="lbl">Portas e arquiteturas</span><ul>
-  <li><b>NAND</b> (e NOR) é universal: sozinha monta qualquer porta. NOT A = NAND(A, A).</li>
-  <li><b>Von Neumann</b>: instruções e dados na mesma memória → gargalo de Von Neumann.</li>
-  <li><b>Harvard</b>: memórias separadas (o AVR do Uno só executa da flash).</li>
-  <li>Hoje: <b>Harvard modificada</b>: L1i e L1d separadas; L2, L3 e DRAM unificadas.</li></ul></div>
+  <div class="card"><span class="lbl">Von Neumann × Harvard</span><ul>
+  <li><b>Von Neumann</b>: programa e dados na mesma memória e no mesmo barramento. Uma busca por vez: é o gargalo de Von Neumann.</li>
+  <li><b>Harvard</b>: memória de instruções separada da de dados. Busca os dois ao mesmo tempo.</li>
+  <li>Hoje: Harvard só no primeiro nível de cache; o resto é unificado.</li></ul></div>
   <div class="card"><span class="lbl">ISA × organização</span><ul>
-  <li><b>ISA</b>: contrato software/hardware (instruções, registradores, endereçamento).</li>
-  <li><b>Organização</b> (microarquitetura): como um chip implementa a ISA. Intel e AMD: mesma ISA, organizações diferentes.</li>
-  <li>Outra ISA muda IC e CPI; outra organização muda CPI e clock.</li></ul></div>
-  <div class="card"><span class="lbl">RISC × CISC</span><ul>
-  <li>RISC: formato fixo, só load/store mexe na memória, muitos registradores, execução direta.</li>
-  <li>CISC: formato variável, operandos na memória, microcódigo. O x86 traduz para micro-ops RISC.</li></ul></div>
-  <div class="card"><span class="lbl">Tradução</span><ul>
-  <li>fonte → <b>compilador</b> (assembly) → <b>montador</b> (objeto) → <b>ligador</b> (executável) → <b>carregador</b> (memória).</li>
-  <li><b>Interpretador</b>: traduz e executa uma por vez, sem objeto. Python: bytecode interpretado.</li></ul></div></div>
-  <div class="trap"><h4>Harvard não é imune a injeção de código</h4><p>Só dificulta. Em Von Neumann, a defesa é o bit NX (página de dados não executa).</p></div>` },
+  <li><b>ISA</b>: o conjunto de instruções que o software enxerga.</li>
+  <li><b>Organização</b>: como o chip executa essas instruções por dentro.</li>
+  <li>Uma mesma ISA pode ter várias organizações.</li></ul></div></div>
+  <table class="tbl"><tr><th></th><th>RISC</th><th>CISC</th></tr>
+  <tr><td>instruções</td><td>simples, tamanho fixo</td><td>complexas, tamanho variável</td></tr>
+  <tr><td>acesso à memória</td><td>só load e store</td><td>várias instruções acessam</td></tr>
+  <tr><td>registradores</td><td>muitos</td><td>poucos</td></tr></table>
+  <div class="key">Compilador traduz o programa inteiro antes de rodar. Interpretador traduz enquanto roda: mais lento, mais flexível.</div>` },
   
-      { titulo: 'Desempenho: tempo de execução e Lei de Amdahl',
+      { titulo: 'Desempenho e Lei de Amdahl',
         html: `<div class="grid g2">
   <div><p class="big">Tempo = IC × CPI / f</p>
-  <div class="rows"><div class="row"><b>IC</b><span>ISA, compilador, algoritmo</span></div><div class="row"><b>CPI</b><span>organização e ISA</span></div><div class="row"><b>f (ou T = 1/f)</b><span>tecnologia e organização</span></div></div>
-  <div class="card hl"><span class="lbl">Exemplo</span>P1: 3 GHz, CPI 1,5, 2,0×10⁹ instr. → 1,0 s. P2: 2 GHz, CPI 1,0, 1,6×10⁹ → 0,8 s. O de menor clock vence (speedup 1,25).</div></div>
+  <div class="card"><ul><li><b>IC</b>: quantas instruções o programa executa.</li><li><b>CPI</b>: ciclos por instrução, em média.</li><li><b>f</b>: frequência do clock.</li><li>Clock maior não garante menos tempo: IC e CPI também mudam.</li></ul></div></div>
   <div><p class="big">S = 1 / ((1 − F) + F/s)</p>
-  <div class="card"><ul><li>F = fração do <b>tempo</b> que melhora; s = quanto ela melhora.</li><li>Teto (s → ∞): <b>1 / (1 − F)</b>.</li><li>F = 0,5 e s = 10 → 1 / 0,55 ≈ <b>1,8</b> (não 5).</li></ul></div>
-  <div class="card"><span class="lbl">Tendências</span><ul><li><b>Moore</b>: transistores dobram a cada ~2 anos.</li><li>Fim de <b>Dennard</b> (~2005): o clock parou → multicore.</li><li><b>Parede da memória</b>: CPU cresceu muito mais que a DRAM → caches.</li></ul></div></div></div>
-  <div class="trap"><h4>Clock maior não garante menos tempo</h4><p>IC e CPI mudam com ISA e organização. E F é fração do tempo, não do código.</p></div>` },
+  <div class="card"><ul><li>F: fração do <b>tempo</b> que melhora; s: quantas vezes ela melhora.</li><li>Ganho máximo (s infinito): 1 / (1 − F).</li></ul></div>
+  <div class="card hl"><span class="lbl">Exemplo</span>Metade do tempo fica 10× mais rápida: 1 / (0,5 + 0,05) ≈ <b>1,8</b>. Não é 5.</div></div></div>
+  <div class="trap"><h4>A parte que não melhora limita o ganho</h4><p>Com F = 0,5, nem uma melhoria infinita passa de 2×.</p></div>` },
   
-      { titulo: 'Hierarquia de memória e cache',
+      { titulo: 'Tipos de memória e hierarquia',
+        html: `<table class="tbl"><tr><th>Memória</th><th>Velocidade</th><th>Perde dados sem energia?</th><th>Uso</th></tr>
+  <tr><td><b>SRAM</b></td><td>muito rápida, cara</td><td>sim</td><td>cache</td></tr>
+  <tr><td><b>DRAM</b> (a "RAM")</td><td>rápida, barata por bit</td><td>sim; precisa de refresh</td><td>memória principal</td></tr>
+  <tr><td><b>Flash</b></td><td>leitura ok, escrita lenta; desgasta com gravações</td><td>não</td><td>programa do microcontrolador, SSD, pendrive</td></tr></table>
+  <div class="grid g2">
+  <div class="card"><span class="lbl">Hierarquia</span>Registradores → cache → RAM → disco. Quanto mais perto da CPU, mais rápida, menor e mais cara.</div>
+  <div class="card"><span class="lbl">Por que a cache funciona</span><b>Localidade temporal</b>: o que foi usado volta a ser usado logo. <b>Localidade espacial</b>: o vizinho do que foi usado também.</div></div>` },
+  
+      { titulo: 'Cache: organização, escrita e faltas',
         html: `<div class="grid g2">
-  <div class="card"><span class="lbl">Por que funciona</span><ul>
-  <li><b>Localidade temporal</b>: o que foi usado volta logo (laço).</li>
-  <li><b>Localidade espacial</b>: os vizinhos também (vetor, código em sequência).</li>
-  <li>L1 ~1 ns · L2 · L3 · DRAM ~100× mais lenta que a L1.</li></ul></div>
-  <div class="card"><span class="lbl">Tecnologias</span><ul>
-  <li><b>SRAM</b>: 6 transistores/bit, rápida, sem refresh → cache.</li>
-  <li><b>DRAM</b>: 1 transistor + 1 capacitor, densa, precisa de refresh → memória principal.</li>
-  <li><b>Flash</b>: não volátil, grava devagar e desgasta → firmware, SSD.</li></ul></div>
-  <div class="card"><span class="lbl">As 4 perguntas da cache</span><ul>
-  <li><b>Onde fica?</b> direto (1 lugar), associativa de n vias, totalmente associativa.</li>
-  <li><b>Como achar?</b> tag | índice | deslocamento.</li>
-  <li><b>Quem sai?</b> LRU, aleatório, FIFO.</li>
-  <li><b>Escrita?</b> write-through (cache + memória) × write-back (só cache, bit sujo).</li></ul></div>
-  <div class="card"><span class="lbl">Os 3 Cs das faltas</span><ul>
+  <div class="card"><span class="lbl">Onde um bloco pode ficar</span><ul>
+  <li><b>Mapeamento direto</b>: em um único lugar.</li>
+  <li><b>Associativa de n vias</b>: em n lugares de um conjunto.</li>
+  <li><b>Totalmente associativa</b>: em qualquer lugar.</li></ul></div>
+  <div class="card"><span class="lbl">Escrita</span><ul>
+  <li><b>Write-through</b>: grava na cache e na memória.</li>
+  <li><b>Write-back</b>: grava só na cache; a memória é atualizada quando o bloco sai.</li></ul></div>
+  <div class="card"><span class="lbl">Os 3 tipos de falta</span><ul>
   <li><b>Compulsória</b>: primeiro acesso ao bloco.</li>
-  <li><b>Capacidade</b>: o que o programa usa não cabe na cache.</li>
-  <li><b>Conflito</b>: blocos disputam o mesmo conjunto; some na totalmente associativa.</li></ul></div></div>` },
+  <li><b>Capacidade</b>: os dados usados não cabem na cache.</li>
+  <li><b>Conflito</b>: blocos disputam o mesmo lugar.</li></ul></div>
+  <div class="card"><span class="lbl">Quem sai</span><b>LRU</b> (o usado há mais tempo), aleatório ou FIFO.</div></div>` },
   
-      { titulo: 'Contas de cache: divisão do endereço e AMAT',
+      { titulo: 'Contas de cache: endereço e AMAT',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Divisão do endereço</span><ul>
-  <li>deslocamento = log₂(bloco)</li>
-  <li>conjuntos = tamanho / (bloco × vias); índice = log₂(conjuntos)</li>
-  <li>tag = bits do endereço − índice − deslocamento</li></ul></div>
-  <div class="card hl"><span class="lbl">Exemplo</span>1 KiB, direto, bloco 16 B, endereço 16 bits → desl. 4, índice 6 (64 linhas), tag 6. Com 2 vias: 32 conjuntos → índice 5, tag 7.<br>0x1234 = 4660 → desl. 4, índice 35, tag 4.</div></div>
+  <div><div class="card"><span class="lbl">Endereço = tag | índice | deslocamento</span><ul>
+  <li>deslocamento = log₂(tamanho do bloco)</li>
+  <li>índice = log₂(número de conjuntos)</li>
+  <li>tag = o que sobra</li></ul></div>
+  <div class="card hl"><span class="lbl">Exemplo</span>Cache de 1 KiB, mapeamento direto, bloco de 16 B, endereço de 16 bits: 64 linhas → deslocamento <b>4</b>, índice <b>6</b>, tag <b>6</b>.</div></div>
   <div><p class="big">AMAT = acerto + taxa de falta × penalidade</p>
-  <div class="card hl"><span class="lbl">Dois níveis</span>AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t<sub>L2</sub> + m<sub>L2</sub> × t<sub>mem</sub>)<br>1 + 0,05 × (10 + 0,20 × 100) = <b>2,5 ciclos</b> (sem L2: 1 + 0,05 × 100 = 6).</div>
-  <div class="card"><span class="lbl">Uma linha</span>Acerto 1, falta 4%, penalidade 50 → 1 + 0,04 × 50 = <b>3 ciclos</b>.</div></div></div>
-  <div class="trap"><h4>Erros clássicos</h4><p>Esquecer o tempo de acerto. Se o enunciado der o tempo total da falta (51 com acerto 1), a penalidade é 50. Mais vias → menos conjuntos → tag maior.</p></div>` },
-  
-      { titulo: 'Memória virtual, coerência e segurança',
-        html: `<div class="grid g3">
-  <div class="card"><span class="lbl">Memória virtual</span><ul>
-  <li>Endereço virtual → tabela de páginas → físico.</li>
-  <li><b>TLB</b>: cache das traduções recentes.</li>
-  <li>Permissões por página (ler, escrever, executar) isolam processos e kernel.</li></ul></div>
-  <div class="card"><span class="lbl">Coerência (MESI)</span><ul>
-  <li>Estados: Modified, Exclusive, Shared, Invalid.</li>
-  <li>Para escrever, o núcleo invalida as cópias dos outros (I) e fica M.</li>
-  <li>Dado disputado por dois núcleos fica caro pelo vaivém entre caches.</li></ul></div>
-  <div class="card"><span class="lbl">Ataques pela arquitetura</span><ul>
-  <li><b>Canal lateral</b>: o tempo da cache vaza dados (Flush+Reload).</li>
-  <li><b>Spectre / Meltdown</b>: a especulação descartada deixa rastro na cache.</li>
-  <li><b>Rowhammer</b>: ler uma linha da DRAM muitas vezes vira bits da vizinha.</li></ul></div></div>
-  <div class="key">O descarte da especulação desfaz registradores e memória, mas não a cache: por isso o rastro pode ser lido pelo tempo de acesso.</div>` },
+  <div class="card hl"><span class="lbl">Exemplo</span>Acerto 1 ciclo, 4% de faltas, penalidade 50: 1 + 0,04 × 50 = <b>3 ciclos</b>.</div></div></div>
+  <div class="trap"><h4>Não esqueça o tempo de acerto</h4><p>Todo acesso paga o acerto; só as faltas pagam a penalidade.</p></div>` },
   
       { titulo: 'Pipeline, hazards e dependências',
         html: `<div class="grid g2">
   <div><p class="big">k + (N − 1) ciclos</p>
-  <div class="card"><ul><li>5 estágios: IF, ID, EX, MEM, WB. Sem pipeline: N × k.</li><li>100 instr., 5 estágios: 104 × 500 ciclos → ganho ≈ <b>4,8</b> (teto 5).</li><li>Aumenta a <b>vazão</b>; não reduz a <b>latência</b> de cada instrução.</li><li>Cada bolha (stall) soma 1 ciclo.</li></ul></div></div>
+  <div class="card"><ul><li>Divide a instrução em k estágios e sobrepõe instruções.</li><li>Aumenta quantas instruções terminam por ciclo; não deixa cada uma mais rápida.</li><li>100 instruções, 5 estágios: 104 ciclos contra 500.</li></ul></div></div>
   <div><div class="rows">
-  <div class="row"><b>Estrutural</b><span>dois querem o mesmo recurso → duplicar (L1i e L1d)</span></div>
-  <div class="row"><b>De dados</b><span>adiantamento (forwarding); <b>load-use custa 1 bolha</b> mesmo com ele; o compilador reordena</span></div>
-  <div class="row"><b>De controle</b><span>próxima instrução desconhecida após desvio → previsão</span></div></div>
-  <table class="tbl"><tr><th>Dependência</th><th>Hazard</th><th>Renomeação resolve?</th></tr>
-  <tr><td>verdadeira: j lê o que i escreve</td><td>RAW</td><td>não</td></tr>
-  <tr><td>antidependência: j escreve o que i lê</td><td>WAR</td><td>sim</td></tr>
-  <tr><td>de saída: os dois escrevem</td><td>WAW</td><td>sim</td></tr></table></div></div>` },
+  <div class="row"><b>Estrutural</b><span>duas instruções querem o mesmo recurso</span></div>
+  <div class="row"><b>De dados</b><span>precisa de um resultado que ainda não saiu; solução: adiantamento</span></div>
+  <div class="row"><b>De controle</b><span>depois de um desvio, não se sabe a próxima instrução</span></div></div>
+  <table class="tbl"><tr><th>Dependência</th><th>Precisa esperar?</th></tr>
+  <tr><td><b>RAW</b>: lê depois de escrever</td><td>sim, é a verdadeira</td></tr>
+  <tr><td><b>WAR</b> e <b>WAW</b></td><td>não: renomear registradores resolve</td></tr></table></div></div>` },
   
-      { titulo: 'Previsão de desvio, execução fora de ordem e paralelismo',
+      { titulo: 'Previsão de desvio e paralelismo',
         html: `<div class="grid g2">
-  <div><p class="big">CPI = 1 + f<sub>desvio</sub> × erro × penalidade</p>
-  <div class="card hl"><span class="lbl">Exemplo</span>25% desvios, penalidade 2. Sem previsão: 1 + 0,25 × 2 = 1,5. Acerta 85%: 1 + 0,25 × <b>0,15</b> × 2 = 1,075. Acerta 95%: 1,025. Retorno decrescente.</div>
-  <div class="card"><ul><li>Contador de 2 bits: troca a aposta só após 2 erros seguidos. Depois: gshare, torneio, TAGE.</li><li>Pipeline mais fundo → penalidade maior.</li></ul></div></div>
-  <div><div class="card"><span class="lbl">Núcleo moderno</span><ul><li><b>Superescalar</b>: várias instruções por ciclo (IPC &gt; 1).</li><li>Busca em ordem, <b>executa fora de ordem</b> (Tomasulo), <b>ROB</b> confirma em ordem.</li><li><b>Especulação</b>: executa o caminho previsto; se errou, descarta.</li></ul></div>
-  <div class="card"><span class="lbl">Threads e Flynn</span><ul><li><b>Grossa</b>: troca num evento longo. <b>Fina</b>: a cada ciclo. <b>SMT</b>: várias threads no mesmo ciclo.</li><li><b>SISD</b> uniprocessador · <b>SIMD</b> vetor, GPU · <b>MISD</b> nenhum comercial · <b>MIMD</b> multicore.</li></ul></div></div></div>
-  <div class="trap"><h4>Taxa de erro, não de acerto</h4><p>Usar 0,85 no lugar de 0,15 é o distrator clássico.</p></div>` }
+  <div><p class="big">CPI = 1 + f × erro × penalidade</p>
+  <div class="card hl"><span class="lbl">Exemplo</span>25% de desvios, acerta 85%, penalidade 2: 1 + 0,25 × <b>0,15</b> × 2 = 1,075.</div>
+  <div class="trap"><h4>Use a taxa de erro</h4><p>Não a de acerto (0,15, não 0,85).</p></div></div>
+  <div><div class="rows">
+  <div class="row"><b>Superescalar</b><span>executa várias instruções por ciclo</span></div>
+  <div class="row"><b>Fora de ordem</b><span>executa quem já tem os operandos e confirma na ordem original</span></div>
+  <div class="row"><b>Especulação</b><span>executa o caminho previsto; se errou, descarta</span></div>
+  <div class="row"><b>SMT</b><span>várias threads usando o mesmo núcleo no mesmo ciclo</span></div></div>
+  <table class="tbl"><tr><th>Flynn</th><th>Exemplo</th></tr><tr><td>SISD</td><td>processador de um núcleo</td></tr><tr><td>SIMD</td><td>GPU, instruções vetoriais</td></tr><tr><td>MIMD</td><td>multicore</td></tr></table></div></div>` }
   ]
 });
 
@@ -129,84 +115,60 @@ window.DATA.arquitetura.aulas.push({
 // ================================================================
 window.DATA.arquitetura.aulas.push({
   semana: 3,
-  titulo: 'Processos e threads',
+  titulo: "Processos e threads",
   resumo: {
     "pontos": [
-      "<b>Processo</b> = programa em execução: contexto de hardware (registradores, PC, SP), contexto de software (PID, UID, quotas, privilégios) e espaço de endereçamento, descritos no <b>PCB</b>.",
-      "Troca de contexto: salva os registradores de A no PCB de A e carrega os de B. Quem decide é o SO.",
-      "Estados: criação → pronto ⇄ execução → espera → pronto; execução → terminado. Não existe espera → execução.",
-      "Sai do processador por conta própria (execução → espera) ou tirado pelo sistema (execução → pronto: fim da fatia ou preempção).",
-      "fork: cópia com outro PID (0 no filho). exec: troca o programa, mantém o PID. wait: espera o filho. SIGKILL não pode ser tratado.",
-      "<b>Thread</b>: unidade de escalonamento; divide memória e contexto de software, tem registradores e pilha próprios. Processo: unidade de alocação de recursos.",
-      "Modo usuário (N:1): rápido, mas chamada bloqueante trava o processo e não usa dois núcleos. Modo kernel (1:1): robusto e paralelo, operações mais caras.",
-      "<b>Condição de corrida</b>: resultado depende da intercalação. Região crítica: trecho que mexe no dado dividido."
+      "<b>Processo</b> = programa em execução, descrito no <b>PCB</b> (registradores, PID, privilégios, memória).",
+      "Estados: pronto (espera a CPU), execução, espera (aguarda um evento). Não existe espera → execução.",
+      "fork copia o processo (retorna 0 no filho), exec troca o programa e mantém o PID, wait espera o filho. SIGKILL não pode ser tratado.",
+      "<b>Thread</b>: unidade de escalonamento. Compartilha a memória do processo; tem registradores e pilha próprios.",
+      "Thread de usuário: rápida, mas uma chamada bloqueante para todas. Thread de kernel: uma bloqueia e as outras seguem.",
+      "<b>Condição de corrida</b>: o resultado depende da intercalação. <b>Região crítica</b>: trecho que mexe no dado compartilhado."
     ],
-    "chave": "Processo é a unidade de alocação de recursos e de proteção; thread é a unidade de escalonamento e divide a memória do processo, por isso é mais barata e menos isolada.",
+    "chave": "Processo é a unidade de alocação de recursos e isola a memória; thread é a unidade de escalonamento e compartilha a memória do processo.",
     "pegadinha": "Achar que \"o teste passou\" prova que não há condição de corrida, ou que existe transição direta de espera para execução."
   },
   slides: [
-      { titulo: 'Processo, PCB, estados e troca de contexto',
+      { titulo: 'Processo, estados e troca de contexto',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Processo = programa em execução</span><ul>
-  <li><b>Contexto de hardware</b>: registradores, PC, SP, status.</li>
-  <li><b>Contexto de software</b>: PID, UID, pai, quotas, privilégios.</li>
-  <li><b>Espaço de endereçamento</b>: código, dados, heap, pilha.</li>
-  <li>Tudo no <b>PCB</b> (Linux: <span class="mono">task_struct</span>).</li></ul></div>
-  <div class="card"><span class="lbl">Troca de contexto</span>O SO salva os registradores de A no PCB de A e carrega os de B. É puro custo; o processo não percebe.</div></div>
+  <div><div class="card"><span class="lbl">Processo</span>Programa em execução. Tem contexto de hardware (registradores), contexto de software (PID, dono, privilégios) e espaço de endereçamento (sua memória). Tudo fica no <b>PCB</b>.</div>
+  <div class="card"><span class="lbl">Troca de contexto</span>O SO salva os registradores do processo A no PCB dele e carrega os do B.</div></div>
   <div><div class="card"><span class="lbl">Estados</span><ul>
-  <li>criação → <b>pronto</b> ⇄ <b>execução</b> → terminado</li>
-  <li>execução → <b>espera</b> (pediu E/S ou tempo) → pronto (o evento aconteceu)</li>
-  <li>Pronto espera só a CPU; espera aguarda um evento.</li></ul></div>
-  <div class="card"><span class="lbl">Saída da CPU</span><ul>
-  <li><b>Por conta própria</b>: execução → espera.</li>
-  <li><b>Preempção</b>: execução → pronto (fim da fatia ou prioridade maior).</li>
-  <li>CPU-bound vive em execução/pronto; I/O-bound vive em espera.</li></ul></div></div></div>
-  <div class="trap"><h4>Não existe espera → execução</h4><p>Quando o evento acontece, o processo volta para pronto e disputa a CPU de novo.</p></div>` },
+  <li><b>Pronto</b>: só espera a CPU.</li>
+  <li><b>Execução</b>: está usando a CPU.</li>
+  <li><b>Espera</b>: aguarda um evento (E/S, tempo).</li>
+  <li>Sai da execução por conta própria (→ espera) ou por <b>preempção</b> (→ pronto).</li></ul></div>
+  <div class="card"><span class="lbl">CPU-bound × I/O-bound</span>Um mais calcula; o outro mais espera E/S.</div></div></div>
+  <div class="trap"><h4>Não existe espera → execução</h4><p>Quando o evento acontece, o processo volta para pronto.</p></div>` },
   
       { titulo: 'fork, exec, wait e sinais',
-        html: `<div class="grid g2">
-  <div><div class="rows">
-  <div class="row"><b>fork</b><span>cópia do pai com outro PID e outro espaço; retorna <b>0 no filho</b> e o PID do filho no pai</span></div>
-  <div class="row"><b>exec</b><span>troca o programa, <b>mantém o PID</b>; se der certo, não retorna</span></div>
-  <div class="row"><b>wait</b><span>o pai espera o filho e lê o código de saída</span></div></div>
-  <div class="card hl"><span class="lbl">Conta de forks</span><span class="mono">fork(); fork(); printf("oi");</span> → <b>4 "oi"</b>. n forks seguidos → 2<sup>n</sup> processos.</div></div>
-  <div><table class="tbl"><tr><th>Comando</th><th>Sinal</th><th>Pode tratar?</th></tr>
-  <tr><td>Ctrl-C</td><td>SIGINT</td><td>sim</td></tr>
-  <tr><td>kill PID</td><td>SIGTERM</td><td>sim</td></tr>
-  <tr><td>kill -9 PID</td><td>SIGKILL</td><td><b>não</b> (nem ignorar)</td></tr></table>
-  <pre><code>pid = fork();
-  if (pid == 0) execlp("ls", "ls", NULL);
-  else waitpid(pid, NULL, 0);</code></pre></div></div>` },
+        html: `<div class="rows">
+  <div class="row"><b>fork</b><span>cria uma cópia do processo. Retorna 0 no filho e o PID do filho no pai</span></div>
+  <div class="row"><b>exec</b><span>troca o programa do processo e mantém o PID</span></div>
+  <div class="row"><b>wait</b><span>o pai espera o filho terminar</span></div></div>
+  <div class="card hl"><span class="lbl">Conta</span>n chamadas de fork seguidas geram 2<sup>n</sup> processos. Dois forks e um printf: 4 impressões.</div>
+  <table class="tbl"><tr><th>Sinal</th><th>Origem</th><th>Pode ser tratado?</th></tr>
+  <tr><td>SIGINT</td><td>Ctrl-C</td><td>sim</td></tr>
+  <tr><td>SIGTERM</td><td>kill PID</td><td>sim</td></tr>
+  <tr><td>SIGKILL</td><td>kill -9 PID</td><td>não</td></tr></table>` },
   
-      { titulo: 'Threads: modelos, custos e isolamento',
-        html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Processo × thread</span><ul>
-  <li>Processo: unidade de <b>alocação de recursos</b> e de proteção.</li>
-  <li>Thread: unidade de <b>escalonamento</b>. Divide código, dados, heap e arquivos; tem só registradores e pilha próprios.</li></ul></div>
-  <div class="card"><span class="lbl">Custos medidos</span><ul>
-  <li>Criar processo ≈ 5× criar thread; com outro programa (exec) ≈ 70×.</li>
-  <li>Trocar entre threads ≈ trocar entre processos: o caro é passar pelo kernel. Em modo usuário, ~100× mais rápido.</li></ul></div></div>
-  <div><table class="tbl"><tr><th></th><th>Usuário (N:1)</th><th>Kernel (1:1)</th></tr>
-  <tr><td>vantagem</td><td>cria e troca sem kernel</td><td>bloqueio não trava as outras; usa vários núcleos</td></tr>
-  <tr><td>problema</td><td>chamada bloqueante trava o processo; 1 núcleo</td><td>toda operação é chamada ao sistema</td></tr></table>
-  <p>Híbrido (N:M) escolhe quantas de kernel. Linux e Windows: 1:1. Go e Java 21: threads leves sobre poucas de kernel.</p>
-  <div class="key">Processo é fronteira de segurança; thread não é. Chrome: uma página por processo em sandbox (Site Isolation contra o Spectre).</div></div></div>
-  <div class="trap"><h4>"Mais threads, mais rápido"</h4><p>Só se houver o que fazer em paralelo (E/S, núcleos livres). Threads demais gastam criando e trocando.</p></div>` },
+      { titulo: 'Threads',
+        html: `<table class="tbl"><tr><th></th><th>Processo</th><th>Thread</th></tr>
+  <tr><td>é a unidade de</td><td>alocação de recursos</td><td>escalonamento</td></tr>
+  <tr><td>memória</td><td>própria, isolada</td><td>compartilhada com as outras threads do processo</td></tr>
+  <tr><td>próprio de cada um</td><td>tudo</td><td>registradores e pilha</td></tr>
+  <tr><td>criar</td><td>caro</td><td>barato</td></tr></table>
+  <table class="tbl"><tr><th>Modelo</th><th>Vantagem</th><th>Problema</th></tr>
+  <tr><td><b>Usuário</b> (N:1)</td><td>criar e trocar é rápido</td><td>uma chamada bloqueante para todas; usa um núcleo só</td></tr>
+  <tr><td><b>Kernel</b> (1:1)</td><td>uma bloqueia, as outras seguem; usa vários núcleos</td><td>operações mais caras</td></tr></table>
+  <div class="key">Processo isola (um não acessa a memória do outro); thread não isola.</div>` },
   
-      { titulo: 'Condição de corrida e as lições do piloto',
+      { titulo: 'Condição de corrida e região crítica',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Condição de corrida</span><ul>
-  <li>O resultado depende da ordem de intercalação.</li>
-  <li><b>Região crítica</b>: o trecho que mexe no dado dividido; só um por vez.</li>
-  <li><span class="mono">X = X + 1</span> vira LOAD, ADD, STORE: a troca pode cair no meio.</li></ul></div>
-  <div class="card hl"><span class="lbl">Exemplo</span>X = 2; A soma 1, B tira 1, intercalados (A carrega, B carrega, A grava 3, B grava 1). Certo: 2. Pode dar <b>1, 2 ou 3</b>.</div>
-  <p>Therac-25: corrida no software da máquina de radioterapia matou pacientes.</p></div>
-  <div><div class="rows">
-  <div class="row"><b>Laço único</b><span>o aviso ficou tentando a rede caída e ninguém leu o botão por 40 s → tirar o aviso do caminho do botão (thread de kernel, outro processo ou laço que não bloqueia)</span></div>
-  <div class="row"><b>Threads</b><span>contador de atrasos sem proteção perde incrementos → região crítica</span></div>
-  <div class="row"><b>Rede</b><span>rotina sem autenticação, tudo como root → aceitar só rotina assinada (IP não prova autoria) e rodar o interpretador isolado, sem root</span></div></div>
-  <div class="key">Cada versão consertou um problema e abriu outro: bloqueio → corrida → falta de autenticação e de isolamento.</div></div></div>
-  <div class="trap"><h4>"O teste passou, então não há corrida"</h4><p>A corrida depende da intercalação: pode não aparecer em mil execuções.</p></div>` }
+  <div class="card"><span class="lbl">Condição de corrida</span>Duas threads mexem no mesmo dado e o resultado depende da ordem em que as instruções se intercalam.</div>
+  <div class="card"><span class="lbl">Região crítica</span>Trecho de código que acessa o dado compartilhado. Só uma thread por vez pode estar nele.</div></div>
+  <div class="card hl"><span class="lbl">Exemplo</span><span class="mono">X = X + 1</span> vira três passos: ler X, somar, gravar X. X = 2; A soma 1 e B subtrai 1 ao mesmo tempo. A lê 2, B lê 2, A grava 3, B grava 1. O certo era 2; pode dar 1, 2 ou 3.</div>
+  <div class="trap"><h4>"O teste passou, então não há corrida"</h4><p>A corrida depende da intercalação e pode não aparecer em muitas execuções.</p></div>` }
   ]
 });
 
@@ -215,81 +177,62 @@ window.DATA.arquitetura.aulas.push({
 // ================================================================
 window.DATA.arquitetura.aulas.push({
   semana: 4,
-  titulo: 'Semáforos, sincronização e deadlock',
+  titulo: "Semáforos, sincronização e deadlock",
   resumo: {
     "pontos": [
-      "Exclusão mútua: só um por vez na região crítica; quem está fora não atrapalha; ninguém espera para sempre (sem starvation).",
-      "Hardware: desabilitar interrupções (só 1 núcleo) ou instrução atômica (test-and-set). Software: Peterson (2 processos) e padeiro de Lamport (N), com espera ocupada.",
-      "<b>Semáforo</b>: DOWN dorme se o valor é 0; UP acorda um da fila ou incrementa. Valor inicial 1 = exclusão mútua, 0 = esperar evento, N = contar recursos.",
-      "Mutex tem dono (só quem travou destrava); semáforo não. Monitor: o compilador garante a exclusão. Mensagens: SEND/RECEIVE sem memória compartilhada.",
-      "<b>Coffman</b>: exclusão mútua, posse e espera, não preempção, espera circular, as quatro juntas.",
-      "Grafo de alocação: com 1 unidade por recurso, ciclo ⇔ deadlock; com várias unidades, ciclo é necessário mas não suficiente.",
-      "Prevenir (quebrar uma condição, ex.: ordem global), evitar (<b>banqueiro</b>: só atende se o estado continua seguro), detectar e corrigir (rollback).",
-      "Pulseira: prazo de 5 ms por amostra a 100 Hz; tirar o log BLE do caminho crítico; travas em ordem global; herança de prioridade contra inversão."
+      "Exclusão mútua: só um por vez na região crítica, quem está fora não atrapalha, ninguém espera para sempre.",
+      "Soluções: desabilitar interrupções (só com 1 núcleo), instrução atômica, Peterson (2 processos). As duas últimas fazem espera ocupada.",
+      "<b>Semáforo</b>: DOWN dorme se o valor é 0; UP acorda quem espera. Valor inicial 1 = exclusão mútua, 0 = esperar evento, N = recursos.",
+      "Mutex tem dono; semáforo não. Monitor: a linguagem garante a exclusão. Mensagens: sem memória compartilhada.",
+      "<b>Deadlock</b> exige as 4 condições de Coffman: exclusão mútua, posse e espera, não preempção, espera circular.",
+      "Tratamento: prevenir (mesma ordem das travas), evitar (banqueiro), detectar, corrigir."
     ],
     "chave": "Deadlock só acontece com as quatro condições de Coffman ao mesmo tempo; para resolver, basta garantir que uma delas falte.",
     "pegadinha": "Estado inseguro não é deadlock, e ciclo no grafo só é deadlock quando cada recurso tem uma unidade."
   },
   slides: [
-      { titulo: 'Exclusão mútua: requisitos, hardware e Peterson',
-        html: `<div class="grid g3">
-  <div class="card"><span class="lbl">Os 3 requisitos</span><ul>
-  <li><b>Só um por vez</b> na região crítica.</li>
-  <li>Quem está <b>fora não atrapalha</b> quem quer entrar.</li>
-  <li><b>Ninguém espera para sempre</b> (sem starvation).</li></ul></div>
-  <div class="card"><span class="lbl">Hardware</span><ul>
-  <li><b>Desabilitar interrupções</b>: sem interrupção, sem troca. Só com 1 núcleo; perigoso dar ao usuário.</li>
-  <li><b>Test-and-set</b>: lê e grava numa instrução indivisível. Quem não pega fica testando: espera ocupada.</li>
-  <li>Reais: <span class="mono">lock incl</span> (x86), <span class="mono">amoadd</span> (RISC-V), <span class="mono">ldrex/strex</span> (ARM).</li></ul></div>
-  <div class="card"><span class="lbl">Software</span><ul>
-  <li><b>Dekker, Peterson</b>: 2 processos. <b>Padeiro de Lamport</b>: N.</li>
-  <li>Peterson: "quero entrar" + "cedo a vez"; quem escreveu a vez por último espera.</li>
-  <li>Espera ocupada: em 1 núcleo rouba metade da CPU de quem trabalha.</li></ul></div></div>
-  <div class="trap"><h4>"Peterson é provado correto, então funciona em qualquer processador"</h4><p>A prova supõe acessos na ordem do programa; processadores modernos reordenam. Precisa de barreira de memória.</p></div>` },
+      { titulo: 'Exclusão mútua',
+        html: `<div class="card"><span class="lbl">Requisitos</span>Só um processo por vez na região crítica · quem está fora não impede os outros de entrar · ninguém espera para sempre (sem <b>starvation</b>).</div>
+  <table class="tbl"><tr><th>Solução</th><th>Como funciona</th><th>Limitação</th></tr>
+  <tr><td>desabilitar interrupções</td><td>sem interrupção, não há troca de processo</td><td>só serve com um núcleo</td></tr>
+  <tr><td>instrução atômica (test-and-set)</td><td>lê e grava numa instrução que não pode ser interrompida</td><td>espera ocupada</td></tr>
+  <tr><td>Peterson</td><td>em software, para 2 processos</td><td>espera ocupada</td></tr></table>
+  <div class="key"><b>Espera ocupada</b>: o processo fica num laço testando se pode entrar, gastando CPU sem fazer trabalho útil.</div>` },
   
       { titulo: 'Semáforo, mutex, monitor e mensagens',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Semáforo (Dijkstra)</span><ul>
-  <li>Inteiro ≥ 0 que só muda por <b>DOWN</b> (P) e <b>UP</b> (V), indivisíveis.</li>
-  <li>DOWN: se &gt; 0, decrementa; se 0, <b>dorme</b> (sem gastar CPU).</li>
-  <li>UP: se há fila, acorda um e o valor <b>não sobe</b>; senão, incrementa.</li>
-  <li>Binário (0/1) × contador (N recursos).</li></ul></div>
-  <div class="card hl"><span class="lbl">Valor inicial diz o uso</span><b>1</b> = exclusão mútua · <b>0</b> = esperar um evento (DOWN espera, a interrupção faz UP) · <b>N</b> = contar N recursos iguais.</div></div>
-  <div><div class="card"><span class="lbl">Mutex × semáforo</span>Mutex tem <b>dono</b>: só quem travou destrava. Semáforo não: o UP pode vir de outra thread ou de uma interrupção.</div>
-  <div class="card"><span class="lbl">Custo (ns por incremento, 2 núcleos)</span>sem proteção 1,2 (e perde ~45%) · atômica 18 · mutex 71 · semáforo 178. Contador simples: atômica; várias linhas: mutex.</div>
-  <div class="card"><span class="lbl">Monitor e mensagens</span><ul><li><b>Monitor</b>: o compilador garante 1 por vez (Java <span class="mono">synchronized</span>, wait/notify).</li><li><b>Mensagens</b>: SEND/RECEIVE sem memória compartilhada (canais do Go, filas do RTOS).</li></ul></div></div></div>` },
+  <div><div class="card"><span class="lbl">Semáforo</span><ul>
+  <li>Inteiro que só muda por <b>DOWN</b> e <b>UP</b>.</li>
+  <li>DOWN: se o valor é maior que 0, diminui; se é 0, o processo dorme.</li>
+  <li>UP: acorda um processo que espera ou aumenta o valor.</li></ul></div>
+  <div class="card hl"><span class="lbl">O valor inicial diz o uso</span><b>1</b>: exclusão mútua · <b>0</b>: esperar um evento · <b>N</b>: controlar N recursos iguais.</div></div>
+  <div><div class="card"><span class="lbl">Mutex × semáforo</span>O mutex tem dono: só quem travou destrava. O semáforo não tem dono.</div>
+  <div class="card"><span class="lbl">Monitor</span>A linguagem garante um por vez dentro dele (ex.: <span class="mono">synchronized</span> em Java).</div>
+  <div class="card"><span class="lbl">Troca de mensagens</span>SEND e RECEIVE, sem memória compartilhada.</div></div></div>` },
   
-      { titulo: 'Deadlock: condições de Coffman e grafo de alocação',
+      { titulo: 'Deadlock: condições e grafo de alocação',
         html: `<div class="grid g2">
   <div><div class="rows">
-  <div class="row"><b>1. Exclusão mútua</b><span>cada recurso com um único processo</span></div>
-  <div class="row"><b>2. Posse e espera</b><span>quem tem recursos pode esperar por outros</span></div>
-  <div class="row"><b>3. Não preempção</b><span>ninguém tira o recurso de quem o tem</span></div>
-  <div class="row"><b>4. Espera circular</b><span>um espera o do outro, em ciclo</span></div></div>
-  <div class="key">Deadlock só com as <b>quatro juntas</b>. Para resolver, basta faltar uma.</div></div>
+  <div class="row"><b>Exclusão mútua</b><span>recurso usado por um de cada vez</span></div>
+  <div class="row"><b>Posse e espera</b><span>segura um recurso e espera outro</span></div>
+  <div class="row"><b>Não preempção</b><span>ninguém tira o recurso de quem tem</span></div>
+  <div class="row"><b>Espera circular</b><span>A espera B, que espera A</span></div></div>
+  <div class="key">Deadlock só acontece com as <b>quatro</b> condições juntas. Basta quebrar uma.</div></div>
   <div><div class="card"><span class="lbl">Grafo de alocação</span><ul>
-  <li>recurso → processo = <b>está com</b>; processo → recurso = <b>pede</b>.</li>
-  <li><b>1 unidade por recurso</b>: ciclo ⇔ deadlock.</li>
-  <li><b>Várias unidades</b>: ciclo é necessário, não suficiente.</li></ul></div>
-  <div class="card hl"><span class="lbl">Exemplo</span>R1 (1 un.), R2 (2 un.). P1 tem R1 e pede R2; P2 tem uma de R2 e pede R1; P3 tem a outra de R2 e não pede nada. Há ciclo, mas P3 termina e libera: <b>sem deadlock</b>.</div>
-  <div class="card"><span class="lbl">Jantar dos filósofos</span>5 garfos de 1 unidade: todos pegam o da esquerda → deadlock. Soluções: ordem global dos garfos, no máximo 4 sentados, pegar os dois de uma vez.</div></div></div>` },
+  <li>Seta recurso → processo: está com o recurso.</li>
+  <li>Seta processo → recurso: está pedindo.</li>
+  <li>1 unidade por recurso: ciclo = deadlock.</li>
+  <li>Várias unidades: ciclo pode não ser deadlock.</li></ul></div>
+  <div class="card"><span class="lbl">Jantar dos filósofos</span>Todos pegam o garfo da esquerda e esperam o da direita: deadlock. Solução simples: todos pegam os garfos na mesma ordem.</div></div></div>` },
   
-      { titulo: 'Tratar deadlock: prevenir, evitar, detectar, corrigir',
+      { titulo: 'Tratar deadlock e inversão de prioridade',
         html: `<div class="grid g2">
-  <div class="card"><span class="lbl">Prevenir</span>Garantir por construção que uma condição falte. Mais prática: <b>ordem global das travas</b> (quebra a espera circular).</div>
-  <div class="card"><span class="lbl">Evitar: banqueiro</span>Só atende o pedido se o estado continua <b>seguro</b>. Exige saber o máximo de cada processo antes.</div>
-  <div class="card"><span class="lbl">Detectar</span>Saber quem tem e quem espera o quê; procurar ciclos. Buscar mais vezes = mais overhead.</div>
-  <div class="card"><span class="lbl">Corrigir</span>Eliminar um processo do ciclo ou desfazer o que ele fez (rollback). PostgreSQL: aborta uma transação (<span class="mono">40P01</span>).</div></div>
-  <div class="card hl"><span class="lbl">Banqueiro em 3 passos</span>Necessidade = Máximo − Alocado. Procure um processo com Necessidade ≤ Disponível; ele termina e devolve o que tem (Disponível += Alocado dele). Repita. Se todos terminam, o estado é seguro (essa ordem é a sequência segura).</div>
-  <div class="trap"><h4>Estado inseguro não é deadlock</h4><p>Inseguro quer dizer que o deadlock <b>pode</b> acontecer, não que já aconteceu.</p></div>` },
-  
-      { titulo: 'Ponderada da pulseira: prazo, travas e prioridade',
-        html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Prazo por amostra</span>100 Hz (T = 10 ms), prazo D = 5 ms. Ler 0,5 + filtrar 2,5 + decidir 1,0 + log BLE 2,0 = <b>6 ms &gt; 5</b>, mesmo usando só 60% do período.</div>
-  <div class="card hl"><span class="lbl">Conserto</span>Tirar o log do caminho crítico: o sensor faz 4 ms ≤ 5 e põe a amostra numa fila; a thread BLE, de prioridade menor, esvazia a fila na folga.</div>
-  <div class="trap"><h4>"Faço um pipeline e resolve"</h4><p>Pipeline aumenta a vazão, não reduz a latência de cada amostra.</p></div></div>
-  <div><div class="card"><span class="lbl">Deadlock das travas</span>Sensor: <span class="mono">lock(buf)</span> e depois <span class="mono">lock(ble)</span>; BLE: <span class="mono">lock(ble)</span> e depois <span class="mono">lock(buf)</span>. As 4 condições presentes.<ul><li>Ordem global: todos pegam buf antes de ble.</li><li>Sensor nunca toca o rádio: põe o alerta na fila.</li><li>Trava com prazo: se não conseguir, descarta o log e vibra.</li></ul></div>
-  <div class="card navy"><span class="lbl">Inversão de prioridade</span>A baixa segura a trava, a alta espera, e uma média preempta a baixa. Defesa: mutex com <b>herança de prioridade</b> e regiões críticas curtas (Mars Pathfinder, 1997).</div></div></div>` }
+  <div class="card"><span class="lbl">Prevenir</span>Quebrar uma condição por projeto. Ex.: todos pegam as travas na mesma ordem.</div>
+  <div class="card"><span class="lbl">Evitar</span>Algoritmo do banqueiro: só atende um pedido se o sistema continua em estado seguro.</div>
+  <div class="card"><span class="lbl">Detectar</span>Procurar ciclos de espera de tempos em tempos.</div>
+  <div class="card"><span class="lbl">Corrigir</span>Encerrar um processo do ciclo ou desfazer o que ele fez.</div></div>
+  <div class="card hl"><span class="lbl">Banqueiro</span>Necessidade = máximo − alocado. Ache um processo cuja necessidade cabe no disponível; ele termina e devolve o que tinha. Se todos conseguem terminar assim, o estado é seguro.</div>
+  <div class="trap"><h4>Estado inseguro não é deadlock</h4><p>Significa só que um deadlock pode acontecer. <b>Inversão de prioridade</b>: a tarefa de baixa prioridade segura a trava e a de alta espera; solução: herança de prioridade.</p></div>` }
   ]
 });
 
@@ -298,87 +241,72 @@ window.DATA.arquitetura.aulas.push({
 // ================================================================
 window.DATA.arquitetura.aulas.push({
   semana: 5,
-  titulo: 'Gerência de recursos: processador, memória, E/S e arquivos',
+  titulo: "Gerência de recursos: processador, memória, E/S e arquivos",
   resumo: {
     "pontos": [
-      "Critérios: utilização, throughput, espera, turnaround (término − chegada) e resposta. Espera = turnaround − CPU.",
-      "FIFO (ordem de chegada), SJF (menor espera média, exige saber o tempo), circular (fatia: pequena demais é só troca; grande demais vira FIFO).",
-      "Prioridade com preempção atende o urgente; risco de starvation, resolvido com aging. Tempo real: prioridade fixa; o que importa é o pior caso.",
-      "<b>Paginação</b>: endereço = (página, deslocamento); a tabela troca página por frame e o deslocamento não muda. Bit de validade 0 → page fault. TLB = cache de traduções.",
-      "Substituição: ótimo (referência), FIFO (mais antiga), LRU (mais tempo sem uso), relógio (segunda chance). FIFO sofre a <b>anomalia de Belady</b>; LRU não.",
-      "Working set que não cabe na RAM → <b>thrashing</b>. Fragmentação interna (dentro do bloco) × externa (entre blocos); segmentação usa base + limite.",
-      "E/S em camadas; PIO ocupa a CPU, interrupção avisa por evento, <b>DMA</b> copia o bloco e interrompe uma vez no fim.",
-      "Arquivos: alocação contígua (rápida, fragmenta), encadeada (sem acesso direto rápido), indexada (i-node); espaço livre por bitmap."
+      "Turnaround = término − chegada. Espera = turnaround − tempo de CPU.",
+      "FIFO (ordem de chegada), SJF (menor espera média), circular (fatia de tempo), prioridade (risco de starvation, resolvido com aging).",
+      "<b>Paginação</b>: a tabela troca a página pelo frame; o deslocamento não muda. TLB guarda traduções recentes. Page fault: a página não está na RAM.",
+      "Substituição: ótimo, FIFO, LRU, relógio. O FIFO sofre a <b>anomalia de Belady</b>; o LRU não.",
+      "<b>Thrashing</b>: o working set não cabe na RAM. Fragmentação interna (dentro do bloco) × externa (entre blocos).",
+      "E/S programada ocupa a CPU; interrupção avisa quando há dado; <b>DMA</b> copia o bloco sozinho e avisa no fim."
     ],
-    "chave": "A paginação elimina a fragmentação externa e só mantém na RAM o working set; se ele não cabe, o sistema entra em thrashing.",
-    "pegadinha": "Achar que mais frames sempre reduzem as faltas (Belady, no FIFO) ou que fatia menor deixa o sistema sempre mais rápido."
+    "chave": "A paginação elimina a fragmentação externa e só mantém na RAM as páginas em uso; se elas não cabem, o sistema entra em thrashing.",
+    "pegadinha": "Achar que mais frames sempre reduzem as faltas (Belady, no FIFO) ou que fatia de tempo menor deixa o sistema sempre mais rápido."
   },
   slides: [
-      { titulo: 'Escalonamento: critérios e algoritmos',
-        html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Critérios</span><ul>
-  <li>Utilização e throughput: altos. Turnaround, espera e resposta: baixos.</li>
-  <li>Turnaround = término − chegada. <b>Espera = turnaround − CPU</b> (sem E/S).</li>
-  <li>Não preemptivo: sai só quando termina ou cede. Preemptivo: o SO tira (fatia ou prioridade).</li></ul></div>
-  <div class="card"><span class="lbl">Prioridade e tempo real</span><ul>
-  <li>Prioridade com preempção → risco de <b>starvation</b>; solução: <b>aging</b>.</li>
-  <li>Múltiplas filas com realimentação: quem gasta a fatia inteira desce; I/O-bound fica em cima.</li>
-  <li>Tempo real: prioridade fixa; importa o <b>pior caso</b>. Linux: nice vira peso; SCHED_FIFO corta o pior caso.</li></ul></div></div>
-  <div><table class="tbl"><tr><th>A = 10, B = 4, C = 3, chegam em 0</th><th>esperas</th><th>média</th></tr>
-  <tr><td><b>FIFO</b>: ordem de chegada</td><td>0, 10, 14</td><td>8</td></tr>
-  <tr><td><b>SJF</b>: menor primeiro</td><td>7, 3, 0</td><td>3,3</td></tr>
-  <tr><td><b>Circular</b>, fatia 2</td><td>7, 6, 8</td><td>7</td></tr></table>
-  <div class="card"><ul><li>FIFO: um longo na frente prejudica todos.</li><li>SJF: menor espera média, mas exige saber o tempo; longos podem sofrer starvation.</li><li>Circular: fatia pequena demais = só troca de contexto; grande demais = vira FIFO.</li></ul></div></div></div>` },
+      { titulo: 'Escalonamento de processos',
+        html: `<table class="tbl"><tr><th>Algoritmo</th><th>Como escolhe</th><th>Ponto fraco</th></tr>
+  <tr><td><b>FIFO</b></td><td>ordem de chegada</td><td>um processo longo atrasa todos</td></tr>
+  <tr><td><b>SJF</b></td><td>o mais curto primeiro (menor espera média)</td><td>precisa saber a duração; o longo pode nunca rodar</td></tr>
+  <tr><td><b>Circular</b></td><td>FIFO com fatia de tempo</td><td>fatia pequena demais: só troca de contexto</td></tr>
+  <tr><td><b>Prioridade</b></td><td>a maior prioridade primeiro</td><td>starvation; solução: <b>aging</b> (prioridade sobe com a espera)</td></tr></table>
+  <div class="grid g2">
+  <div class="card hl"><span class="lbl">Exemplo: A = 10, B = 4, C = 3</span>Espera média: FIFO <b>8</b>, SJF <b>3,3</b>, circular com fatia 2 <b>7</b>.</div>
+  <div class="card"><span class="lbl">Fórmulas</span>Turnaround = término − chegada. Espera = turnaround − tempo de CPU. <b>Preemptivo</b>: o SO pode tirar a CPU do processo.</div></div>` },
   
-      { titulo: 'Paginação, TLB e page fault',
+      { titulo: 'Memória virtual e paginação',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Tradução</span><ul>
-  <li>Endereço = (página, deslocamento). A tabela troca página por <b>frame</b>; o deslocamento <b>não muda</b>.</li>
-  <li>Páginas de 4 KiB → deslocamento de 12 bits.</li>
-  <li><b>TLB</b>: cache das traduções. Tabela <b>multinível</b>: árvore, só os pedaços em uso existem.</li></ul></div>
-  <div class="card hl"><span class="lbl">Exemplo</span>Virtual 0x3A7F, 4 KiB: página = 0x3A7F &gt;&gt; 12 = <b>3</b>, desl. = <b>0xA7F</b>. Tabela: 3 → frame 7. Físico = 7 × 4096 + 0xA7F = <b>0x7A7F</b>.</div></div>
-  <div><div class="card"><span class="lbl">Page fault</span>Bit de validade 0 → o SO arranja um frame, traz a página, atualiza a tabela e <b>reexecuta</b> a instrução.</div>
-  <table class="tbl"><tr><th>Evento</th><th>Custo</th></tr><tr><td>acesso à RAM</td><td>0,16 µs</td></tr><tr><td>page fault sem disco</td><td>1,9 µs</td></tr><tr><td>page fault com disco</td><td>37 µs</td></tr></table>
-  <p>Páginas grandes (2 MiB): menos faltas e a TLB cobre mais memória. Microcontroladores sem MMU não têm page fault.</p></div></div>` },
+  <div><div class="card"><span class="lbl">Paginação</span><ul>
+  <li>A memória virtual é dividida em <b>páginas</b>; a física, em <b>frames</b> do mesmo tamanho.</li>
+  <li>Endereço = número da página + deslocamento.</li>
+  <li>A tabela de páginas troca a página pelo frame. O deslocamento não muda.</li>
+  <li><b>TLB</b>: cache das traduções mais recentes.</li></ul></div></div>
+  <div><div class="card hl"><span class="lbl">Exemplo</span>Página de 4 KiB: deslocamento de 12 bits. Endereço 0x3A7F → página 3, deslocamento 0xA7F. Se a página 3 está no frame 7: <b>0x7A7F</b>.</div>
+  <div class="card"><span class="lbl">Page fault</span>A página não está na RAM: o SO a busca no disco, atualiza a tabela e repete a instrução. Ir ao disco é muito mais lento que acessar a RAM.</div></div></div>
+  <div class="key">Cada processo tem sua tabela de páginas: assim um não acessa a memória do outro.</div>` },
   
-      { titulo: 'Substituição de páginas, Belady e thrashing',
+      { titulo: 'Substituição de páginas e thrashing',
         html: `<div class="grid g2">
   <div><div class="rows">
-  <div class="row"><b>Ótimo</b><span>a que vai demorar mais para ser usada; exige o futuro, é a referência</span></div>
-  <div class="row"><b>FIFO</b><span>a mais antiga na memória, mesmo que muito usada</span></div>
-  <div class="row"><b>LRU</b><span>a há mais tempo sem uso</span></div>
-  <div class="row"><b>LFU / NRU</b><span>a menos usada / sem uso recente (bits R e M)</span></div>
-  <div class="row"><b>Relógio</b><span>FIFO circular: bit R = 1 ganha segunda chance</span></div></div>
-  <div class="card hl"><span class="lbl">Exemplo: 3 frames</span><span class="mono">2 3 2 1 5 2 4 5 3 2 5 2</span> → FIFO <b>9</b> faltas, LRU <b>7</b>, ótimo 6.</div></div>
-  <div><div class="card"><span class="lbl">Anomalia de Belady</span><span class="mono">1 2 3 4 1 2 5 1 2 3 4 5</span> no FIFO: 3 frames → <b>9</b> faltas; 4 frames → <b>10</b>. LRU e ótimo não sofrem (algoritmos de pilha).</div>
-  <div class="card"><span class="lbl">Working set e thrashing</span><ul><li><b>Working set</b>: páginas usadas num intervalo recente.</li><li>Se a soma dos working sets não cabe na RAM → <b>thrashing</b>: o sistema só pagina e quase não executa.</li></ul></div>
-  <div class="trap"><h4>"Mais memória, sempre menos faltas"</h4><p>Falso no FIFO (Belady). Verdade no LRU e no ótimo.</p></div></div></div>` },
+  <div class="row"><b>Ótimo</b><span>tira a que vai demorar mais para ser usada. Impossível na prática; serve de referência</span></div>
+  <div class="row"><b>FIFO</b><span>tira a que entrou primeiro</span></div>
+  <div class="row"><b>LRU</b><span>tira a que está há mais tempo sem uso</span></div>
+  <div class="row"><b>Relógio</b><span>FIFO que dá segunda chance a quem foi usada</span></div></div></div>
+  <div><div class="card"><span class="lbl">Anomalia de Belady</span>No FIFO, aumentar o número de frames pode <b>aumentar</b> as faltas. LRU e ótimo não têm esse problema.</div>
+  <div class="card"><span class="lbl">Thrashing</span>O conjunto de páginas em uso (<b>working set</b>) não cabe na RAM: o sistema passa mais tempo trocando páginas do que executando.</div></div></div>
+  <div class="card hl"><span class="lbl">Exemplo</span>3 frames, referências 2 3 2 1 5 2 4 5 3 2 5 2: FIFO <b>9</b> faltas, LRU <b>7</b>, ótimo 6.</div>` },
   
-      { titulo: 'Memória sem paginação: fragmentação e segmentação',
+      { titulo: 'Fragmentação e segmentação',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Fragmentação</span><ul>
-  <li><b>Interna</b>: sobra dentro do bloco (3 KB numa partição de 8 KB).</li>
-  <li><b>Externa</b>: sobra entre blocos; há memória livre, mas nenhum buraco contíguo que caiba.</li>
-  <li>Remédios: compactar (custa relocar) ou <b>swapping</b> (processo inteiro para o disco).</li></ul></div>
-  <table class="tbl"><tr><th>Buracos 100, 500, 200, 300, 600</th><th>212</th><th>417</th><th>112</th><th>426</th></tr>
-  <tr><td>first-fit (1º que cabe)</td><td>500</td><td>600</td><td>288</td><td>espera</td></tr>
-  <tr><td>best-fit (menor que cabe)</td><td>300</td><td>500</td><td>200</td><td>600</td></tr>
-  <tr><td>worst-fit (maior)</td><td>600</td><td>500</td><td>388</td><td>espera</td></tr></table></div>
-  <div><div class="card"><span class="lbl">Segmentação</span><ul><li>Endereço = (segmento, deslocamento); tabela com <b>base e limite</b>.</li><li>Base 4000, limite 500: (2, 120) → 4120; (2, 620) → <b>exceção</b> (segmentation fault).</li></ul></div>
-  <table class="tbl"><tr><th></th><th>Paginação</th><th>Segmentação</th></tr><tr><td>blocos</td><td>fixos</td><td>variáveis, lógicos</td></tr><tr><td>programador vê?</td><td>não</td><td>sim</td></tr><tr><td>fragmentação</td><td>interna</td><td>externa</td></tr></table>
-  <div class="key">Paginação elimina a fragmentação externa, não a interna.</div></div></div>` },
+  <div class="card"><span class="lbl">Fragmentação interna</span>Sobra espaço <b>dentro</b> do bloco alocado. Ex.: 3 KB numa partição de 8 KB.</div>
+  <div class="card"><span class="lbl">Fragmentação externa</span>Há memória livre no total, mas espalhada em buracos pequenos demais.</div>
+  <div class="card"><span class="lbl">Onde alocar</span><b>First-fit</b>: o primeiro buraco que cabe. <b>Best-fit</b>: o menor que cabe. <b>Worst-fit</b>: o maior.</div>
+  <div class="card"><span class="lbl">Segmentação</span>Divide o programa em partes lógicas (código, dados, pilha), cada uma com base e limite. Passar do limite gera erro (segmentation fault).</div></div>
+  <table class="tbl"><tr><th></th><th>Paginação</th><th>Segmentação</th></tr><tr><td>tamanho dos blocos</td><td>fixo</td><td>variável</td></tr><tr><td>fragmentação</td><td>interna</td><td>externa</td></tr></table>` },
   
-      { titulo: 'E/S e sistema de arquivos',
+      { titulo: 'Entrada e saída e sistema de arquivos',
         html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Camadas de E/S</span>processo (read/write) → subsistema de E/S (genérico) → <b>driver</b> (só ele conhece o dispositivo) → controlador → dispositivo.</div>
-  <table class="tbl"><tr><th>Técnica</th><th>CPU ocupada</th></tr><tr><td><b>E/S programada</b> (polling): copia cada palavra</td><td>a transferência toda</td></tr><tr><td><b>Interrupção</b>: o controlador avisa</td><td>uma por evento</td></tr><tr><td><b>DMA</b>: copia o bloco e interrompe no fim</td><td>começo e fim do bloco</td></tr></table>
-  <div class="card hl"><span class="lbl">Exemplo: 64 KiB</span>PIO, 4 B a 0,2 µs: 16.384 cópias = <b>3,28 ms</b>. DMA, blocos de 4 KiB, 10 µs por interrupção: 16 × 10 = <b>160 µs</b>.</div></div>
-  <div><table class="tbl"><tr><th>Alocação</th><th>Ler o bloco 101</th><th>Problema</th></tr>
-  <tr><td><b>contígua</b></td><td>direto</td><td>fragmentação externa; difícil crescer</td></tr>
-  <tr><td><b>encadeada</b> (FAT)</td><td>percorre os 100</td><td>acesso direto lento</td></tr>
-  <tr><td><b>indexada</b> (i-node)</td><td>índice → entrada</td><td>um bloco de índice por arquivo</td></tr></table>
-  <div class="card"><ul><li>Diretórios: nível único → dois níveis → árvore.</li><li>Espaço livre por <b>bitmap</b>: 1 TiB / 4 KiB = 2<sup>28</sup> bits = 32 MiB.</li><li>Proteção: rwx de dono, grupo e outros, ou ACL.</li></ul></div>
-  <div class="trap"><h4>"Com DMA a transferência é instantânea"</h4><p>O tempo de transferir continua; cai o tempo de CPU gasto nela.</p></div></div></div>` }
+  <div><table class="tbl"><tr><th>Técnica de E/S</th><th>CPU</th></tr>
+  <tr><td><b>E/S programada</b>: a CPU testa o dispositivo em laço e copia cada dado</td><td>ocupada o tempo todo</td></tr>
+  <tr><td><b>Interrupção</b>: o dispositivo avisa quando tem dado</td><td>livre entre os avisos</td></tr>
+  <tr><td><b>DMA</b>: o controlador copia o bloco direto para a memória e avisa no fim</td><td>livre durante a cópia</td></tr></table>
+  <div class="card"><span class="lbl">Driver</span>A única camada que conhece o dispositivo; as de cima são genéricas.</div></div>
+  <div><table class="tbl"><tr><th>Alocação de arquivo</th><th>Vantagem</th><th>Problema</th></tr>
+  <tr><td><b>Contígua</b></td><td>acesso direto rápido</td><td>fragmentação externa</td></tr>
+  <tr><td><b>Encadeada</b></td><td>cresce fácil</td><td>para ler um bloco, percorre os anteriores</td></tr>
+  <tr><td><b>Indexada</b></td><td>acesso direto pelo índice</td><td>um bloco de índice por arquivo</td></tr></table></div></div>
+  <div class="trap"><h4>DMA não deixa a transferência instantânea</h4><p>Ela demora o mesmo; o que muda é que a CPU fica livre.</p></div>` }
   ]
 });
 

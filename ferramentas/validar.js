@@ -162,10 +162,11 @@ for (const id of lista) {
     if (q.formato === 'assercao-razao') {
       if (q.alternativas) aviso(`${onde}: asserção-razão não precisa de alternativas (o site usa as padrão)`);
       if (!/PORQUE/.test(q.enunciado || '')) aviso(`${onde}: asserção-razão sem "PORQUE" no enunciado`);
-    } else if (!Array.isArray(q.alternativas) || q.alternativas.length !== 5) erro(`${onde}: precisa de 5 alternativas`);
-    if (!Number.isInteger(q.correta) || q.correta < 0 || q.correta > 4) erro(`${onde}: correta deve ser 0..4`);
+    } else if (!Array.isArray(q.alternativas) || q.alternativas.length < 4 || q.alternativas.length > 5) erro(`${onde}: precisa de 4 ou 5 alternativas`);
+    const nAlt = q.formato === 'assercao-razao' ? 5 : (q.alternativas || []).length;
+    if (!Number.isInteger(q.correta) || q.correta < 0 || q.correta >= nAlt) erro(`${onde}: correta deve ser 0..${nAlt - 1}`);
     else letras[q.correta]++;
-    if (!Array.isArray(q.comentarios) || q.comentarios.length !== 5) erro(`${onde}: precisa de 5 comentários`);
+    if (!Array.isArray(q.comentarios) || q.comentarios.length !== nAlt) erro(`${onde}: precisa de ${nAlt} comentários`);
     else q.comentarios.forEach((c, i) => { if (!c || c.length < 15) aviso(`${onde}: comentário ${'ABCDE'[i]} muito curto`); });
     if (!semanasValidas.has(q.semana)) aviso(`${onde}: semana ${q.semana} não está em semanas[]`);
     htmlBalanceado(q.enunciado, onde);
@@ -176,14 +177,14 @@ for (const id of lista) {
     const c = txt.match(CITA);
     if (c) aviso(`${onde}: enunciado cita "${c[0]}" (questão deve testar o conteúdo, não lembrar da aula)`);
     // pistas que deixam acertar sem saber o conteúdo
-    if (Array.isArray(q.alternativas) && q.alternativas.length === 5 && Number.isInteger(q.correta)) {
+    if (Array.isArray(q.alternativas) && q.alternativas.length >= 4 && Number.isInteger(q.correta)) {
       const limpo = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, 'x').replace(/\s+/g, ' ').trim();
       const L = q.alternativas.map((a) => limpo(a).length);
       if (q.formato === 'afirmativas') {
         const verd = (limpo(q.alternativas[q.correta]).match(/\b(IV|V|I{1,3})\b/g) || []);
         nAfi++; for (const r of verd) itensV[r] = (itensV[r] || 0) + 1;
       } else if (Math.max(...L) >= 30) {
-        const outras = L.filter((_, i) => i !== q.correta), media = outras.reduce((a, b) => a + b, 0) / 4;
+        const outras = L.filter((_, i) => i !== q.correta), media = outras.reduce((a, b) => a + b, 0) / outras.length;
         const maisLonga = L[q.correta] > Math.max(...outras);
         nTexto++; if (maisLonga) nMaisLonga++;
         if (maisLonga && L[q.correta] > 1.2 * media) aviso(`${onde}: a correta é a mais longa (${L[q.correta]} vs média ${Math.round(media)} caracteres): iguale as erradas ou enxugue a certa`);
@@ -200,7 +201,8 @@ for (const id of lista) {
   if (nAfi >= 4) console.log(`  afirmativas: itens verdadeiros ${['I', 'II', 'III', 'IV', 'V'].filter((r) => itensV[r]).map((r) => r + ' ' + itensV[r]).join(', ')} em ${nAfi}`);
   const nq = (m.questoes || []).length;
   if (MINIMO[id] && nq < MINIMO[id]) erro(`só ${nq} questões; mínimo ${MINIMO[id]}`);
-  const max = Math.max(...letras), min = Math.min(...letras);
+  const usadas = (m.questoes || []).some((q) => q.formato === 'assercao-razao' || (q.alternativas || []).length === 5) ? letras : letras.slice(0, 4);
+  const max = Math.max(...usadas), min = Math.min(...usadas);
   if (nq >= 10 && max > 2.2 * Math.max(1, min) && max - min > 3) aviso(`gabarito concentrado: A-E = ${letras.join('/')}`);
   console.log(`  ${(m.resumos || []).length} resumos · ${m.decks.length} decks · ${nq} questões (A-E ${letras.join('/')}; ${Object.entries(porDif).map(([k, v]) => k + ' ' + v).join(', ')})`);
   console.log(`  formatos: ${Object.entries(porFmt).map(([k, v]) => k + ' ' + v).join(', ')}`);
