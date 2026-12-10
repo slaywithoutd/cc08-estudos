@@ -1,300 +1,188 @@
 // data/aulas/lideranca.js — carregado depois de data/lideranca.js
-// Deck da matéria inteira (uma aula por semana), resumo rápido e glossário.
+// Aulas em formato de revisão (fichas por tema, sem animação), resumo rápido e glossário.
+window.DATA = window.DATA || {};
+window.DATA.lideranca = window.DATA.lideranca || {};
 window.DATA.lideranca.aulas = [];
 
-/* =====================================================================
-   AULA 1 — Poder, hierarquia e o caso Challenger
-   ===================================================================== */
+// ================================================================
+// S1 — Poder, hierarquia e o caso Challenger
+// ================================================================
 window.DATA.lideranca.aulas.push({
   semana: 1,
-  titulo: 'Poder, hierarquia e o caso Challenger',
+  titulo: "Poder, hierarquia e o caso Challenger",
   resumo: {
-    pontos: [
-      'Challenger (28/01/1986): o O-ring perde elasticidade perto de 0 °C; os engenheiros alertaram e foram excluídos da decisão. A causa que a aula cobra é a <b>estrutura de poder</b>.',
-      'Inversão do ônus da prova: de "prove que é seguro lançar" para "prove que não é seguro"; em TI, "a gente corrige em produção".',
-      'Foucault: o poder circula em rede (microfísica); vigilância panóptica descentralizada entre pares. Bourdieu: capital simbólico, violência simbólica (aceita pelo dominado), campo e habitus.',
-      'Gestão horizontal é horizontal só no operacional: autonomia tática ≠ estratégica (Ferreira, 2024); três contradições do ágil (Adorno); pop management.',
-      'Bases de poder: legítimo, recompensa, coercitivo, referência, especialista (competência) e informação. O poder de competência só funciona com segurança psicológica.',
-      'Anomia e hiperburocracia levam ao mesmo silêncio; o equilíbrio é regra clara + canal seguro de denúncia + diálogo aberto.',
-      'Quatro pilares de Greer: liderança por especialização, domínios com autonomia real, pirâmide e não escada, reduzir a distância de poder.',
-      'Tech lead ético: identificar o poder em jogo, documentar o risco, escalar por canais formais, não excluir a equipe técnica, recusar assinar, negociar com dados.'
+    "pontos": [
+      "<b>Challenger</b>: o O-ring não veda no frio, os engenheiros alertaram e foram excluídos da decisão. A causa cobrada é a estrutura de poder.",
+      "<b>Inversão do ônus da prova</b>: de \"prove que é seguro lançar\" para \"prove que não é seguro\". Em TI: \"corrigimos em produção\".",
+      "<b>Foucault</b>: o poder circula em rede (microfísica) e os pares se vigiam. <b>Bourdieu</b>: capital simbólico, violência simbólica, campo e habitus.",
+      "Gestão horizontal só vale no operacional: autonomia tática ≠ estratégica (Ferreira).",
+      "<b>French e Raven</b>: legítimo (cargo), recompensa, coercitivo (punição), referência (admiração), competência (saber técnico) e informação.",
+      "<b>Anomia</b> (sem regras) e <b>hiperburocracia</b> (regras demais) levam ao mesmo silêncio. Equilíbrio: regra clara, canal seguro, diálogo.",
+      "<b>Greer</b>: especialização, áreas de domínio, pirâmide e não escada, reduzir a distância de poder. Autoestudo: clareza, justiça, voz, bem-estar."
     ],
-    chave: 'O Challenger não foi só um bug: foi uma falha de poder, em que o ônus da prova passou de quem queria lançar para quem alertava o risco, e quem sabia foi excluído da decisão.',
-    pegadinha: 'Confundir violência simbólica (o dominado aceita a dominação como natural) com coerção, ou ler o pilar 4 de Greer como "o líder recua e o time decide o risco sozinho".'
+    "chave": "O Challenger foi uma falha de poder na decisão em grupo: quem sabia do risco ficou sem voz e teve de provar que não era seguro.",
+    "pegadinha": "Confundir violência simbólica (o dominado aceita) com poder coercitivo (ameaça de punição), ou ler o pilar 4 de Greer como o líder deixar a decisão de risco com o time."
   },
   slides: [
-    { titulo: 'Sistemas não falham só por bugs, mas pelas relações de poder da equipe',
-      html: `
-<div class="card navy" data-s="1"><span class="lbl">Desafio inicial</span>Seu sistema entra em produção amanhã. Na véspera, você acha uma falha crítica. O gestor diz: "sobe assim mesmo". Quem tem o poder de parar o lançamento? E quem <b>deveria</b> ter?</div>
-<div class="flow" data-s="2">
-<div class="card">Estrutura de poder</div><span class="arr">→</span><div class="card">Ruptura na comunicação</div><span class="arr">→</span><div class="card hl">Catástrofe do sistema</div>
-</div>
-<p data-s="3"><b>28 de janeiro de 1986:</b> o Challenger explode 73 segundos após o lançamento e mata os sete tripulantes. Os engenheiros já sabiam do risco e foram silenciados pela hierarquia.</p>` },
-
-    { deck: 'lid-d-challenger' },
-
-    { titulo: 'Para Foucault, o poder não fica no topo: circula em rede',
-      html: `
-<div class="card" data-s="1"><span class="lbl">Microfísica do poder</span>O poder não pertence a alguém: circula como uma rede capilar de relações cotidianas.</div>
-<div class="card" data-s="2"><span class="lbl">No Challenger</span>Não foi só Lawrence Mulloy. Foi uma atmosfera de medo, jargões de intimidação e discursos que tornaram ilegítimo o alerta dos engenheiros.</div>
-<div class="card hl" data-s="3"><span class="lbl">Silenciamento como dispositivo disciplinar</span>Excluir os engenheiros da reunião final usou o espaço e a exclusão como poder para produzir um <b>"regime de verdade"</b>: era seguro porque a papelada dizia que era.</div>` },
-
-    { titulo: 'Bourdieu explica por que o dominado aceita a dominação',
-      html: `
-<div class="rows">
-<div class="row" data-s="1"><b>Capital simbólico</b><span>prestígio que dá autoridade à palavra: a NASA tornou o saber dos engenheiros "menos legítimo" que a palavra dos executivos</span></div>
-<div class="row" data-s="2"><b>Violência simbólica</b><span>dominação aceita pelos dominados: alguns engenheiros concordaram para não "causar problemas"</span></div>
-<div class="row" data-s="3"><b>Campo e habitus</b><span>regras tácitas faziam o alinhamento com a gestão parecer natural; o habitus dos engenheiros (dizer a verdade técnica) colidiu com elas</span></div>
-</div>
-<div class="trap" data-s="4"><h4>Violência simbólica não é ameaça</h4><p>A marca é a <b>aceitação</b>: o dev que defende sozinho as horas extras não pagas como "parte da cultura".</p></div>
-<p data-s="5"><b>Complementares</b> (Cappelle, Melo e Brito, 2005): Bourdieu explica a <b>estabilidade</b> das instituições; Foucault, os <b>conflitos e resistências</b> do dia a dia.</p>` },
-
-    { titulo: 'A gestão "horizontal" costuma ser horizontal só no nível operacional',
-      html: `
-<div class="grid g2">
-<div class="card" data-s="1"><span class="lbl">O discurso</span>squads autônomos, organograma flat, todos com voz igual</div>
-<div class="card navy" data-s="2"><span class="lbl">A realidade (Ferreira, 2024)</span>sob pressão de investidor ou orçamento, a hierarquia vertical volta de cima</div>
-</div>
-<p class="big" data-s="3">autonomia tática ≠ autonomia estratégica</p>
-<div class="rows" data-s="4">
-<div class="row"><b>Horizontalidade híbrida</b><span>código com o time; negócio e orçamento com os fundadores</span></div>
-<div class="row"><b>Sobrecarga de papéis</b><span>uma pessoa é dev, Scrum Master e PO sem ganhar por isso</span></div>
-<div class="row"><b>Fragilização dos vínculos</b><span>estética descontraída com pejotização e informalidade</span></div>
-</div>
-<p data-s="5">As três contradições vêm da dialética negativa de Adorno: "quebrar o invólucro" do discurso dominante. "O código é seu; a decisão de lançar não é."</p>` },
-
-    { titulo: 'Sem chefe à vista, o controle se disfarça de estética e se espalha entre pares',
-      html: `
-<div class="card" data-s="1"><span class="lbl">Pop management</span>Importação acrítica do Vale do Silício (hoodie, puff, cerveja na sexta). "Vestir a camisa" e "somos uma família" obtêm cooperação afetiva e <b>ocultam conflitos</b> entre colaboradores e acionistas.</div>
-<div class="card" data-s="2"><span class="lbl">Vigilância entre pares</span>No Scrum, o chefe fiscalizador some, mas o controle passa ao grupo: métricas públicas e dailies expõem quem rende menos, e o time pressiona. Mais eficiente e mais pesado.</div>
-<div class="card hl" data-s="3"><span class="lbl">Vigilância panóptica descentralizada</span>Sem observador central: sistemas, gestores, colegas, métricas e a própria pessoa vigiam. Cada um vigia todos; todos vigiam cada um.</div>
-<p data-s="4">Num squad do TAPI, um ranking de commits projetado na daily vira esse panóptico. A pergunta não é abolir métricas, e sim para que servem e quem as usa contra quem.</p>` },
-
-    { titulo: 'O poder nas organizações vem de várias fontes além do cargo',
-      html: `
-<table class="tbl">
-<tr><th>Base</th><th>De onde vem</th><th>Num squad</th></tr>
-<tr data-s="1"><td><b>Legítimo</b></td><td>do cargo</td><td>a CTO define o prazo porque é a CTO</td></tr>
-<tr data-s="1"><td><b>Recompensa</b></td><td>dar algo desejado</td><td>"quem fechar a sprint, indico para promoção"</td></tr>
-<tr data-s="1"><td><b>Coercitivo</b></td><td>punir</td><td>"se não subir hoje, sai do projeto"</td></tr>
-<tr data-s="2"><td><b>Referência</b></td><td>admiração pela pessoa</td><td>a dev admirada propõe uma convenção e todos seguem</td></tr>
-<tr data-s="2"><td><b>Especialista</b></td><td>saber técnico reconhecido</td><td>o sênior diz "isso trava em produção" e o time ouve</td></tr>
-<tr data-s="2"><td><b>Informação</b></td><td>o conteúdo convence por si</td><td>um log mostrando a falha convence, venha de quem vier</td></tr>
-</table>
-<div class="trap" data-s="3"><h4>Especialista ≠ informação; legítimo ≠ justo</h4><p>Especialista: confio em <b>quem</b> fala. Informação: o <b>conteúdo</b> convence. Legítimo é o poder do cargo, não o "correto".</p></div>
-<p data-s="4">Slides: Soto (2002) e French e Raven. A lista completa (1959; informação em 1965) vem do autoestudo.</p>` },
-
-    { titulo: 'O poder de competência só funciona onde há segurança psicológica',
-      html: `
-<div class="card" data-s="1"><span class="lbl">O que é</span>Poder que nasce do domínio técnico, reconhecido pelos pares como legítimo <b>independentemente do cargo</b>. Em times de tecnologia, costuma ser a fonte mais influente.</div>
-<div class="card navy" data-s="2"><span class="lbl">A condição</span>Só é exercido se a pessoa puder falar <b>sem medo de retaliação</b>.</div>
-<div class="key" data-s="3">No Challenger, os engenheiros tinham competência de sobra; faltou o ambiente para que ela valesse. Competência sem voz não para um lançamento.</div>` },
-
-    { titulo: 'Regras de menos e regras demais produzem o mesmo silêncio',
-      html: `
-<div class="grid g2">
-<div class="card" data-s="1"><span class="lbl">Anomia: sem regras</span>"Tudo parece permitido": o poder dos chefes se expande sem limite. Favorece assédio, arbitrariedade e erosão da confiança.</div>
-<div class="card" data-s="2"><span class="lbl">Hiperburocracia: regras demais</span>Regulação rígida sufoca criatividade e autonomia e cria cultura do medo: melhor calar do que denunciar.</div>
-</div>
-<div class="card hl" data-s="3"><span class="lbl">Equilíbrio funcional</span>regras claras de conduta + canais seguros de denúncia + diálogo aberto = o risco técnico pode ser dito sem medo</div>
-<div class="trap" data-s="4"><h4>Falta de regra não liberta</h4><p>Ela concentra poder em quem já manda. Os dois extremos chegam ao silêncio por caminhos diferentes.</p></div>` },
-
-    { titulo: 'O assédio moral em TI costuma ser sutil, não escancarado',
-      html: `
-<p data-s="1">A cultura do medo, em que discordar tecnicamente gera retaliação, transferência ou demissão, destrói a inovação antes de qualquer código (Martiningo Filho e Siqueira, 2008).</p>
-<div class="grid g3">
-<div class="card" data-s="2"><span class="lbl">Silêncio estratégico</span>quem conhece o risco cala para não ser rotulado de "problemático"</div>
-<div class="card" data-s="3"><span class="lbl">Desengajamento gradual</span>decisões técnicas sempre ignoradas levam a burnout silencioso e turnover</div>
-<div class="card" data-s="4"><span class="lbl">Normalização da sobrecarga</span>horas extras não pagas, acúmulo de funções e prazos irreais aceitos como "cultura": violência simbólica naturalizada</div>
-</div>` },
-
-    { titulo: 'Hierarquias não são o problema; hierarquias disfuncionais são',
-      html: `
-<p data-s="1">Lindred Greer (UC Berkeley) propõe quatro pilares para uma hierarquia saudável:</p>
-<div class="rows">
-<div class="row" data-s="2"><b>1. Liderança por especialização</b><span>autoridade a quem tem competência real e sabe lidar com pessoas, não por tempo de casa ou dominância</span></div>
-<div class="row" data-s="3"><b>2. Domínios com autonomia real</b><span>cada um decide na sua área (banco, segurança, front) com um líder coordenando o todo</span></div>
-<div class="row" data-s="4"><b>3. Pirâmide, não escada</b><span>base larga com apoio entre pares; escada estreita cria feudos e sabotagem</span></div>
-<div class="row" data-s="5"><b>4. Reduzir a distância de poder</b><span><b>um passo atrás</b> (escuta ativa) e <b>um passo à frente</b> (assumir a decisão difícil)</span></div>
-</div>
-<div class="trap" data-s="6"><h4>O pilar 4 tem duas metades</h4><p>Reduzir distância não é o líder sumir nem terceirizar o risco ao time: ele recua para ouvir <b>e</b> avança para assumir a escolha.</p></div>` },
-
-    { titulo: 'Clareza, justiça, voz e bem-estar são as quatro chaves do autoestudo',
-      html: `
-<table class="tbl">
-<tr><th>Chave</th><th>Leitura didática</th><th>Conversa com</th></tr>
-<tr data-s="1"><td><b>Clareza</b></td><td>todos sabem quem decide o quê e com que critério</td><td>pilar 2; antídoto da anomia</td></tr>
-<tr data-s="2"><td><b>Justiça</b></td><td>posições e recompensas por critérios conhecidos e iguais</td><td>pilares 1 e 3</td></tr>
-<tr data-s="3"><td><b>Voz</b></td><td>qualquer um aponta risco sem retaliação</td><td>pilar 4; canais seguros</td></tr>
-<tr data-s="4"><td><b>Bem-estar</b></td><td>a estrutura não vive de sobrecarga, medo ou assédio</td><td>prevenção do assédio moral</td></tr>
-</table>
-<div class="card hl" data-s="5"><span class="lbl">Não misture as listas</span>"Quatro pilares" dos slides = especialização · domínios · pirâmide · distância de poder. "Clareza, justiça, voz, bem-estar" = material de autoestudo.</div>` },
-
-    { titulo: 'Na liderança participativa, o gestor define o quê e o porquê; o time, o como',
-      html: `
-<p data-s="1">Não é consenso absoluto nem ausência de hierarquia: é incluir de verdade o time nas decisões que afetam seu trabalho. Traz mais engajamento, menos turnover e decisões melhores (Ayesuwa e Okwuokei, 2023).</p>
-<ol class="steps">
-<li data-s="2"><b>Feedbacks estruturados e frequentes:</b> 1:1s em que se sinaliza risco técnico e interpessoal sem julgamento.</li>
-<li data-s="3"><b>Canais seguros de denúncia:</b> ouvidoria independente e política antirretaliação.</li>
-<li data-s="4"><b>Decisões bottom-up sobre o técnico:</b> quem vive o código decide sobre o código.</li>
-</ol>` },
-
-    { titulo: 'Quando a voz é ignorada, a resistência aparece de quatro formas',
-      html: `
-<div class="rows">
-<div class="row" data-s="1"><b>1. Redes informais</b><span>chats laterais, pair programming não oficial: o saber circula fora dos canais formais</span></div>
-<div class="row" data-s="2"><b>2. Adaptação seletiva</b><span>cumpre a norma no papel e adapta o processo real ("fazemos a daily, mas decidimos no Slack")</span></div>
-<div class="row" data-s="3"><b>3. Resistência silenciosa</b><span>desengajamento, pedido de transferência, turnover</span></div>
-<div class="row" data-s="4"><b>4. Contestação ativa</b><span>questionar prazos irreais, <b>documentar riscos formalmente</b>, usar canais de escalada</span></div>
-</div>
-<p data-s="5">Só a quarta protege o sistema às claras, e é ela que o checklist do tech lead ético transforma em método.</p>` },
-
-    { titulo: 'No caso PaySafe, "corrigimos em produção" é o Challenger em versão fintech',
-      html: `
-<div class="card navy" data-s="1"><span class="lbl">Caso</span>A 24 h do go-live de um gateway de pagamentos que garante a sobrevivência da startup, a dev sênior de segurança acha um <b>buffer overflow</b> na biblioteca de criptografia sob alto tráfego. Corrigir exige 3 semanas. CFO e PO: "Se cancelarmos, a empresa fecha. Subam e corrigimos em produção."</div>
-<div class="quiz" data-s="2"><p class="q">Que bases de poder estão em jogo, e qual é o paralelo com 1986?</p>
-<p class="r" data-s="3"><b>Poder legítimo</b> (o cargo de CFO e PO) somado a <b>pressão coercitiva</b> sobre o time. O paralelo: o ônus da prova passou para quem achou o risco.</p></div>
-<div class="key" data-s="4">O tech lead ético documenta o risco, escala por canais formais, não exclui a equipe técnica, recusa assinar o que não é seguro e negocia prazo com dados. Allan McDonald recusou-se a assinar.</div>` }
+      { titulo: 'Caso Challenger: os fatos e a lição',
+        html: `<div class="grid g2">
+  <div><div class="rows">
+  <div class="row"><b>Problema técnico</b><span>O O-ring (anel de borracha que veda a junta do foguete) perde elasticidade perto de 0 °C e não sela. O risco era conhecido.</span></div>
+  <div class="row"><b>Alerta</b><span>Na véspera, os engenheiros recomendaram não lançar. Os executivos decidiram <b>sem os engenheiros</b>.</span></div>
+  <div class="row"><b>Pressões</b><span>Cronograma, visibilidade pública, discurso presidencial, contratos futuros.</span></div>
+  <div class="row"><b>Feynman</b><span>Mostrou o O-ring endurecendo em água gelada: a realidade vem antes das relações públicas.</span></div></div></div>
+  <div><table class="tbl"><tr><th>Ônus da prova</th><th>Quem precisa provar</th></tr>
+  <tr><td>Protocolo</td><td>quem quer lançar prova que <b>é seguro</b>; na dúvida, não lança</td></tr>
+  <tr><td>Na véspera (invertido)</td><td>quem alerta prova que <b>não é seguro</b></td></tr></table>
+  <div class="key">Não faltou informação técnica: faltou voz. A causa cobrada é a <b>estrutura de poder</b>, não o defeito da peça.</div></div></div>` },
+  
+      { titulo: 'Decisão em grupo sob pressão e o tech lead ético',
+        html: `<div class="grid g2">
+  <div><table class="tbl"><tr><th>Challenger</th><th>Equipe de software</th></tr>
+  <tr><td>Engenheiros alertam sobre o O-ring</td><td>Dev acha falha crítica na véspera da entrega</td></tr>
+  <tr><td>Pressão de cronograma</td><td>Demo ou go-live amanhã</td></tr>
+  <tr><td>"Prove que não é seguro"</td><td>"Sobe assim e corrigimos em produção"</td></tr>
+  <tr><td>Reunião sem os engenheiros</td><td>Decisão no chat dos líderes, sem quem achou a falha</td></tr></table>
+  <div class="trap"><h4>Tratar como falha técnica</h4><p>A resposta esperada aponta quem decidiu e quem ficou sem voz, não o bug.</p></div></div>
+  <div><div class="card"><span class="lbl">Tech lead ético</span><ul>
+  <li>Identifica as bases de poder em jogo</li>
+  <li>Documenta o risco formalmente</li>
+  <li>Escala por canais formais</li>
+  <li>Não exclui a equipe técnica da decisão</li>
+  <li>Recusa assinar o que não é seguro</li>
+  <li>Negocia prazo com dados técnicos</li></ul></div>
+  <div class="card hl"><span class="lbl">Sinais de decisão em grupo ruim</span>Quem conhece o risco está fora da sala; o prazo vale mais que o dado; quem discorda precisa de prova irrefutável.</div></div></div>` },
+  
+      { titulo: 'Foucault × Bourdieu',
+        html: `<table class="tbl"><tr><th></th><th>Foucault</th><th>Bourdieu</th></tr>
+  <tr><td>Ideia central</td><td><b>Microfísica do poder</b>: o poder não fica no topo, circula em rede nas relações do dia a dia</td><td>A dominação se mantém porque é <b>aceita como natural</b></td></tr>
+  <tr><td>Conceitos</td><td><b>Vigilância</b> (panóptico), disciplina, silenciamento</td><td><b>Capital simbólico</b>: prestígio que dá autoridade à fala. <b>Violência simbólica</b>: dominação aceita pelo dominado. <b>Campo</b>: espaço com regras tácitas. <b>Habitus</b>: disposições incorporadas</td></tr>
+  <tr><td>Explica</td><td>conflitos e resistências cotidianas</td><td>estabilidade das instituições</td></tr>
+  <tr><td>Na equipe</td><td>Ranking de commits na daily: os pares se vigiam, sem chefe fiscalizando</td><td>Dev defende hora extra não paga como "parte da cultura"</td></tr></table>
+  <div class="trap"><h4>Violência simbólica não é coerção</h4><p>Não há ameaça: o dominado concorda. Ameaça de punição é poder coercitivo.</p></div>` },
+  
+      { titulo: 'O mito da gestão horizontal e as contradições do ágil',
+        html: `<div class="grid g2">
+  <div><table class="tbl"><tr><th>Autonomia</th><th>Decide sobre</th><th>Fica com</th></tr>
+  <tr><td><b>Tática</b></td><td>o como: código, técnica, divisão das tarefas</td><td>o time</td></tr>
+  <tr><td><b>Estratégica</b></td><td>lançar, prazo, orçamento, prioridade do negócio</td><td>a direção</td></tr></table>
+  <div class="key">Para Ferreira, a gestão "horizontal" é horizontal só no operacional. Sob pressão de orçamento, a hierarquia vertical volta.</div>
+  <div class="card"><span class="lbl">Pop management</span>Estética informal ("somos uma família") que obtém cooperação e oculta a hierarquia.</div></div>
+  <div><div class="rows">
+  <div class="row"><b>Horizontalidade híbrida</b><span>código com o time; negócio com os fundadores</span></div>
+  <div class="row"><b>Sobrecarga de papéis</b><span>a mesma pessoa é dev, Scrum Master e PO</span></div>
+  <div class="row"><b>Vínculos frágeis</b><span>ambiente descontraído com contrato informal</span></div></div>
+  <div class="card"><span class="lbl">Vigilância entre pares</span>Sem chefe fiscalizando, métricas públicas e dailies fazem o próprio time pressionar quem rende menos.</div>
+  <div class="trap"><h4>Squad autônomo não decide tudo</h4><p>Autonomia sobre o código não inclui a decisão de lançar.</p></div></div></div>` },
+  
+      { titulo: 'Bases de poder de French e Raven',
+        html: `<table class="tbl"><tr><th>Base</th><th>De onde vem</th><th>Na equipe</th></tr>
+  <tr><td><b>Legítimo</b></td><td>do cargo</td><td>A CTO define o prazo porque é a CTO</td></tr>
+  <tr><td><b>Recompensa</b></td><td>poder dar algo desejado</td><td>"Quem fechar a sprint, indico para promoção"</td></tr>
+  <tr><td><b>Coercitivo</b></td><td>poder punir</td><td>"Se não subir hoje, sai do projeto"</td></tr>
+  <tr><td><b>Referência</b></td><td>admiração pela pessoa</td><td>A dev admirada propõe uma convenção e todos seguem</td></tr>
+  <tr><td><b>Competência</b> (especialista)</td><td>saber técnico reconhecido</td><td>O sênior diz "isso trava em produção" e o time ouve</td></tr>
+  <tr><td><b>Informação</b> (incluída depois)</td><td>o conteúdo convence por si</td><td>O log que mostra a falha convence, venha de quem vier</td></tr></table>
+  <div class="grid g2">
+  <div class="key">O poder de competência só funciona com <b>segurança psicológica</b>: falar sem medo de retaliação.</div>
+  <div class="trap"><h4>Pares que se confundem</h4><p>Legítimo é o poder do cargo, não decisão justa. Referência: sigo porque admiro a pessoa, não pelo saber técnico.</p></div></div>` },
+  
+      { titulo: 'Anomia × hiperburocracia e os pilares de Greer',
+        html: `<div class="grid g2">
+  <div><table class="tbl"><tr><th></th><th>Anomia</th><th>Hiperburocracia</th></tr>
+  <tr><td>O que é</td><td>falta de regras claras</td><td>regras rígidas em excesso</td></tr>
+  <tr><td>Efeito</td><td>chefes sem limite, arbitrariedade</td><td>sufoca a autonomia, medo</td></tr>
+  <tr><td>Resultado</td><td colspan="2">o mesmo: <b>silêncio</b> sobre o risco</td></tr></table>
+  <p><b>Equilíbrio:</b> regra clara + canal seguro de denúncia.</p>
+  <div class="card"><span class="lbl">Assédio moral em TI</span>Sutil: silêncio, desengajamento, sobrecarga normalizada.</div>
+  <div class="card"><span class="lbl">Liderança participativa</span>Gestor define o quê; o time, o como. Voz ignorada vira <b>resistência</b>: redes informais, adaptação seletiva, silenciosa, contestação ativa.</div></div>
+  <div><div class="rows">
+  <div class="row"><b>1. Especialização</b><span>lidera quem tem competência real</span></div>
+  <div class="row"><b>2. Áreas de domínio</b><span>cada um decide na sua área</span></div>
+  <div class="row"><b>3. Pirâmide, não escada</b><span>base larga, apoio entre pares</span></div>
+  <div class="row"><b>4. Reduzir a distância de poder</b><span>ouvir o time e assumir a decisão difícil</span></div></div>
+  <p>Autoestudo: <b>clareza, justiça, voz e bem-estar</b>.</p>
+  <div class="trap"><h4>Pilar 4</h4><p>Não é deixar o risco com o time.</p></div></div></div>` }
   ]
 });
 
-/* =====================================================================
-   AULA 2 — Team building, as 5 disfunções, Pink e Sinek
-   ===================================================================== */
+// ================================================================
+// S2 — Team building, as 5 disfunções e o que motiva um time
+// ================================================================
 window.DATA.lideranca.aulas.push({
   semana: 2,
-  titulo: 'Team building, as 5 disfunções e o que motiva um time',
+  titulo: "Team building, as 5 disfunções e o que motiva um time",
   resumo: {
-    pontos: [
-      'Team building: fortalecer os laços para que o grupo alcance objetivos comuns. Benefícios: comunicação, motivação, confiança, produtividade, alta performance.',
-      '<b>Atividades</b> tiram o time do contexto habitual (jogos, música, ar livre); <b>facilitações</b> são reuniões para refletir com método sobre um desafio.',
-      'Nem todo grupo é time (seleção de 1994 × 2006): falta objetivo comum. "O líder é um guardião de valores."',
-      'Lencioni, de baixo para cima: ausência de confiança, medo do conflito, falta de comprometimento, fuga da responsabilidade, falta de atenção aos resultados.',
-      'Papel do líder: mostrar vulnerabilidade; moderar o conflito sem evitá-lo; dar clareza às decisões; tornar a cobrança coletiva; ser exemplo de foco no resultado do time.',
-      'Pink: motivação 1.0 (sobrevivência), 2.0 (recompensa e punição) e 3.0 (intrínseca: autonomia, maestria e propósito). Recompensa "se-então" atrapalha tarefas heurísticas.',
-      'Sinek (Golden Circle): quem inspira comunica de dentro para fora, por quê → como → o quê.'
+    "pontos": [
+      "<b>Team building</b>: fortalecer os laços para alcançar objetivos comuns. Um grupo só vira time com objetivo comum e confiança.",
+      "<b>Atividade</b> tira o time do contexto habitual; <b>facilitação</b> é reunião para refletir com método sobre um desafio real (retrospectiva).",
+      "O líder é o guardião dos valores do time.",
+      "<b>Lencioni</b>, da base ao topo: ausência de confiança, medo do conflito, falta de comprometimento, fuga da responsabilidade, falta de atenção aos resultados.",
+      "Papel do líder em cada uma: mostrar vulnerabilidade, moderar o conflito sem evitar, dar clareza às decisões, fazer os pares se cobrarem, dar o exemplo de foco coletivo.",
+      "<b>Pink</b>: motivação 3.0 é intrínseca: autonomia, maestria e propósito. Recompensa \"se-então\" piora tarefas heurísticas.",
+      "<b>Sinek</b>: quem inspira comunica por quê → como → o quê."
     ],
-    chave: 'Sem confiança não há conflito produtivo; sem conflito não há comprometimento; sem comprometimento ninguém se cobra; sem cobrança cada um olha o próprio resultado. Trate primeiro a disfunção mais baixa.',
-    pegadinha: 'Achar que o remédio da fuga da responsabilidade é o líder cobrar mais forte: é fazer os pares se cobrarem, sem centralizar no líder.'
+    "chave": "Com vários sintomas no time, trate primeiro a disfunção mais baixa da pirâmide, porque cada uma nasce da anterior.",
+    "pegadinha": "Achar que a fuga da responsabilidade se resolve com o líder cobrando mais forte: o remédio é os pares se cobrarem."
   },
   slides: [
-    { titulo: 'Um grupo começa a virar time quando define junto um objetivo comum',
-      html: `
-<div class="split">
-<div class="card" data-s="1"><span class="lbl">Antes de jogar, cada grupo definiu</span>objetivo comum ("sonho") · valores do time · nível de disciplina · uma pessoa guardiã dos valores · a estratégia</div>
-<div class="card" data-s="2"><span class="lbl">Bola no copo</span>a 1 m da caneca, 2 chances por pessoa, 2 pontos por acerto. Vence quem acertar mais em 10 min, ou quem terminar antes com <b>todos</b> tendo ao menos um acerto.</div>
-</div>
-<p data-s="3">A regra premia o time que garante a participação de cada um, não só o melhor arremessador.</p>
-<div class="card hl" data-s="4"><span class="lbl">Leitura da aula</span>O grupo construiu relações eficazes, respondeu rápido a mudanças e conflitos e viu a necessidade de objetivos compartilhados. Isso gera <b>confiança, a base de um time</b>.</div>` },
-
-    { titulo: 'No rúgbi, o scrum faz o time avançar como um bloco',
-      html: `
-<div class="grid g3">
-<div class="card" data-s="1"><span class="lbl">Retomar a bola em disputa</span>os blocos se agrupam e empurram juntos enquanto a bola é disputada</div>
-<div class="card" data-s="2"><span class="lbl">Premiar a equipe não infratora</span>quem não cometeu a falta introduz a bola e mantém a vantagem</div>
-<div class="card" data-s="3"><span class="lbl">Gerar pressão e espaço</span>um scrum forte empurra o adversário e abre campo para os jogadores de linha</div>
-</div>
-<p data-s="4">A metáfora que dá nome ao método ágil: ninguém avança sozinho; o bloco inteiro empurra na mesma direção.</p>` },
-
-    { titulo: 'Team building fortalece laços para que o grupo alcance objetivos comuns',
-      html: `
-<div class="card navy" data-s="1"><span class="lbl">Definição</span>Processo de fortalecer os laços entre os membros para melhorar comunicação, integração, desempenho, trabalho em equipe e liderança, envolvendo todos para alcançar <b>objetivos comuns</b>.</div>
-<p data-s="2"><b>Benefícios:</b> melhor comunicação · mais motivação · mais confiança · mais produtividade · equipes de alta performance.</p>
-<div class="trap" data-s="3"><h4>Retrospectiva é facilitação</h4><p>Uma reunião para o squad discutir, com método, por que a integração do compilador com o módulo de controle atrasou é <b>facilitação</b>. <b>Atividade</b> é o que tira o time do contexto habitual, como o jogo da bola no copo.</p></div>` },
-
-    { deck: 'lid-d-lencioni' },
-
-    { titulo: 'Cada disfunção nasce da que está embaixo dela',
-      html: `
-<div class="flow">
-<div class="card" data-s="1"><span class="lbl">1</span>sem <b>confiança</b>, ninguém se expõe</div><span class="arr" data-s="2">→</span>
-<div class="card" data-s="2"><span class="lbl">2</span>quem não se expõe <b>evita o conflito</b></div><span class="arr" data-s="3">→</span>
-<div class="card" data-s="3"><span class="lbl">3</span>quem não debateu <b>não se compromete</b></div><span class="arr" data-s="4">→</span>
-<div class="card" data-s="4"><span class="lbl">4</span>quem não se comprometeu <b>não aceita cobrança</b></div><span class="arr" data-s="5">→</span>
-<div class="card" data-s="5"><span class="lbl">5</span>sem cobrança, cada um olha <b>o próprio resultado</b></div>
-</div>
-<div class="key" data-s="6">Para diagnosticar, ataque a disfunção mais baixa que aparecer: metas públicas (nível 5) rendem pouco num time em que ninguém admite que não entendeu a tarefa (nível 1).</div>` },
-
-    { titulo: 'Cada disfunção tem um rótulo no livro e uma técnica que a denuncia',
-      html: `
-<table class="tbl">
-<tr><th>Disfunção</th><th>Rótulo no livro</th><th>Técnica dos slides</th></tr>
-<tr data-s="1"><td>1. Ausência de confiança</td><td>invulnerabilidade</td><td>histórias pessoais, perfis, feedback 360°, exercício de eficiência da equipe</td></tr>
-<tr data-s="2"><td>2. Medo do conflito</td><td>harmonia artificial</td><td>"mineradores" de conflito, "permissão em tempo real"</td></tr>
-<tr data-s="3"><td>3. Falta de comprometimento</td><td>ambiguidade</td><td>revisar decisões no fim da reunião, prazos claros, "terapia de exposição ao baixo risco"</td></tr>
-<tr data-s="4"><td>4. Fuga da responsabilidade</td><td>padrões baixos</td><td>padrões claros, revisões de progresso, recompensas coletivas</td></tr>
-<tr data-s="5"><td>5. Falta de atenção aos resultados</td><td>status e ego</td><td>gestão à vista com metas públicas, recompensa por resultado</td></tr>
-</table>
-<p data-s="6">Os rótulos vêm do livro de Lencioni (<i>Os 5 desafios das equipes</i>), não dos slides; servem para reconhecer a disfunção quando aparece com esse nome.</p>` },
-
-    { titulo: 'Harmonia sem debate é sintoma, e cobrança só do líder também',
-      html: `
-<div class="quiz"><p class="q">Na reunião de arquitetura do squad, ninguém discorda da proposta do tech lead. Depois, no chat lateral, todos a criticam. Que disfunção é, e o que o líder faz?</p>
-<p class="r" data-s="2"><b>Medo do conflito</b> (harmonia artificial). O líder modera o debate <b>sem interromper nem evitar</b>, garante que todas as vozes sejam ouvidas e usa "mineradores" e "permissão em tempo real".</p></div>
-<div class="trap" data-s="3"><h4>Fuga da responsabilidade</h4><p>Se o sintoma é "a cobrança fica com o líder", o remédio é os pares se cobrarem, e não o líder cobrar mais forte.</p></div>` },
-
-    { titulo: 'Para Pink, a motivação 3.0 troca a cenoura e o chicote pelo impulso interno',
-      html: `
-<div class="rows">
-<div class="row" data-s="1"><b>Motivação 1.0</b><span>sobrevivência: impulsos biológicos (comer, abrigar-se, reproduzir)</span></div>
-<div class="row" data-s="2"><b>Motivação 2.0</b><span>recompensa e punição, "cenoura e chicote": "se fizer X, ganha Y"</span></div>
-<div class="row" data-s="3"><b>Motivação 3.0</b><span>intrínseca: dirigir a própria vida, melhorar no que importa, fazer parte de algo maior</span></div>
-</div>
-<p data-s="4">Daniel Pink, <i>Drive</i> (2009), conteúdo do autoestudo. Ele organiza a história da motivação como versões de um sistema operacional.</p>` },
-
-    { titulo: 'Recompensa "se-então" ajuda na tarefa algorítmica e atrapalha na heurística',
-      html: `
-<div class="grid g2">
-<div class="card" data-s="1"><span class="lbl">Algorítmica</span>roteiro conhecido, resultado previsível: aplicar a mesma migração em 50 tabelas. Recompensa "se-então" tende a funcionar.</div>
-<div class="card navy" data-s="2"><span class="lbl">Heurística</span>exige experimentar e criar: desenhar a gramática da DSL de rotinas, depurar um travamento intermitente. O prêmio estreita o foco e reduz a criatividade.</div>
-</div>
-<p data-s="3">Pink ilustra com experimentos do "problema da vela": com prêmio condicionado, quem precisava pensar fora do óbvio ficou mais lento.</p>
-<div class="card hl" data-s="4"><span class="lbl">Então não pagar?</span>Não: pagar de forma justa e suficiente para <b>tirar o dinheiro da mesa</b>, e então cuidar da motivação intrínseca.</div>` },
-
-    { titulo: 'Autonomia, maestria e propósito sustentam a motivação 3.0',
-      html: `
-<div class="grid g3">
-<div class="card" data-s="1"><span class="lbl">Autonomia</span>controle sobre a tarefa, o tempo, a técnica e a equipe</div>
-<div class="card" data-s="2"><span class="lbl">Maestria</span>ficar cada vez melhor em algo que importa: caminho sem fim, que exige esforço</div>
-<div class="card" data-s="3"><span class="lbl">Propósito</span>trabalhar a serviço de algo maior que si mesmo</div>
-</div>
-<div class="trap" data-s="4"><h4>Autonomia não é fazer o que quiser</h4><p>Lembre de Ferreira: autonomia <b>tática</b> ≠ estratégica. O time decide o "como"; o "o quê" e o "por quê" se definem com a liderança.</p></div>
-<div class="card hl" data-s="5"><span class="lbl">No TAPI</span>Bônus "por bug fechado" no compilador é motivação 2.0 em tarefa heurística: gera correções rasas e disputa por bugs fáceis. Melhor: autonomia na abordagem, espaço para aprender e o propósito de uma pessoa que volta a se vestir sozinha.</div>` },
-
-    { titulo: 'Para Sinek, quem inspira comunica de dentro para fora',
-      html: `
-<div class="diagram"><svg viewBox="0 0 900 280">
-<g data-s="3"><circle cx="160" cy="140" r="125" class="box"/><text class="lbl peq" x="160" y="38" text-anchor="middle">O quê</text></g>
-<g data-s="2"><circle cx="160" cy="140" r="82" class="roxo"/><text class="lbl peq" x="160" y="82" text-anchor="middle">Como</text></g>
-<g data-s="1"><circle cx="160" cy="140" r="40" class="hl"/><text class="lbl" x="160" y="146" text-anchor="middle">Por quê</text></g>
-<g data-s="1"><text class="lbl" x="330" y="60">Por quê: propósito, causa, crença</text></g>
-<g data-s="2"><text class="lbl" x="330" y="100">Como: processo, valores, o que diferencia</text></g>
-<g data-s="3"><text class="lbl" x="330" y="140">O quê: o produto ou serviço</text></g>
-<g data-s="4"><text class="lbl peq muted" x="330" y="200">A maioria comunica de fora para dentro: o quê → como → (por quê)</text></g>
-<g data-s="5"><text class="lbl peq hl" x="330" y="235">Quem inspira: por quê → como → o quê</text></g>
-</svg></div>
-<p data-s="6">Simon Sinek, <i>Start with Why</i> (2009), autoestudo. A ideia: as pessoas não compram o que você faz, compram <b>por que</b> você faz.</p>` },
-
-    { titulo: 'O mesmo pitch do TAPI convence mais quando começa pelo porquê',
-      html: `
-<div class="card" data-s="1"><span class="lbl">De fora para dentro</span>"Fizemos um dispositivo com LEDs, botões e uma DSL compilada. Ele tem alerta em três níveis. Quer usar?"</div>
-<div class="card hl" data-s="2"><span class="lbl">De dentro para fora</span>"Acreditamos que uma pessoa com dificuldade cognitiva tem direito de conduzir a própria rotina (<b>por quê</b>). Por isso a terapeuta desenha cada passo com ela, e o apoio só cresce quando é preciso (<b>como</b>). O resultado é um dispositivo que guia a rotina com luz, som e botão (<b>o quê</b>)."</div>
-<p data-s="3">Sinek usa a curva de Rogers: o porquê atrai inovadores e adotantes iniciais, que acreditam no que você acredita e levam a ideia à maioria.</p>` },
-
-    { titulo: 'Confiança, objetivo comum e propósito são o que transforma um grupo em time',
-      html: `
-<ol class="steps">
-<li data-s="1"><b>Team building</b> constrói confiança, a base da pirâmide de Lencioni.</li>
-<li data-s="2"><b>Objetivo comum</b> e valores dão direção; o líder é o guardião deles.</li>
-<li data-s="3"><b>Pink e Sinek</b> se encontram no propósito: o porquê de Sinek sustenta o propósito de Pink.</li>
-</ol>
-<div class="key" data-s="4">Um time se constrói de baixo para cima: confiança permite conflito produtivo, que gera comprometimento, cobrança entre pares e foco no resultado coletivo. O líder mostra vulnerabilidade e não centraliza a cobrança.</div>` }
+      { titulo: 'Team building: grupo × time, atividade × facilitação',
+        html: `<div class="grid g2">
+  <div><div class="card"><span class="lbl">Team building</span>Processo de fortalecer os laços entre os membros para que alcancem <b>objetivos comuns</b>. Benefícios: comunicação, motivação, confiança, produtividade, alta performance.</div>
+  <table class="tbl"><tr><th></th><th>Grupo</th><th>Time</th></tr>
+  <tr><td>Objetivo</td><td>cada um com o seu</td><td>comum, definido junto</td></tr>
+  <tr><td>Resultado</td><td>soma de entregas individuais</td><td>coletivo</td></tr>
+  <tr><td>Base</td><td>talento individual</td><td>confiança e valores compartilhados</td></tr></table>
+  <div class="key">O líder é o <b>guardião dos valores</b> do time: mantém objetivo e valores combinados em prática.</div></div>
+  <div><table class="tbl"><tr><th></th><th>Atividade</th><th>Facilitação</th></tr>
+  <tr><td>O que é</td><td>tira o time do contexto habitual</td><td>reunião para refletir <b>com método</b> sobre um desafio que o time vive</td></tr>
+  <tr><td>Exemplo</td><td>jogo, música, ar livre</td><td>retrospectiva sobre o atraso de uma integração</td></tr>
+  <tr><td>Serve para</td><td>criar vínculo e confiança</td><td>resolver um problema real do time</td></tr></table>
+  <div class="trap"><h4>Talento não faz um time</h4><p>Reunir os melhores sem objetivo comum continua sendo um grupo. E retrospectiva é facilitação, não atividade.</p></div></div></div>` },
+  
+      { titulo: 'As 5 disfunções de Lencioni',
+        html: `<table class="tbl"><tr><th>Disfunção (da base ao topo)</th><th>Sintoma</th><th>O que o líder faz</th></tr>
+  <tr><td><b>1. Ausência de confiança</b></td><td>esconde erros, não pede ajuda</td><td>mostra vulnerabilidade primeiro; cria ambiente seguro</td></tr>
+  <tr><td><b>2. Medo do conflito</b></td><td>ninguém discorda na reunião; crítica só no chat lateral</td><td>modera o debate sem evitar; garante todas as vozes</td></tr>
+  <tr><td><b>3. Falta de comprometimento</b></td><td>demora para decidir, muda de direção</td><td>dá clareza: revisa as decisões no fim, define prazos</td></tr>
+  <tr><td><b>4. Fuga da responsabilidade</b></td><td>tarefa sem dono; todos esperam o líder cobrar</td><td>padrões claros; faz os <b>pares</b> se cobrarem</td></tr>
+  <tr><td><b>5. Falta de atenção aos resultados</b></td><td>meta pessoal acima da do time</td><td>metas públicas (gestão à vista); dá o exemplo de foco coletivo</td></tr></table>
+  <div class="grid g2">
+  <div class="key">Cada disfunção nasce da anterior. Com vários sintomas, trate primeiro a <b>mais baixa</b>.</div>
+  <div class="trap"><h4>Erros comuns</h4><p>Na 4, o remédio não é o líder cobrar mais forte. Na 2, harmonia sem debate é sintoma, não sinal de time saudável.</p></div></div>` },
+  
+      { titulo: 'Pink: autonomia, maestria e propósito',
+        html: `<div class="grid g2">
+  <div><div class="rows">
+  <div class="row"><b>Motivação 1.0</b><span>sobrevivência</span></div>
+  <div class="row"><b>Motivação 2.0</b><span>extrínseca: recompensa e punição ("se fizer X, ganha Y")</span></div>
+  <div class="row"><b>Motivação 3.0</b><span>intrínseca: autonomia, maestria e propósito</span></div></div>
+  <table class="tbl"><tr><th>Pilar</th><th>O que é</th></tr>
+  <tr><td><b>Autonomia</b></td><td>controle sobre tarefa, tempo, técnica e equipe</td></tr>
+  <tr><td><b>Maestria</b></td><td>ficar cada vez melhor em algo que importa</td></tr>
+  <tr><td><b>Propósito</b></td><td>trabalhar por algo maior que si mesmo</td></tr></table></div>
+  <div><table class="tbl"><tr><th>Tarefa</th><th>Recompensa "se-então"</th></tr>
+  <tr><td><b>Algorítmica</b> (roteiro conhecido)</td><td>tende a funcionar</td></tr>
+  <tr><td><b>Heurística</b> (exige criar e experimentar)</td><td>estreita o foco e piora o resultado</td></tr></table>
+  <div class="card hl"><span class="lbl">Caso</span>Bônus por bug fechado em tarefa heurística gera correções rasas e disputa por bugs fáceis. Melhor: liberdade na abordagem, espaço para aprender, deixar claro a quem o produto serve.</div>
+  <div class="trap"><h4>Dois erros</h4><p>Pink não diz para não pagar: salário justo vem primeiro. E autonomia não é decidir tudo: é sobre o como.</p></div></div></div>` },
+  
+      { titulo: 'Sinek: comece pelo porquê (Golden Circle)',
+        html: `<table class="tbl"><tr><th>Círculo</th><th>Pergunta que responde</th><th>Exemplo de pitch</th></tr>
+  <tr><td><b>Por quê</b> (centro)</td><td>propósito, causa, crença</td><td>"Acreditamos que a pessoa tem direito de conduzir a própria rotina"</td></tr>
+  <tr><td><b>Como</b></td><td>processo, valores, o que diferencia</td><td>"Por isso a terapeuta desenha cada passo com ela"</td></tr>
+  <tr><td><b>O quê</b> (borda)</td><td>produto ou serviço</td><td>"O resultado é um dispositivo que guia a rotina"</td></tr></table>
+  <div class="grid g2">
+  <div><p class="big">por quê → como → o quê</p>
+  <div class="card"><span class="lbl">Ordem</span><ul><li>Quem inspira comunica <b>de dentro para fora</b>.</li><li>A maioria faz o inverso: começa pelo produto e nem chega ao porquê.</li><li>As pessoas aderem ao porquê, não ao que você faz.</li></ul></div></div>
+  <div><div class="card"><span class="lbl">Ligação com Pink</span>O porquê de Sinek é o que dá conteúdo ao <b>propósito</b> de Pink.</div>
+  <div class="trap"><h4>Porquê não é meta nem lucro</h4><p>"Entregar no prazo" e "crescer 20%" são resultado (o quê). O porquê é a causa que justifica o trabalho.</p></div></div></div>` }
   ]
 });
 
-/* =====================================================================
-   GLOSSÁRIO
-   ===================================================================== */
+// ================================================================
+// Glossário
+// ================================================================
 window.DATA.lideranca.glossario = [
   { termo: 'O-ring', def: 'Anel de borracha sintética que vedava as juntas dos foguetes auxiliares do Challenger; perto de 0 °C perde elasticidade e não sela a junta na ignição.', sinonimos: ['O-rings', 'anéis de vedação'] },
   { termo: 'Ônus da prova', def: 'Quem precisa provar. No protocolo de segurança, quem quer lançar prova que é seguro; na noite do Challenger, os engenheiros passaram a ter de provar que não era.' },
