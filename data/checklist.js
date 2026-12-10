@@ -99,27 +99,24 @@ window.CHECKLIST = {
   ],
 
   embarcados: [
-    { semana: 1, itens: [
-      ['emb-c01', 'Qualidade do repositório de um projeto embarcado: estrutura de pastas, README, licença, como rodar']
-    ] },
     { semana: 4, itens: [
-      ['emb-c02', 'Web Serial API: requestPort(), open({ baudRate }), streams, TextDecoderStream; contexto seguro e gesto do usuário'],
-      ['emb-c03', 'Serial do Arduino: Serial.begin, Serial.available, leitura bloqueante × não bloqueante, protocolo de linha (\\n)'],
-      ['emb-c04', 'delay() × millis() e máquina de estados no loop()'],
-      ['emb-c05', 'UART: baud rate, quadro 8N1 (start, dados, paridade, stop), assíncrona, TX e RX cruzados']
+      ['emb-c13', 'Protocolo da aula: comando, resposta (OK/ERR) e evento (READY/EVT); mensagens terminam em \\n'],
+      ['emb-c14', 'Comunicação serial: Tx/Rx, mesma taxa nos dois lados; bps = baud × log₂(M); 8N1 = 10 bits por byte; contas de bytes/s'],
+      ['emb-c15', 'A serial entrega bytes em pedaços: juntar até o delimitador; Serial.begin, available, read (-1), println (\\r\\n)'],
+      ['emb-c16', 'Web Serial API: requestPort(), open({ baudRate }), leitura em laço com await, escrita com \\n; Chrome/Edge'],
+      ['emb-c17', 'Montagem: LED com resistor, botão com INPUT_PULLUP (solto = HIGH, apertado = LOW)'],
+      ['emb-c18', 'Bloqueante × não bloqueante: o que trava, tarefas curtas no loop(), millis() em vez de delay()']
     ] },
     { semana: 6, itens: [
-      ['emb-c06', 'nRF24L01: 2,4 GHz, ligação por SPI, pipes e endereços; simulação de circuitos'],
-      ['emb-c07', 'Sistemas ciber-físicos: definição e aplicações']
+      ['emb-c19', 'Sistema embarcado × sistema ciberfísico: definição, sensores, atuadores, malha de interconexão'],
+      ['emb-c20', 'Particularidades de um CPS (timing, partes expostas, interferência) e requisitos contraditórios'],
+      ['emb-c21', 'Sensor ou atuador: classificar componentes pelo sentido do sinal'],
+      ['emb-c22', 'Arquitetura do protótipo: computador, gateway Uno + nRF24L01, módulos ATtiny85 com ID único']
     ] },
     { semana: 7, itens: [
-      ['emb-c08', 'I2C: SDA/SCL, endereço de 7 bits, ACK, pull-up, mestre/escravo; ler uma transação bit a bit'],
-      ['emb-c09', 'SPI: MOSI, MISO, SCK, CS, full-duplex; I2C × SPI × UART'],
-      ['emb-c10', 'Promises, async/await e event loop']
-    ] },
-    { semana: 8, itens: [
-      ['emb-c11', 'BLE: GAP × GATT, serviços, características, UUID, read/write/notify; Web Bluetooth'],
-      ['emb-c12', 'MQTT: broker, publish/subscribe, tópicos, QoS 0/1/2; MQTT × HTTP; WebSockets']
+      ['emb-c23', 'Interfaces do projeto (USB serial, rádio, SPI) e UART × I2C × SPI em nível básico', 'a'],
+      ['emb-c24', 'Aplicação de controle: monitor serial (readLoop com buffer, split e pop; disconnect) e compilação .qjo → .js'],
+      ['emb-c25', 'Promise e async/await; AGUARDAR_OBJETO com setTimeout e clearTimeout', 'a']
     ] }
   ],
 

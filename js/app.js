@@ -380,7 +380,7 @@
           <label><input type="checkbox" class="ck-auto"> Só o que vem do autoestudo</label>
         </div>
       </div>
-      <p class="muted peq"><span class="tag fonte-a">autoestudo</span> = assunto que não aparece nos slides das aulas, só no material de autoestudo.${ms.some((m) => m.id === 'embarcados') ? ' Embarcados não teve slides: a matéria inteira vem do autoestudo.' : ''}</p>
+      <p class="muted peq"><span class="tag fonte-a">autoestudo</span> = assunto que não aparece nos slides das aulas, só no material de autoestudo.</p>
       ${ms.map((m) => {
         const aulas = (m.aulas || []).slice().sort((a, b) => a.semana - b.semana);
         const info = aulas.length ? Deck.inicioDasAulas(m) : { inicio: {} };
@@ -391,7 +391,7 @@
           return `<div class="ck-aula">
             <div class="ck-aula-cab"><h3>${a ? `Aula ${String(k + 1).padStart(2, '0')} · ` : ''}${esc(a ? a.titulo : U.nomeSemana(m, g.semana))} <span class="muted peq">${esc(U.semanaCurta(m, g.semana))}</span></h3>
               ${a ? `<a class="btn peq" href="#/aula/${esc(m.id)}?s=${info.inicio[g.semana] || 0}">▶ Ver a aula</a>` : ''}</div>
-            <ul class="ck-lista">${g.itens.map(([id, t, f]) => `<li data-auto="${f === 'a' || m.id === 'embarcados' ? 1 : 0}"><label><input type="checkbox" value="${esc(id)}" ${feito[id] ? 'checked' : ''}><span>${esc(t)}${f === 'a' ? ' <span class="tag fonte-a">autoestudo</span>' : ''}</span></label></li>`).join('')}</ul>
+            <ul class="ck-lista">${g.itens.map(([id, t, f]) => `<li data-auto="${f === 'a' ? 1 : 0}"><label><input type="checkbox" value="${esc(id)}" ${feito[id] ? 'checked' : ''}><span>${esc(t)}${f === 'a' ? ' <span class="tag fonte-a">autoestudo</span>' : ''}</span></label></li>`).join('')}</ul>
           </div>`;
         }).join('');
         return `<section class="ck-materia" data-m="${esc(m.id)}" style="--cor-m:${esc(m.cor)}">

@@ -12,7 +12,7 @@ window.DATA.discursivas.push(
 {
   id: 'disc-01',
   titulo: 'TAPI: do texto da terapeuta ao bytecode no módulo',
-  temas: ['análise léxica', 'AFD de tokens', 'IC × CPI × T', 'Lei de Amdahl', 'UART 8N1'],
+  temas: ['análise léxica', 'AFD de tokens', 'IC × CPI × T', 'Lei de Amdahl', 'serial 8N1 e baud', 'resposta OK/ERR'],
   contexto: `<p>No projeto TAPI, a terapeuta ocupacional escreve a rotina numa DSL, dentro da IDE. O compilador
 traduz a rotina para um <b>bytecode</b> (a "ISA da rotina", com instruções de 4 bytes), que a IDE envia por um
 cabo USB-serial ao <b>módulo de controle</b>: um Arduino Uno (ATmega328P a 16 MHz). No módulo, um interpretador
@@ -110,33 +110,37 @@ do chip).</p>`,
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A IDE envia ao módulo um quadro com 4 bytes de cabeçalho, os 148 bytes do bytecode (37 × 4) e 2 bytes de
-checksum, por <b>UART 8N1</b>.</p>
+      enunciado: `<p>A IDE envia ao módulo, pela serial do cabo USB, um quadro com 4 bytes de cabeçalho, os 148 bytes do bytecode
+(37 × 4) e 2 bytes de fim, no formato <b>8N1</b>. O módulo responde com uma linha de texto: <code>OK GRAVADA</code> ou
+<code>ERR</code> seguido do motivo.</p>
 <ol>
-<li>O que significa 8N1? Quantos bits vão na linha para cada byte?</li>
-<li>Quanto tempo leva o quadro a 9600 bps? E a 115200 bps?</li>
-<li>Como ligar os fios entre o conversor USB-serial e o Arduino? Por que a UART não precisa de um fio de clock?</li>
-<li>Para que servem o checksum e uma resposta "OK"/"ERRO" do módulo? O checksum impede que alguém envie uma
-rotina maliciosa?</li>
+<li>A serial transmite 2 símbolos diferentes (0 e 1). A 115200 baud, quantos bits por segundo passam? E se o sinal tivesse 4
+símbolos diferentes, na mesma taxa de baud?</li>
+<li>O que significa 8N1? Quantos bits vão no fio para cada byte?</li>
+<li>Quanto tempo leva o quadro a 9600 baud? E a 115200 baud?</li>
+<li>A IDE abriu a porta a 115200 e o firmware tem <code>Serial.begin(9600)</code>. O que acontece?</li>
+<li>Para que serve a resposta <code>OK</code>/<code>ERR</code> do módulo? O que a IDE deve fazer se nenhuma resposta chegar?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> 8 bits de dados, sem paridade (N) e 1 stop bit. Somando o start bit: 1 + 8 + 0 + 1 =
-<b>10 bits por byte</b>.</p>
-<p><b>2.</b> 4 + 148 + 2 = 154 bytes → 154 × 10 = 1540 bits. A 9600 bps: 1540 / 9600 = <b>0,160 s ≈ 160 ms</b>.
-A 115200 bps: 1540 / 115200 = <b>13,4 ms</b>. Para uma rotina que a terapeuta envia de vez em quando, os dois
-servem; 115200 só deixa a IDE mais ágil.</p>
-<p><b>3.</b> TX de um lado no RX do outro (cruzados) e GND em comum. A UART é <b>assíncrona</b>: cada lado tem seu
-relógio e os dois combinam o baud rate. A borda de descida do start bit sincroniza a amostragem de cada byte, por
-isso os dois lados precisam estar no mesmo baud rate (aceita-se um erro pequeno, de poucos por cento).</p>
-<p><b>4.</b> O checksum detecta bytes corrompidos no caminho: o módulo recalcula, e se não bater responde ERRO,
-não grava e a IDE reenvia; OK confirma que a rotina íntegra foi gravada. Somado à verificação da rotina antes de
-rodar, evita executar bytecode quebrado. Mas o checksum <b>não autentica</b> a origem: qualquer um calcula o
-checksum de uma rotina falsa. Para isso seria preciso autenticação (por exemplo, uma assinatura ou MAC com chave
-que só a IDE da terapeuta tem).</p>`,
+      esperado: `<p><b>1.</b> bps = baud × log₂(M). Com M = 2, log₂ 2 = 1: <b>115200 bps</b> (bps = baud). Com M = 4, log₂ 4 = 2:
+115200 × 2 = <b>230400 bps</b>, porque cada símbolo carrega 2 bits.</p>
+<p><b>2.</b> 8 bits de dados, sem paridade (N) e 1 bit de parada. Somando o bit de início: 1 + 8 + 1 = <b>10 bits no fio por
+byte</b>. Por isso bytes por segundo = baud ÷ 10.</p>
+<p><b>3.</b> 4 + 148 + 2 = <b>154 bytes</b>. A 9600 baud passam 960 bytes/s: 154 ÷ 960 ≈ <b>0,16 s (160 ms)</b>. A 115200 baud
+passam 11.520 bytes/s: 154 ÷ 11.520 ≈ <b>13,4 ms</b>. Para uma rotina que a terapeuta envia de vez em quando, as duas taxas
+servem; 115200 só deixa a IDE mais rápida.</p>
+<p><b>4.</b> Os dois lados precisam usar a <b>mesma taxa</b>: cada um mede a duração de cada bit pela sua própria taxa. Com
+115200 de um lado e 9600 do outro, o módulo lê os bits nos instantes errados, os bytes chegam trocados (lixo) e o quadro não é
+reconhecido: o módulo responde <code>ERR</code> ou não responde. A correção é usar o mesmo valor no <code>open</code> da IDE e
+no <code>Serial.begin</code>.</p>
+<p><b>5.</b> É o protocolo de comando e resposta: a IDE só mostra "rotina gravada" depois do <code>OK</code>. Com
+<code>ERR</code>, mostra o motivo e a terapeuta pode reenviar. Se nada chegar dentro de um tempo limite (por exemplo 2 s, bem
+mais que os 160 ms do quadro), a IDE avisa que o envio falhou e <b>não</b> marca a rotina como gravada: sem resposta, ela não
+sabe se o módulo recebeu.</p>`,
       rubrica: [
-        { criterio: 'Explica 8N1 e conta 10 bits por byte (start + 8 dados + stop).', pontos: 0.75 },
-        { criterio: 'Calcula 1540 bits → ≈ 160 ms a 9600 bps e ≈ 13,4 ms a 115200 bps.', pontos: 1 },
-        { criterio: 'TX↔RX cruzados, GND comum e sincronização pelo start bit com o mesmo baud rate nos dois lados.', pontos: 0.75 },
-        { criterio: 'Checksum + OK/ERRO detectam corrupção e evitam gravar rotina quebrada; reconhece que checksum não autentica a origem.', pontos: 0.5 }
+        { criterio: 'Aplica bps = baud × log₂(M): 115200 bps com 2 símbolos e 230400 bps com 4; explica 8N1 com 10 bits no fio por byte.', pontos: 0.75 },
+        { criterio: 'Calcula 154 bytes, ≈ 160 ms a 9600 baud (960 bytes/s) e ≈ 13,4 ms a 115200 baud (11.520 bytes/s).', pontos: 1 },
+        { criterio: 'Explica que taxas diferentes fazem os bytes chegarem errados e que os dois lados precisam da mesma taxa.', pontos: 0.5 },
+        { criterio: 'Usa a resposta OK/ERR para confirmar a gravação e trata a falta de resposta (tempo limite) como falha, sem marcar a rotina como gravada.', pontos: 0.75 }
       ]
     }
   ]
@@ -144,7 +148,7 @@ que só a IDE da terapeuta tem).</p>`,
 {
   id: 'disc-02',
   titulo: 'TAPI: blocos de repetição, semáforos do módulo e escalada com millis()',
-  temas: ['GLC', 'derivação', 'linguagem não regular', 'semáforos', 'DOWN com prazo', 'millis()'],
+  temas: ['GLC', 'derivação', 'linguagem não regular', 'semáforos', 'DOWN com prazo', 'millis() sem delay'],
   contexto: `<p>A equipe do TAPI estendeu a DSL: agora a terapeuta pode repetir um trecho e dar um limite próprio a um
 passo. Exemplo de rotina de escovar os dentes:</p>
 <pre><code>1  rotina dentes {
@@ -263,8 +267,8 @@ debounce na ISR (ignorar bordas a menos de ~50 ms da anterior) e só dar UP quan
 buzzer no pino 8 e botão no pino 2 (com <code>INPUT_PULLUP</code>). Escreva o código Arduino de <b>um passo</b>, sem
 usar <code>delay()</code>: o LED pisca (500 ms ligado, 500 ms desligado) desde o início; aos 60 s fica aceso direto e
 o buzzer toca; aos 120 s o módulo manda <code>CUIDADOR</code> pela serial; quando o botão é apertado, em qualquer
-momento, tudo apaga e o módulo manda <code>OK</code>. Depois explique por que <code>delay()</code> não serve aqui e
-por que a sua conta de tempo continua certa quando <code>millis()</code> volta a zero.</p>`,
+momento, tudo apaga e o módulo manda <code>OK</code>. Depois explique o que aconteceria com o botão se o pisca fosse feito
+com <code>delay(500)</code> e por que, no seu código, piscar, contar o tempo e ler o botão parecem acontecer ao mesmo tempo.</p>`,
       esperado: `<pre><code>const int BOTAO = 2, LED = 9, BUZZER = 8;
 enum Estado { PISCANDO, FORTE, CUIDADOR, FEITO };
 Estado estado = PISCANDO;
@@ -281,7 +285,7 @@ void setup() {
 
 void loop() {
   unsigned long agora = millis();
-  unsigned long decorrido = agora - inicioPasso;   // unsigned: certo mesmo após o estouro
+  unsigned long decorrido = agora - inicioPasso;   // tempo desde o início do passo
 
   if (estado != FEITO &amp;&amp; digitalRead(BOTAO) == LOW) {
     estado = FEITO;
@@ -304,19 +308,18 @@ void loop() {
     digitalWrite(LED, ledLigado ? HIGH : LOW);
   }
 }</code></pre>
-<p><b>Por que não <code>delay()</code>:</b> <code>delay(500)</code> para o processador dentro do <code>loop()</code>;
-durante esse tempo ninguém lê o botão, e um aperto curto se perde. Com <code>millis()</code>, o <code>loop()</code>
-roda milhares de vezes por segundo, cada volta só confere "já deu a hora?" e segue: é uma máquina de estados não
-bloqueante.</p>
-<p><b>Estouro:</b> <code>millis()</code> é um <code>unsigned long</code> de 32 bits e volta a zero depois de
-2<sup>32</sup> ms ≈ 49,7 dias. Como a conta é <code>agora − inicio</code> em aritmética sem sinal (módulo
-2<sup>32</sup>), a diferença continua certa mesmo se o estouro acontecer no meio do passo. Comparar
-<code>agora >= inicio + 60000</code> é que falharia.</p>`,
+<p><b>Com <code>delay(500)</code>:</b> o processador fica parado dentro do <code>loop()</code> durante o delay. O botão só é
+lido entre um delay e outro, uma vez a cada 500 ms; um aperto curto que começa e termina dentro desse intervalo não é visto, e
+o passo não termina. É a versão <b>bloqueante</b>: enquanto espera, ninguém olha o botão.</p>
+<p><b>Por que parece simultâneo:</b> cada tarefa (ler o botão, conferir 60 s e 120 s, piscar) só confere "já deu a hora?" com
+<code>millis()</code>, faz um pouco e devolve o controle ao <code>loop()</code>. Sem <code>delay()</code> e sem laço de espera,
+o <code>loop()</code> roda muitas vezes por segundo, então as tarefas se revezam tão rápido que parecem acontecer ao mesmo
+tempo. É a versão <b>não bloqueante</b>, organizada como uma máquina de estados.</p>`,
       rubrica: [
-        { criterio: 'Não usa delay(): controla o tempo com millis() e subtração (agora − início) em unsigned long.', pontos: 1 },
+        { criterio: 'Não usa delay(): controla o tempo com millis(), comparando agora − início com o intervalo.', pontos: 1 },
         { criterio: 'Máquina de estados com as transições de 60 s e 120 s e parada ao apertar o botão em qualquer estado (lendo LOW por causa do pull-up).', pontos: 1 },
         { criterio: 'Pisca o LED com período próprio (500 ms) sem travar a leitura do botão.', pontos: 0.5 },
-        { criterio: 'Explica que delay() perde o aperto do botão e que a subtração sem sinal sobrevive ao estouro de millis() (~49,7 dias).', pontos: 0.5 }
+        { criterio: 'Explica que com delay() o botão fica sem leitura e um aperto curto se perde, e que no loop com tarefas curtas elas parecem simultâneas.', pontos: 0.5 }
       ]
     }
   ]
@@ -443,9 +446,9 @@ precisando de alguém no meio.)</p>`,
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
       enunciado: `<p>Escreva a função assíncrona da IDE que, ao clique do botão "Enviar ao módulo", pede a porta serial ao
-usuário, abre a 115200 bps, envia o bytecode (um <code>Uint8Array</code>) e espera a linha de resposta, devolvendo
-<code>true</code> se ela for <code>OK</code>. Explique: (1) por que a função precisa ser chamada a partir de um clique
-e em que tipo de página ela funciona; (2) por que a resposta precisa ser acumulada até o <code>\\n</code>; (3) por que
+usuário, abre a 115200 baud, envia o bytecode (um <code>Uint8Array</code>) e espera a linha de resposta, devolvendo
+<code>true</code> se ela for <code>OK</code>. Explique: (1) o que a página precisa conferir antes e o que
+<code>requestPort()</code> faz; (2) por que a resposta precisa ser acumulada até o <code>\\n</code>; (3) por que
 o <code>await</code> não congela a interface.</p>`,
       esperado: `<pre><code>async function enviarRotina(bytecode) {
   const porta = await navigator.serial.requestPort();   // abre o seletor de portas
@@ -465,7 +468,7 @@ o <code>await</code> não congela a interface.</p>`,
       if (done) return false;
       buffer += value;
       const i = buffer.indexOf('\\n');
-      if (i >= 0) return buffer.slice(0, i).trim() === 'OK';
+      if (i >= 0) return buffer.slice(0, i).trim() === 'OK';   // trim tira o \\r do println
     }
   } finally {
     await leitor.cancel();
@@ -475,24 +478,26 @@ o <code>await</code> não congela a interface.</p>`,
 }
 
 document.querySelector('#enviar').addEventListener('click', () => {
+  if (!('serial' in navigator)) { mostrar('Use Chrome ou Edge no desktop'); return; }
   enviarRotina(bytecode)
     .then(ok => mostrar(ok ? 'Rotina gravada' : 'O módulo recusou a rotina'))
     .catch(erro => mostrar('Falha na serial: ' + erro.message));
 });</code></pre>
-<p><b>1.</b> <code>requestPort()</code> só funciona em resposta a um <b>gesto do usuário</b> (clique) e em
-<b>contexto seguro</b> (HTTPS ou localhost): o navegador não deixa uma página abrir portas do computador sozinha.</p>
-<p><b>2.</b> A serial entrega um fluxo de bytes, não mensagens: <code>read()</code> pode devolver <code>"O"</code> e,
-na volta seguinte, <code>"K\\n"</code>. Por isso o protocolo de linha: acumula no buffer e só interpreta quando chega o
-<code>\\n</code>.</p>
-<p><b>3.</b> Cada <code>await</code> devolve o controle ao event loop enquanto a Promise não resolve; a função fica
-suspensa, mas cliques, desenho da tela e outros eventos continuam sendo tratados. Quando os dados chegam, a Promise
-resolve e a função continua da linha seguinte. Erros (porta ocupada, usuário cancelou o seletor) viram rejeição da
-Promise, tratada no <code>.catch</code>.</p>`,
+<p><b>1.</b> A Web Serial API só existe em alguns navegadores (os baseados no Chromium, como Chrome e Edge). A página confere
+<code>'serial' in navigator</code> e, se não existir, pede para usar Chrome ou Edge. <code>requestPort()</code> abre o
+<b>seletor de portas</b> do navegador: o usuário escolhe a porta do Arduino, por isso a chamada fica no clique do botão.
+Depois de escolhida, a porta é aberta com o <b>mesmo baudRate</b> do <code>Serial.begin</code> do firmware.</p>
+<p><b>2.</b> A serial entrega bytes em pedaços que não respeitam as mensagens: <code>read()</code> pode devolver
+<code>"O"</code> e, na volta seguinte, <code>"K\\r\\n"</code>. Por isso a página junta os pedaços no buffer e só interpreta
+quando chega o delimitador <code>\\n</code>.</p>
+<p><b>3.</b> Cada <code>await</code> espera uma Promise. Enquanto ela não resolve, só a função assíncrona fica suspensa; a
+página continua tratando cliques e desenhando a tela. Quando os dados chegam, a Promise resolve e a função continua da linha
+seguinte. Erros (usuário fechou o seletor sem escolher, porta ocupada) rejeitam a Promise e caem no <code>.catch</code>.</p>`,
       rubrica: [
-        { criterio: 'Chama requestPort() a partir de um clique, em contexto seguro (HTTPS/localhost), e abre com o mesmo baudRate do firmware.', pontos: 0.75 },
+        { criterio: 'Confere o suporte (\'serial\' in navigator → Chrome/Edge), chama requestPort() no clique (seletor de portas) e abre com o mesmo baudRate do Serial.begin.', pontos: 0.75 },
         { criterio: 'Envia os bytes com getWriter()/write() e libera o writer.', pontos: 0.5 },
         { criterio: 'Lê com laço await reader.read() acumulando em buffer até "\\n", reconhecendo que a resposta pode chegar em pedaços.', pontos: 1 },
-        { criterio: 'Explica que o await suspende só a função assíncrona (Promise) sem travar o event loop, e trata erro com try/catch ou .catch.', pontos: 0.75 }
+        { criterio: 'Explica que o await suspende só a função assíncrona (Promise) sem travar a página, e trata erro com try/catch ou .catch.', pontos: 0.75 }
       ]
     }
   ]
@@ -506,7 +511,7 @@ window.DATA.discursivas.push(
 {
   id: 'disc-04',
   titulo: 'TAPI: rotina que compila mas não deveria rodar',
-  temas: ['análise semântica', 'tabela de símbolos', 'deadlock', 'condições de Coffman', 'I2C × SPI × UART'],
+  temas: ['análise semântica', 'tabela de símbolos', 'deadlock', 'condições de Coffman', 'UART × I2C × SPI'],
   contexto: `<p>Na versão nova da DSL do TAPI, a terapeuta declara os dispositivos (cada um num canal do módulo) antes da
 rotina. O programa abaixo passa pelas análises léxica e sintática <b>sem erro</b>:</p>
 <pre><code>1   dispositivo meia   no 1;
@@ -634,40 +639,43 @@ deadlock ainda pode se formar; o prazo só o desfaz. Risco: as duas tarefas desi
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A equipe compara UART, I2C e SPI para ligar os 4 expansores de I/O ao Arduino Uno.</p>
+      enunciado: `<p>A equipe compara UART, I2C e SPI para ligar os 4 expansores de I/O ao Arduino Uno. A serial do Uno (a
+do cabo USB) já é usada para receber as rotinas da IDE.</p>
 <ol>
-<li>Para cada barramento, quantos pinos do Uno os 4 dispositivos ocupam?</li>
-<li>Escolha um barramento e justifique.</li>
-<li>Em I2C a 100 kHz, ler os botões de um expansor envia o byte de endereço e recebe 1 byte de dados. Contando 9
-bits por byte (8 + ACK) e mais 2 tempos de bit para START e STOP, quanto tempo leva uma leitura? Se o módulo ler os 4
-expansores 100 vezes por segundo, que fração do barramento usa?</li>
-<li>Que componentes o I2C exige nas linhas, e como 4 expansores iguais são diferenciados?</li>
+<li>Para cada interface, diga quantos fios de sinal ela usa e se é síncrona ou assíncrona, explicando a diferença.</li>
+<li>Quantos pinos do Uno os 4 expansores ocupariam em cada interface?</li>
+<li>Escolha uma interface e justifique com os dados do cenário.</li>
+<li>Um colega propõe UART "porque é a mesma comunicação que a IDE já usa". Você concorda ou discorda? Justifique.</li>
 </ol>`,
-      esperado: `<p><b>1.</b> <b>UART:</b> ponto a ponto, TX e RX por dispositivo = 8 pinos; e o Uno tem uma só UART de hardware,
-já usada pela USB (precisaria de serial por software). <b>I2C:</b> 2 pinos (SDA e SCL) para todos. <b>SPI:</b> MOSI,
-MISO e SCK compartilhados + 1 CS por dispositivo = 3 + 4 = <b>7 pinos</b>.</p>
-<p><b>2.</b> <b>I2C</b>: 2 fios para todos, endereçamento no próprio protocolo e velocidade de sobra para botões e
-LEDs; a distância (menos de 30 cm, na mesma placa) está dentro do que o I2C aguenta. SPI valeria a pena se fosse
-preciso muita velocidade (display, cartão SD); UART não forma barramento.</p>
-<p><b>3.</b> 2 bytes × 9 bits = 18 + 2 = <b>20 tempos de bit</b>. A 100 kHz, 1 bit = 10 µs → <b>0,2 ms</b> por leitura.
-4 expansores × 100 leituras/s = 400 leituras/s × 0,2 ms = 80 ms por segundo = <b>8%</b> do barramento.</p>
-<p><b>4.</b> <b>Resistores de pull-up</b> em SDA e SCL: as linhas são de dreno aberto, os dispositivos só puxam para 0 e
-o resistor devolve o 1. Cada escravo tem um <b>endereço de 7 bits</b>; expansores comuns (como o PCF8574) têm 3 pinos
-de endereço (A0–A2) que mudam os bits menos significativos, então os 4 ficam, por exemplo, em 0x20, 0x21, 0x22 e 0x23.
-O mestre escreve o endereço no começo de cada transação e só o dispositivo dono responde com ACK.</p>`,
+      esperado: `<p><b>1.</b></p>
+<div class="tabela-rolavel"><table>
+<tr><th>interface</th><th>fios de sinal</th><th>tipo</th><th>uso típico</th></tr>
+<tr><td>UART</td><td>2: Tx e Rx (cruzados), mais o GND</td><td><b>assíncrona</b>: não há fio de clock; os dois lados combinam a taxa (baud)</td><td>ligar duas placas, ou placa e computador</td></tr>
+<tr><td>I2C</td><td>2: SDA (dados) e SCL (clock)</td><td><b>síncrona</b>: o clock vai num fio, gerado pelo mestre</td><td>vários sensores e expansores lentos no mesmo par de fios, cada um com seu endereço</td></tr>
+<tr><td>SPI</td><td>4: SCK (clock), MOSI, MISO e CS (seleção)</td><td><b>síncrona</b></td><td>periféricos rápidos (display, cartão SD, o rádio nRF24L01)</td></tr>
+</table></div>
+<p><b>2.</b> <b>UART:</b> liga só dois lados (ponto a ponto), então 2 pinos por expansor = <b>8 pinos</b>. <b>I2C:</b>
+<b>2 pinos</b> para todos, pois os 4 dividem SDA e SCL e são escolhidos pelo endereço. <b>SPI:</b> SCK, MOSI e MISO são
+divididos, mas cada expansor precisa do seu CS: 3 + 4 = <b>7 pinos</b>.</p>
+<p><b>3.</b> <b>I2C</b>: usa 2 pinos para os 4 expansores, cada um responde pelo seu endereço, botões e LEDs pedem pouca
+velocidade e a distância é curta (mesma placa, menos de 30 cm). SPI só valeria a pena se fosse preciso muita velocidade, e
+custaria 7 pinos.</p>
+<p><b>4.</b> <b>Discordo.</b> A UART é ponto a ponto: cada expansor precisaria de um par Tx/Rx próprio (8 pinos). E a serial
+do Uno já está ocupada com a IDE: ligar os expansores nela misturaria os bytes das rotinas com os dos expansores. Ser "a mesma
+comunicação" não a torna adequada para um barramento com vários dispositivos.</p>`,
       rubrica: [
-        { criterio: 'Conta pinos: I2C 2, SPI 3 + 4 CS = 7, UART 2 por dispositivo (8) e observa que o Uno tem só 1 UART de hardware.', pontos: 0.75 },
-        { criterio: 'Escolhe I2C (ou outra opção com argumento técnico coerente) com base em pinos, endereçamento e velocidade necessária.', pontos: 0.5 },
-        { criterio: 'Calcula 20 tempos de bit → 0,2 ms por leitura e 400 leituras/s → 80 ms/s = 8% do barramento.', pontos: 1 },
-        { criterio: 'Cita pull-ups em SDA/SCL (dreno aberto) e endereços distintos de 7 bits configurados por pinos (ex.: 0x20 a 0x23).', pontos: 0.75 }
+        { criterio: 'Dá os fios de sinal (UART 2, I2C 2, SPI 4) e classifica UART como assíncrona e I2C/SPI como síncronas (clock num fio).', pontos: 0.75 },
+        { criterio: 'Conta os pinos: UART 8, I2C 2, SPI 3 + 4 CS = 7.', pontos: 0.75 },
+        { criterio: 'Escolhe I2C (ou outra opção com argumento coerente) usando pinos, endereço, velocidade e distância do cenário.', pontos: 0.75 },
+        { criterio: 'Discorda da UART: ponto a ponto e serial já ocupada pela IDE.', pontos: 0.75 }
       ]
     }
   ]
 },
 {
   id: 'disc-05',
-  titulo: 'TAPI: tempo calculado, tarefas que dividem o processador e o aviso por MQTT',
-  temas: ['AST', 'notação polonesa reversa', 'código de 3 endereços', 'escalonamento circular', 'tempo real', 'MQTT QoS'],
+  titulo: 'TAPI: tempo calculado, tarefas que dividem o processador e o aviso como evento na serial',
+  temas: ['AST', 'notação polonesa reversa', 'código de 3 endereços', 'escalonamento circular', 'tempo real', 'comando, resposta e evento'],
   contexto: `<p>A terapeuta pediu para ajustar o reforço ao ritmo de cada paciente. A DSL do TAPI passou a aceitar
 variáveis numéricas e uma expressão no tempo do reforço:</p>
 <pre><code>num base = 40;      // tempo médio do paciente por peça, em s
@@ -757,49 +765,48 @@ ele toma o processador na hora, em vez de esperar a vez na fila circular atrás 
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A ponte ESP32 publica três tipos de mensagem: (1) o <b>aviso</b> "precisa de ajuda" aos 120 s; (2) o
-<b>estado</b> da rotina (passo atual e nível do alerta), sempre que muda; (3) a <b>bateria</b> do módulo, a cada 30 s.</p>
+      enunciado: `<p>O módulo (o Arduino) e a ponte ESP32 conversam por um cabo serial a 115200 baud, com um protocolo de texto:
+uma mensagem por linha terminada em <code>\\n</code>, letras maiúsculas e argumentos separados por espaço. Toda resposta começa
+com <code>OK</code> ou <code>ERR</code>; mensagens que o módulo manda sem ter sido perguntado começam com <code>READY</code> ou
+<code>EVT</code>.</p>
 <ol>
-<li>Proponha os tópicos MQTT.</li>
-<li>Para cada mensagem, escolha QoS (0, 1 ou 2) e se usa <i>retain</i>, justificando.</li>
-<li>O que acontece se o app do cuidador assinar o tópico do aviso com QoS 0?</li>
-<li>Como o cuidador fica sabendo que o módulo perdeu a conexão?</li>
-<li>Por que publish/subscribe por um broker, em vez de o app perguntar a um servidor HTTP a cada segundo?</li>
+<li>Escreva a mensagem e diga se é <b>comando</b>, <b>resposta</b> ou <b>evento</b>: (i) a ponte pergunta o estado da rotina;
+(ii) o módulo responde que está no passo 2, com alerta no nível 1; (iii) o módulo acabou de ligar; (iv) deu 120 s sem o botão no
+passo da calça; (v) a ponte manda <code>BATERIA</code>, que o firmware não conhece.</li>
+<li>Um colega propõe tirar os eventos: a ponte mandaria <code>STATUS</code> a cada 1 s e descobriria o aviso dos 120 s pela
+resposta. Numa rotina de 10 min, quantas linhas essa solução gera no cabo, e quanto o aviso pode atrasar? Você concorda ou
+discorda?</li>
+<li>O módulo manda o aviso com <code>Serial.println("EVT AVISO CALCA")</code>. Quantos bytes vão no cabo e quanto tempo isso
+leva?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> Hierarquia por módulo, com um identificador aleatório e <b>sem nome do paciente</b> (horários e demoras
-são dado de saúde, sensível pela LGPD): <code>tapi/m7f3a2/aviso</code>, <code>tapi/m7f3a2/estado</code>,
-<code>tapi/m7f3a2/bateria</code>, <code>tapi/m7f3a2/conexao</code>. O app assina <code>tapi/m7f3a2/#</code>.</p>
-<p><b>2.</b></p>
+      esperado: `<p><b>1.</b></p>
 <div class="tabela-rolavel"><table>
-<tr><th>mensagem</th><th>QoS</th><th>retain</th><th>por quê</th></tr>
-<tr><td>aviso</td><td>1 (ou 2)</td><td>não</td><td>QoS 0 pode perder. QoS 1 garante "pelo menos uma vez"; uma duplicata é descartada por um id no payload (ex.: <code>{"id": 1042, "passo": "calca"}</code>). QoS 2 entrega exatamente uma vez, mas com 4 mensagens (PUBLISH, PUBREC, PUBREL, PUBCOMP). Sem retain: um aviso velho entregue a quem conecta depois seria alarme falso.</td></tr>
-<tr><td>estado</td><td>1</td><td>sim</td><td>Quem abre o app recebe o último estado na hora, sem esperar a próxima mudança.</td></tr>
-<tr><td>bateria</td><td>0</td><td>opcional</td><td>Perder uma leitura não importa: outra chega em 30 s.</td></tr>
+<tr><th>situação</th><th>mensagem</th><th>tipo</th></tr>
+<tr><td>(i) ponte pergunta o estado</td><td><code>STATUS</code></td><td>comando</td></tr>
+<tr><td>(ii) módulo responde</td><td><code>OK STATUS 2 1</code></td><td>resposta</td></tr>
+<tr><td>(iii) módulo ligou</td><td><code>READY TAPI</code></td><td>evento (ninguém perguntou)</td></tr>
+<tr><td>(iv) 120 s sem botão</td><td><code>EVT AVISO CALCA</code></td><td>evento</td></tr>
+<tr><td>(v) comando desconhecido</td><td><code>ERR COMANDO_DESCONHECIDO</code></td><td>resposta</td></tr>
 </table></div>
-<p><b>3.</b> O QoS vale por trecho: no trecho broker → app, vale o <b>menor</b> entre o QoS da publicação e o da
-assinatura. Assinando com QoS 0, o aviso pode se perder entre o broker e o celular, mesmo publicado com QoS 1.</p>
-<p><b>4.</b> Com o <b>Last Will and Testament</b>: ao conectar, o ESP32 registra no broker uma mensagem de
-"testamento" (por exemplo <code>offline</code> em <code>tapi/m7f3a2/conexao</code>, com retain), e publica
-<code>online</code> logo depois. Se a conexão cair sem DISCONNECT (o keep-alive expira), o broker publica o
-testamento e o app mostra que o módulo está fora do ar.</p>
-<p><b>5.</b> No pub/sub, o broker <b>empurra</b> a mensagem quando ela acontece: latência baixa e nenhum tráfego quando
-nada muda. Publicador e assinantes ficam desacoplados (dois celulares de cuidadores assinam o mesmo tópico sem o módulo
-saber). O polling HTTP gera uma requisição por segundo quase sempre com resposta vazia (rede e bateria) e a latência
-chega a um período inteiro.</p>`,
+<p><b>2.</b> 10 min = 600 s: 600 comandos <code>STATUS</code> + 600 respostas = <b>1200 linhas</b>, quase todas repetindo o
+mesmo estado, e o aviso pode chegar com até <b>1 s</b> de atraso (a ponte só descobre na pergunta seguinte). Com evento, o
+módulo manda <b>uma linha</b> no instante em que o aviso acontece, e nada quando nada muda. <b>Discordo:</b> o aviso é a
+mensagem mais importante do sistema; o evento existe justamente para o módulo avisar sem esperar ser perguntado.</p>
+<p><b>3.</b> "EVT AVISO CALCA" tem 15 caracteres, e o <code>println</code> acrescenta <code>\\r\\n</code>: <b>17 bytes</b>.
+Em 8N1 são 10 bits por byte, então a 115200 baud passam 11.520 bytes/s: 17 ÷ 11.520 ≈ <b>1,48 ms</b>. É desprezível perto dos
+120 s da escalada.</p>`,
       rubrica: [
-        { criterio: 'Tópicos hierárquicos por módulo, sem nome ou dado pessoal do paciente.', pontos: 0.5 },
-        { criterio: 'QoS justificado: aviso com QoS ≥ 1 (e id para descartar duplicata) e sem retain; estado com retain; bateria com QoS 0.', pontos: 1 },
-        { criterio: 'Explica que o QoS efetivo até o assinante é o menor entre o da publicação e o da assinatura.', pontos: 0.5 },
-        { criterio: 'Usa Last Will (testamento) com keep-alive para avisar a queda do módulo.', pontos: 0.5 },
-        { criterio: 'Compara pub/sub (push via broker, desacoplado) com polling HTTP (tráfego vazio, latência de até um período).', pontos: 0.5 }
+        { criterio: 'Escreve e classifica as 5 mensagens: STATUS (comando), OK ... (resposta), READY (evento), EVT AVISO (evento), ERR COMANDO_DESCONHECIDO (resposta). 0,25 cada.', pontos: 1.25 },
+        { criterio: 'Conta 1200 linhas no polling e atraso de até 1 s, contra uma linha na hora com o evento, e discorda justificando.', pontos: 1 },
+        { criterio: 'Conta 17 bytes (com \\r\\n) e calcula ≈ 1,48 ms a 115200 baud.', pontos: 0.75 }
       ]
     }
   ]
 },
 {
   id: 'disc-06',
-  titulo: 'TAPI: gerando o bytecode, a cache da flash e o app por BLE',
-  temas: ['geração de código', 'rótulos e duas passadas', 'AMAT', 'XIP e SRAM', 'BLE GATT', 'notify × polling'],
+  titulo: 'TAPI: gerando o bytecode, a cache da flash e o TAPI como sistema ciberfísico',
+  temas: ['geração de código', 'rótulos e duas passadas', 'AMAT', 'XIP e SRAM', 'sistema embarcado × CPS', 'sensores × atuadores'],
   contexto: `<p>O backend do compilador do TAPI gera o bytecode da ISA da rotina. Cada instrução tem 4 bytes (operação,
 dispositivo, tempo ou nível, endereço do desvio):</p>
 <div class="tabela-rolavel"><table>
@@ -903,43 +910,41 @@ apoio à pessoa, o que importa é o <b>pior caso</b>, e colocar a interrupção 
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O módulo é periférico BLE; o app do cuidador é a central. O app mostra o passo atual e o nível do
-alerta, e pode cancelar a rotina.</p>
+      enunciado: `<p>Na apresentação do TAPI, um avaliador diz: "isso é só um sistema embarcado: um microcontrolador que acende
+luzes".</p>
 <ol>
-<li>Diferencie GAP e GATT nesse cenário.</li>
-<li>Proponha o serviço GATT: características, propriedades (read, write, notify, indicate) e UUIDs.</li>
-<li>Compare duas estratégias numa rotina de 10 min com 4 peças, em que cada peça passa por até 3 níveis (pisca,
-forte, cuidador): o app lê (polling) as duas características de estado a cada 1 s, ou o módulo notifica quando algo
-muda. Quantas operações cada uma gera, no máximo? E a latência?</li>
-<li>O que o app precisa fazer para começar a receber notificações? Para o aviso dos 120 s, notify ou indicate?</li>
+<li>Diferencie sistema embarcado de sistema ciberfísico (CPS). Você concorda com o avaliador? Justifique com o TAPI.</li>
+<li>Classifique como sensor ou atuador: o botão de cada dispositivo de peça, a luz, o som, e um sensor de força resistivo (FSR)
+que a equipe quer pôr sob a peça para saber se ela foi tirada do lugar.</li>
+<li>Para cada particularidade de um CPS (o tempo de resposta importa; os itens ficam distribuídos e expostos; a rede sofre
+interferência do ambiente), dê um exemplo no TAPI e uma medida.</li>
+<li>Escolha um par de requisitos contraditórios (alto desempenho × baixa energia, ou alta conectividade × segurança e
+privacidade), mostre onde ele aparece no TAPI e que decisão você tomaria.</li>
 </ol>`,
-      esperado: `<p><b>1.</b> <b>GAP</b> cuida de ser encontrado e conectar: o módulo faz <i>advertising</i> (nome, UUID do
-serviço), o app faz a varredura e inicia a conexão; define os papéis periférico/central e os parâmetros da conexão.
-<b>GATT</b> organiza os dados depois de conectado: o módulo é o <b>servidor</b> (serviços → características →
-descritores) e o app é o <b>cliente</b>, que lê, escreve e assina.</p>
-<p><b>2.</b> Serviço "Rotina", com <b>UUID próprio de 128 bits</b> (não é um serviço padronizado):</p>
+      esperado: `<p><b>1.</b> Um <b>sistema embarcado</b> é um sistema computacional (CPU, memória, interfaces) ligado a um sistema
+físico por <b>sensores</b> (do físico para a entrada) e <b>atuadores</b> (da saída para o físico). Um <b>CPS</b> junta vários
+módulos desses, cada um com seus sensores e atuadores, ligados por uma rede, e depende da integração contínua entre a parte
+computacional e a parte física (CPS = sistema embarcado + ambiente físico). <b>Discordo</b> do avaliador: o módulo RP2040
+sozinho é um sistema embarcado, mas o TAPI tem os dispositivos espalhados nas peças, o app do cuidador por rádio, e o seu
+funcionamento depende do mundo físico: a pessoa pega a peça, aperta o botão, e só então a rotina avança.</p>
+<p><b>2.</b> Botão: <b>sensor</b>. Luz: <b>atuador</b>. Som (buzzer): <b>atuador</b>. FSR: <b>sensor</b> (lê a pressão da peça
+e vira um sinal de entrada).</p>
+<p><b>3.</b></p>
 <div class="tabela-rolavel"><table>
-<tr><th>característica</th><th>propriedades</th><th>conteúdo</th></tr>
-<tr><td>passo_atual</td><td>read, notify</td><td>1 byte: índice da peça</td></tr>
-<tr><td>nivel_alerta</td><td>read, notify (ou indicate)</td><td>1 byte: 0 a 3</td></tr>
-<tr><td>comando</td><td>write</td><td>1 byte: 1 = cancelar rotina</td></tr>
+<tr><th>particularidade</th><th>no TAPI</th><th>medida</th></tr>
+<tr><td>tempo importa</td><td>a escalada precisa acontecer aos 60 s e aos 120 s, e um aperto curto do botão não pode ser perdido</td><td>firmware não bloqueante (tarefas curtas no laço, sem <code>delay()</code>) e conferir o tempo com o relógio da placa</td></tr>
+<tr><td>distribuído e exposto</td><td>dispositivos espalhados pelo quarto; alguém pode mandar ao módulo uma rotina ou um comando de cancelar que não veio da terapeuta</td><td>aceitar comandos só de quem foi autorizado e verificar a rotina antes de rodar</td></tr>
+<tr><td>interferência</td><td>o rádio de 2,4 GHz divide o ar com o Wi-Fi da casa e o micro-ondas</td><td>confirmar as mensagens importantes (o aviso) e repetir se a confirmação não vier; a rotina continua no módulo mesmo se o app cair</td></tr>
 </table></div>
-<p>Cada característica com seu UUID de 128 bits. A bateria pode usar o Battery Service padrão (UUID de 16 bits 0x180F).</p>
-<p><b>3.</b> <b>Polling:</b> 10 min = 600 s × 2 características = <b>1200 leituras</b> (cada uma com pedido e resposta), quase
-todas devolvendo o mesmo valor; latência de até 1 s. <b>Notify:</b> o passo muda 4 vezes e o nível no máximo 3 vezes por
-peça (12): no máximo <b>16 notificações</b>, cada uma enviada no próximo evento de conexão (dezenas de ms). Menos rádio
-ligado, menos bateria, resposta mais rápida.</p>
-<p><b>4.</b> O app precisa <b>assinar</b>: escrever 0x0001 no descritor CCCD (<i>Client Characteristic Configuration</i>,
-UUID 0x2902) da característica. Em Web Bluetooth isso é <code>startNotifications()</code>; no ArduinoBLE, o
-<code>subscribe()</code>. Para o aviso dos 120 s, <b>indicate</b>: o cliente confirma cada indicação na camada de
-atributos (ATT), e se a confirmação não vier o módulo sabe que o aviso não chegou e pode tentar outro caminho. A
-notify não tem essa confirmação.</p>`,
+<p><b>4.</b> Exemplo: <b>alta conectividade × segurança e privacidade</b>. Mandar tudo ao app (horários, demoras, cada aperto)
+ajuda o cuidador, mas expõe dado de saúde da pessoa. Decisão: enviar só o necessário (passo atual e aviso), sem nome. Outro
+exemplo: <b>alto desempenho × baixa energia</b> nos dispositivos de peça a bateria: o rádio ligado o tempo todo responde mais
+rápido e gasta a bateria; decisão: rádio ligado só para eventos.</p>`,
       rubrica: [
-        { criterio: 'Diferencia GAP (anúncio, descoberta, conexão, papéis) de GATT (serviços/características, cliente/servidor).', pontos: 0.75 },
-        { criterio: 'Serviço com UUID de 128 bits próprio e características com propriedades coerentes (read/notify para estado, write para comando).', pontos: 0.75 },
-        { criterio: 'Conta 1200 leituras no polling contra no máximo 16 notificações, e compara a latência (até 1 s × próximo evento de conexão).', pontos: 1 },
-        { criterio: 'Habilita notificação escrevendo no descritor CCCD (0x2902) / startNotifications().', pontos: 0.5 },
-        { criterio: 'Escolhe indicate (com confirmação) para o aviso crítico, justificando.', pontos: 0.5 }
+        { criterio: 'Diferencia sistema embarcado (computador + sensores e atuadores) de CPS (vários módulos em rede + integração com o físico) e discorda do avaliador com elementos do TAPI.', pontos: 0.75 },
+        { criterio: 'Botão e FSR = sensores; luz e som = atuadores, justificando pelo sentido (do físico para a entrada × da saída para o físico).', pontos: 0.75 },
+        { criterio: 'Aplica as três particularidades (tempo, distribuído e exposto, interferência) com exemplo e medida coerentes (0,5 cada).', pontos: 1.5 },
+        { criterio: 'Mostra um par de requisitos contraditórios no TAPI e toma uma decisão justificada.', pontos: 0.5 }
       ]
     }
   ]
@@ -952,7 +957,7 @@ notify não tem essa confirmação.</p>`,
 window.DATA.discursivas.push({
   id: 'disc-07',
   titulo: 'Saúde: a bomba de infusão que recusa a prescrição errada',
-  temas: ['erro léxico × sintático × semântico', 'tabela de símbolos', 'polling × interrupção × DMA', 'SPI', 'ADC'],
+  temas: ['erro léxico × sintático × semântico', 'tabela de símbolos', 'polling × interrupção × DMA', 'monitor serial com Web Serial', 'linhas em pedaços'],
   contexto: `<p>Num hospital, a enfermagem programa as bombas de infusão a partir de um terminal, numa pequena linguagem de
 comandos. O terminal compila cada linha e só envia à bomba o que passar por todas as análises. (Os limites de vazão abaixo
 são <b>valores fictícios do exercício</b>, não referência clínica.)</p>
@@ -1053,38 +1058,55 @@ um pouco de latência por menos interrupções. Polling puro não serve, pelo me
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O ADC de pressão é escravo SPI (modo 0, 1 MHz). Cada leitura é uma transação de 3 bytes com CS baixo: o mestre envia
-um byte de comando e dois bytes "vazios"; no segundo byte recebido vêm, nos 4 bits menos significativos, os bits 11–8 do
-resultado, e no terceiro byte vêm os bits 7–0. A escala é linear: 0 = 0 mmHg e 4095 = 500 mmHg. O alarme de oclusão dispara
-acima de 300 mmHg.</p>
+      enunciado: `<p>O terminal de enfermagem é uma página web que fala com a bomba pelo cabo USB (Web Serial). A bomba responde
+<code>OK ...</code> ou <code>ERR ...</code> e manda eventos como <code>EVT BOLHA</code>, sempre com <code>Serial.println</code>.
+Laço de leitura da página:</p>
+<pre><code>async function readLoop() {
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\\r?\\n/);
+    buffer = lines.pop();
+    for (const linha of lines) trataLinha(linha);
+  }
+  reader.releaseLock();
+}</code></pre>
 <ol>
-<li>Quais fios ligam o microcontrolador ao ADC e qual o papel de cada um? Por que o mestre precisa enviar bytes vazios?</li>
-<li>Quanto tempo de barramento leva uma leitura (só os bits) e que fração do barramento as 1000 leituras por segundo ocupam?</li>
-<li>Chegaram os bytes <code>0xFF, 0x04, 0xD2</code>. Monte o valor (mostre a operação de bits) e converta para mmHg. Qual o
-valor bruto que deve servir de limiar do alarme?</li>
-<li>O cabo do ADC solta e o MISO passa a ser lido sempre como 0. O que a bomba "vê", e por que isso é perigoso aqui? Como o
-firmware pode perceber a falha?</li>
+<li>Três leituras seguidas devolvem os pedaços <code>"OK INF"</code>, <code>"UNDE\\r\\nEVT BO"</code> e <code>"LHA\\r\\n"</code>.
+Mostre <code>lines</code> e <code>buffer</code> depois de cada leitura e quais linhas vão para <code>trataLinha</code>.</li>
+<li>Para que serve <code>buffer = lines.pop()</code>? Por que separar por <code>/\\r?\\n/</code>?</li>
+<li>Um colega quer trocar o laço por um <code>setInterval</code> que, a cada 1 s, pega o que chegou e trata como uma mensagem
+inteira. Você concorda ou discorda?</li>
+<li>O cabo USB da bomba é desconectado com a página aberta. O que a página deve fazer?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> <b>SCK</b> (clock, gerado pelo mestre), <b>MOSI</b> (mestre → ADC: o comando), <b>MISO</b> (ADC → mestre: o
-resultado), <b>CS</b> (seleção, ativo em nível baixo; só o ADC selecionado fala) e GND comum. No SPI o clock só existe quando o
-mestre transmite, e cada pulso troca um bit em cada sentido ao mesmo tempo (full-duplex, registradores de deslocamento em
-anel). Para receber 2 bytes, o mestre precisa gerar 16 pulsos, e para isso envia 2 bytes quaisquer (0x00 ou 0xFF).</p>
-<p><b>2.</b> 3 bytes = 24 bits a 1 MHz = <b>24 µs</b> por leitura. 1000 × 24 µs = 24 ms por segundo = <b>2,4%</b> do
-barramento (fora o tempo de mexer no CS).</p>
-<p><b>3.</b> valor = ((0x04 &amp; 0x0F) &lt;&lt; 8) | 0xD2 = 0x4D2 = <b>1234</b>. Pressão = 1234 ÷ 4095 × 500 ≈ <b>150,7 mmHg</b>:
-abaixo do alarme. Limiar bruto = 300 ÷ 500 × 4095 = <b>2457</b>: o firmware compara o valor bruto com 2457 sem precisar de
-conta em ponto flutuante a cada amostra. O primeiro byte (0xFF) é descartado: chegou enquanto o comando ainda era enviado.</p>
-<p><b>4.</b> O SPI <b>não tem ACK</b>: o mestre gera o clock e lê o que estiver no MISO, sem saber se existe alguém do outro
-lado. Com MISO em 0 a bomba lê sempre 0 mmHg, ou seja, "nenhuma oclusão": a falha do sensor desliga o alarme em silêncio,
-o pior tipo de falha num equipamento de que o paciente depende. Detecção: checagem de plausibilidade (pressão exatamente 0 ou
-4095 por várias leituras seguidas, ou sem nenhuma variação enquanto o motor empurra a seringa, vira <b>alarme técnico</b>);
-ler um registrador de identificação ou um padrão de teste conhecido do ADC ao ligar; e, se possível, pull-up no MISO para a
-falha aparecer como 4095 (valor que já dispara alarme).</p>`,
+      esperado: `<p><b>1.</b></p>
+<div class="tabela-rolavel"><table>
+<tr><th>leitura</th><th>buffer antes do split</th><th>lines (depois do pop)</th><th>buffer guardado</th><th>vai para trataLinha</th></tr>
+<tr><td>"OK INF"</td><td>"OK INF"</td><td>[ ]</td><td>"OK INF"</td><td>nada</td></tr>
+<tr><td>"UNDE\\r\\nEVT BO"</td><td>"OK INFUNDE\\r\\nEVT BO"</td><td>["OK INFUNDE"]</td><td>"EVT BO"</td><td>OK INFUNDE</td></tr>
+<tr><td>"LHA\\r\\n"</td><td>"EVT BOLHA\\r\\n"</td><td>["EVT BOLHA"]</td><td>"" (vazio)</td><td>EVT BOLHA</td></tr>
+</table></div>
+<p><b>2.</b> O último pedaço do <code>split</code> é o que veio depois do último fim de linha: uma linha <b>incompleta</b>
+(ou vazia). O <code>pop()</code> tira esse pedaço da lista e o guarda no buffer, para ser completado na próxima leitura. A
+separação usa <code>\\r?\\n</code> porque o <code>println</code> termina cada linha com <code>\\r\\n</code>; separando só por
+<code>\\n</code>, cada linha ficaria com um <code>\\r</code> no fim e <code>"OK INFUNDE\\r"</code> não seria igual a
+<code>"OK INFUNDE"</code>.</p>
+<p><b>3.</b> <b>Discordo.</b> A serial entrega bytes em pedaços que não respeitam as mensagens. A cada 1 s a página pegaria, por
+exemplo, <code>"UNDE\\r\\nEVT BO"</code>: metade de uma mensagem e o começo de outra. O <code>EVT BOLHA</code> chegaria partido
+e não seria reconhecido, justamente o alarme mais importante. Só o delimitador <code>\\n</code> diz onde a mensagem termina. Além
+disso, o evento esperaria até 1 s para ser tratado.</p>
+<p><b>4.</b> Tratar o evento <code>disconnect</code> de <code>navigator.serial</code>: mostrar o status "Dispositivo
+removido", encerrar a leitura e não mostrar a bomba como conectada ou como programada, pois a página não recebe mais respostas
+nem eventos de bolha dela. Para fechar a porta de propósito, o botão Desconectar faz <code>reader.cancel()</code>, espera o
+<code>readLoop</code> terminar e chama <code>port.close()</code>.</p>`,
       rubrica: [
-        { criterio: 'Descreve SCK, MOSI, MISO e CS (ativo em baixo) e explica que o mestre envia bytes vazios porque só ele gera o clock (full-duplex).', pontos: 0.75 },
-        { criterio: 'Calcula 24 µs por leitura e 2,4% do barramento a 1000 leituras/s.', pontos: 0.5 },
-        { criterio: 'Monta 0x4D2 = 1234 com máscara e deslocamento, converte para ≈ 150,7 mmHg e acha o limiar 2457.', pontos: 1 },
-        { criterio: 'Reconhece que sem ACK a falha passa como 0 mmHg (alarme mudo) e propõe detecção (plausibilidade, alarme técnico, registrador de identificação, pull-up).', pontos: 0.75 }
+        { criterio: 'Simula as três leituras: buffer "OK INF", depois linha OK INFUNDE com buffer "EVT BO", depois linha EVT BOLHA com buffer vazio.', pontos: 1 },
+        { criterio: 'Explica que o pop guarda a linha incompleta e que o split por \\r?\\n é por causa do \\r\\n do println.', pontos: 0.75 },
+        { criterio: 'Discorda do setInterval: os pedaços não respeitam as mensagens e só o \\n delimita a linha.', pontos: 0.75 },
+        { criterio: 'Trata o evento disconnect (status "Dispositivo removido") e não mostra a bomba como conectada.', pontos: 0.5 }
       ]
     }
   ]
@@ -1093,7 +1115,7 @@ falha aparecer como 4095 (valor que já dispara alarme).</p>`,
 window.DATA.discursivas.push({
   id: 'disc-08',
   titulo: 'Transporte: o ônibus que percebe o passageiro na porta fechada',
-  temas: ['AFN → AFD', 'construção de subconjuntos', 'minimização', 'paginação', 'TLB', 'nRF24L01'],
+  temas: ['AFN → AFD', 'construção de subconjuntos', 'minimização', 'paginação', 'TLB', 'gateway nRF24L01 e IDs de módulo'],
   contexto: `<p>Uma empresa de ônibus urbano instalou um sistema de segurança nas portas, pensando principalmente em idosos e
 pessoas com mobilidade reduzida, que demoram mais para subir. Cada uma das 3 portas tem um sensor que gera eventos:
 <b>a</b> (porta abriu), <b>f</b> (porta fechou) e <b>p</b> (alguém cruzou o vão). O evento perigoso é alguém cruzar o vão
@@ -1193,37 +1215,36 @@ o algoritmo de substituição não resolve se o working set não cabe.</p>`,
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Os 3 contadores de porta (transmissores) mandam ao computador de bordo (receptor), por nRF24L01, o estado de cada
-porta: número da porta, total de entradas, total de saídas e se houve incidente.</p>
+      enunciado: `<p>A equipe vai usar a mesma arquitetura de um protótipo com rádio: o computador de bordo, pela USB serial,
+ligado a um Arduino com nRF24L01 que serve de <b>gateway</b>; os 3 contadores de porta (Arduino + nRF24L01) falam por rádio de
+2,4 GHz com o gateway.</p>
 <ol>
-<li>Como ligar o nRF24L01 ao Arduino Uno? Que cuidado de alimentação é obrigatório?</li>
-<li>Como o receptor sabe de que porta veio cada pacote? Proponha os endereços.</li>
-<li>Monte o pacote (campos e tamanhos) e diga se cabe num pacote do nRF24L01.</li>
-<li>O que significa <code>radio.write()</code> devolver <code>false</code>? Por que mandar o <b>total acumulado</b> de entradas,
-em vez de "entrou mais 1", deixa o sistema robusto a pacote perdido e a pacote repetido?</li>
+<li>Em que trecho a comunicação é serial e em que trecho é rádio? Que interface liga o nRF24L01 ao Arduino em cada placa?</li>
+<li>Cada contador tem um número próprio (ID). Um técnico gravou o mesmo firmware, com ID 2, nas portas 2 e 3. O que acontece?
+Como evitar?</li>
+<li>O gateway passa ao computador de bordo uma linha por mensagem, por exemplo <code>[Porta 2] ENTRADAS 57 SAIDAS 41</code>,
+com até 32 bytes contando o <code>\\r\\n</code>, a 9600 baud (8N1). Quantas linhas por segundo cabem? Os 3 contadores mandando
+uma linha por segundo cada cabem?</li>
+<li>Por que o contador deve mandar o <b>total acumulado</b> de entradas, e não "entrou mais 1"? Relacione com uma
+particularidade de sistemas ciberfísicos.</li>
 </ol>`,
-      esperado: `<p><b>1.</b> O microcontrolador conversa com o rádio por <b>SPI</b>: SCK, MOSI, MISO e CSN (seleção), mais o pino
-<b>CE</b> (liga transmissão/recepção) e, opcionalmente, <b>IRQ</b> (interrupção quando chega pacote ou ACK). A alimentação é de
-<b>3,3 V</b> (1,9 a 3,6 V): ligar no 5 V queima o chip. Os pinos de sinal toleram 5 V. É comum pôr um capacitor junto ao VCC
-do módulo para os picos de corrente na transmissão.</p>
-<p><b>2.</b> Pelos <b>pipes</b>: o receptor escuta até 6 endereços ao mesmo tempo (pipes 0 a 5) e informa de qual pipe veio
-cada pacote. Cada porta transmite para o endereço de um pipe. Os pipes 2 a 5 compartilham os bytes mais significativos com o
-pipe 1 e diferem só no byte menos significativo, por exemplo: porta 1 → pipe 1 = <code>0xC2C2C2C201</code>, porta 2 →
-pipe 2 = <code>0xC2C2C2C202</code>, porta 3 → pipe 3 = <code>0xC2C2C2C203</code>. Todos no mesmo canal e na mesma taxa.</p>
-<p><b>3.</b> Por exemplo: porta (1 byte), entradas (2 bytes, <code>uint16_t</code>), saídas (2 bytes), incidente (1 byte) e um
-número de sequência (1 byte) = <b>7 bytes</b>, bem abaixo do limite de <b>32 bytes</b> de carga útil. (Incluir a porta no
-pacote também ajuda a conferir o pipe.)</p>
-<p><b>4.</b> No modo Enhanced ShockBurst o receptor devolve um ACK automático e o transmissor retransmite sozinho (até 15
-vezes) se não recebe. <code>write()</code> = <code>false</code> quer dizer que <b>nenhum ACK chegou</b> depois das
-retransmissões: o receptor pode estar desligado ou fora de alcance, ou o pacote chegou e o ACK se perdeu. Com o
-<b>total acumulado</b> a mensagem é idempotente: se um pacote se perde, o próximo traz o total certo e nada fica para trás;
-se o mesmo pacote chega duas vezes (o ACK se perdeu e houve retransmissão), gravar o mesmo total de novo não muda nada. Com
-"entrou mais 1", uma perda some com um passageiro da contagem e uma duplicata conta alguém duas vezes.</p>`,
+      esperado: `<p><b>1.</b> <b>Serial:</b> computador de bordo ⇄ gateway, pelo cabo USB. <b>Rádio:</b> gateway ⇄ contadores, pelo
+nRF24L01 em 2,4 GHz, nos dois sentidos. Em cada placa, o nRF24L01 é ligado ao Arduino por <b>SPI</b>.</p>
+<p><b>2.</b> Dois módulos com o mesmo número respondem juntos e atrapalham a comunicação: as mensagens das portas 2 e 3 chegam
+com o mesmo ID, o computador de bordo soma as duas portas como se fossem uma, e um comando para a porta 2 é atendido pelas duas.
+Para evitar: cada contador recebe um ID único na gravação (por exemplo, o número da porta), e a equipe confere a lista de IDs
+pedindo ao gateway que procure os módulos e liste os que responderem.</p>
+<p><b>3.</b> 8N1: 10 bits por byte, então 9600 baud = 960 bytes/s. 960 ÷ 32 = <b>30 linhas por segundo</b>. Os 3 contadores
+geram 3 linhas/s = 96 bytes/s, cerca de <b>10%</b> da capacidade: cabem com folga.</p>
+<p><b>4.</b> Num CPS a rede fica mais sujeita a <b>interferências do ambiente</b> (o ônibus anda por ruas cheias de Wi-Fi, a
+lataria atrapalha o sinal) e mensagens se perdem ou se repetem. Com o total acumulado, se uma mensagem se perde, a próxima traz o
+total certo; se chega repetida, gravar o mesmo total de novo não muda nada. Com "entrou mais 1", cada perda some com um
+passageiro da contagem e cada repetição conta alguém duas vezes.</p>`,
       rubrica: [
-        { criterio: 'Liga por SPI (SCK, MOSI, MISO, CSN) + CE (e IRQ opcional) e alimenta em 3,3 V, não em 5 V.', pontos: 0.75 },
-        { criterio: 'Usa pipes distintos por porta, com endereços dos pipes 2–5 diferindo do pipe 1 só no byte menos significativo.', pontos: 0.75 },
-        { criterio: 'Pacote com campos e tamanhos coerentes, abaixo de 32 bytes.', pontos: 0.5 },
-        { criterio: 'Explica auto-ACK/retransmissão, o significado de write() = false e por que o total acumulado é robusto a perda e a duplicata.', pontos: 1 }
+        { criterio: 'Serial entre computador e gateway (USB), rádio entre gateway e contadores, nRF24L01 ligado ao Arduino por SPI.', pontos: 0.75 },
+        { criterio: 'Explica que IDs repetidos fazem os dois módulos responderem juntos (portas misturadas) e propõe ID único por contador, conferido pela listagem do gateway.', pontos: 0.75 },
+        { criterio: 'Calcula 960 bytes/s, 30 linhas/s e 3 linhas/s ≈ 10% da capacidade.', pontos: 0.75 },
+        { criterio: 'Liga a interferência (perda e repetição de mensagens) ao uso do total acumulado.', pontos: 0.75 }
       ]
     }
   ]
@@ -1232,7 +1253,7 @@ se o mesmo pacote chega duas vezes (o ACK se perdeu e houve retransmissão), gra
 window.DATA.discursivas.push({
   id: 'disc-09',
   titulo: 'Agro: a regra de irrigação ambígua da cooperativa',
-  temas: ['gramática ambígua', 'precedência e associatividade', 'escalonamento por prioridade', 'starvation e aging', 'MQTT: curingas', 'comando retido'],
+  temas: ['gramática ambígua', 'precedência e associatividade', 'escalonamento por prioridade', 'starvation e aging', 'sensores × atuadores', 'requisitos contraditórios de CPS'],
   contexto: `<p>Uma cooperativa de pequenos produtores de hortaliças divide um reservatório entre 20 estufas. Perder a água ou deixar
 uma estufa secar num dia quente compromete a renda de várias famílias. Cada estufa tem um controlador que lê sensores e abre a
 válvula de irrigação segundo regras escritas pelos técnicos numa pequena DSL:</p>
@@ -1320,43 +1341,38 @@ também vale reduzir a carga: 100% de utilização por uma tarefa só é sinal d
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Os controladores publicam, por exemplo, nos tópicos:</p>
-<pre><code>T1  coop/estufa/07/solo/umidade
-T2  coop/estufa/12/solo/umidade
-T3  coop/estufa/07/ar/temperatura
-T4  coop/estufa/07/valvula/cmd</code></pre>
-<ol>
-<li>Para cada assinatura, diga quais de T1 a T4 ela recebe: <code>S1 = coop/estufa/+/solo/umidade</code>,
-<code>S2 = coop/estufa/07/#</code>, <code>S3 = coop/+/07/+</code>, <code>S4 = coop/estufa/+/+/umidade</code>.</li>
-<li>O painel da sede manda à estufa 07 o comando <code>liga</code> em T4. Um técnico sugere publicar com <i>retain</i> "para a
-válvula não perder o comando". Que problema isso cria?</li>
-<li>A válvula usa sessão persistente e QoS 1. Ela fica 3 horas sem rede e, ao voltar, recebe um <code>liga</code> enfileirado.
-Proponha um formato de comando e um comportamento do controlador que tornem a irrigação segura mesmo se o broker cair no meio
-de uma irrigação.</li>
+      enunciado: `<ol>
+<li>Classifique como sensor ou atuador: umidade do solo, temperatura do ar, válvula de irrigação e o botão de alerta manual. Por
+que o conjunto das 20 estufas com a sede é um sistema ciberfísico, e não só 20 sistemas embarcados?</li>
+<li>A diretoria sugere tirar as regras dos controladores: cada estufa só mandaria as leituras à sede, e a sede decidiria e mandaria
+abrir ou fechar a válvula. Você concorda ou discorda? Use o par de requisitos contraditórios "economia de escala (decidir tudo num
+lugar central, na nuvem) × localização (decidir perto do físico)" e as particularidades de um CPS: o tempo de resposta importa,
+os itens ficam distribuídos e expostos, e a rede sofre interferência do ambiente.</li>
+<li>Aponte outro par de requisitos contraditórios que aparece no cenário e a decisão que você tomaria.</li>
 </ol>`,
-      esperado: `<p><b>1.</b> <code>+</code> casa <b>exatamente um</b> nível; <code>#</code> casa zero ou mais níveis e só pode vir no fim.</p>
-<div class="tabela-rolavel"><table>
-<tr><th>assinatura</th><th>recebe</th><th>por quê</th></tr>
-<tr><td>S1 coop/estufa/+/solo/umidade</td><td>T1, T2</td><td>o + cobre o número da estufa; T3 e T4 diferem no 4º nível.</td></tr>
-<tr><td>S2 coop/estufa/07/#</td><td>T1, T3, T4</td><td>tudo abaixo de coop/estufa/07; T2 é da estufa 12.</td></tr>
-<tr><td>S3 coop/+/07/+</td><td><b>nenhum</b></td><td>os três primeiros níveis até casam (coop, estufa, 07), mas a assinatura tem 4 níveis e os tópicos têm 5: o último + cobre só um nível. Para receber tudo da estufa 07 seria coop/+/07/#.</td></tr>
-<tr><td>S4 coop/estufa/+/+/umidade</td><td>T1, T2</td><td>dois níveis livres e o último tem de ser "umidade".</td></tr>
-</table></div>
-<p><b>2.</b> Com <i>retain</i>, o broker guarda o último <code>liga</code> e o entrega a <b>todo</b> cliente que assinar o tópico
-depois, inclusive à própria válvula quando ela reinicia (queda de energia, troca de firmware), dias depois. A válvula
-reabriria sozinha um comando velho: desperdiça a água do reservatório que é de todos e pode encharcar a estufa. Comando é
-<b>evento</b>, não estado; retain serve para estado (ex.: a última umidade lida).</p>
-<p><b>3.</b> Comando com <b>duração</b>, <b>validade</b> e <b>identificador</b>, por exemplo
-<code>{"id": 381, "acao": "liga", "min": 15, "emitido": "2026-12-08T14:02Z", "validoAte": "2026-12-08T14:07Z"}</code>.
-O controlador: (1) descarta comando vencido (o <code>liga</code> de 3 horas atrás é ignorado e o painel é avisado); (2) descarta
-<code>id</code> repetido, porque QoS 1 pode entregar duas vezes; (3) fecha a válvula <b>sozinho</b> quando a duração acaba,
-contando o tempo localmente com <code>millis()</code>, sem depender de um <code>desliga</code> pela rede. Assim, se o broker
-cair no meio da irrigação, a válvula fecha no tempo combinado. Ele também publica o estado real da válvula (com retain) em
-outro tópico, para o painel confirmar.</p>`,
+      esperado: `<p><b>1.</b> Umidade do solo e temperatura do ar: <b>sensores</b>. Válvula: <b>atuador</b>. Botão de alerta manual:
+<b>sensor</b> (entrada que vem do mundo físico, o técnico). Cada controlador sozinho é um sistema embarcado; o conjunto é um
+<b>CPS</b> porque vários módulos computacionais, cada um com sensores e atuadores, estão ligados por uma rede e agem juntos sobre
+um sistema físico comum: a água do reservatório e as plantas.</p>
+<p><b>2.</b> <b>Discordo</b> de tirar a decisão do controlador (ou concordo só em parte):</p>
+<ul>
+<li><b>Interferência e distribuição:</b> as estufas ficam espalhadas e a rede até a sede pode cair. Se a válvula depender de um
+"fecha" vindo da sede, uma queda da rede no meio da irrigação deixa a válvula aberta e gasta a água de todos.</li>
+<li><b>Tempo:</b> num dia quente a estufa não pode esperar a rede voltar para irrigar.</li>
+<li><b>Exposição:</b> com tudo comandado pela rede, quem invadir a sede abre ou fecha as 20 válvulas de uma vez.</li>
+<li><b>O que a sede faz bem (economia de escala):</b> ver as 20 estufas juntas e dividir a água do reservatório.</li>
+</ul>
+<p>Decisão: cada controlador decide localmente com suas regras e fecha a válvula sozinho quando o tempo de irrigação acaba; a sede
+recebe as leituras, mostra o painel e ajusta parâmetros das regras (por exemplo, limitar quantas estufas irrigam ao mesmo
+tempo).</p>
+<p><b>3.</b> Exemplos: <b>alta conectividade × segurança</b> (mais acesso remoto às válvulas, mais risco de comando indevido:
+decisão de exigir autorização para comandos remotos); <b>escalabilidade × confiabilidade</b> (passar de 20 para 100 estufas sem
+que um ponto central derrube todas: decisão de manter as regras locais); <b>alto desempenho × baixa energia</b> (controladores
+em estufas sem tomada: ler os sensores com menos frequência à noite).</p>`,
       rubrica: [
-        { criterio: 'S1 → T1, T2; S2 → T1, T3, T4; S3 → nenhum (número de níveis); S4 → T1, T2, explicando + (um nível) e # (vários, no fim).', pontos: 1.25 },
-        { criterio: 'Explica que retain em comando faz a válvula reexecutar um comando velho ao reconectar; comando é evento, retain é para estado.', pontos: 0.75 },
-        { criterio: 'Comando com duração e validade/identificador, descarte de vencidos e duplicatas, e desligamento local por tempo independente da rede.', pontos: 1 }
+        { criterio: 'Classifica umidade, temperatura e botão como sensores e válvula como atuador, e justifica o CPS (vários módulos em rede agindo sobre o mesmo sistema físico).', pontos: 0.75 },
+        { criterio: 'Discorda (ou concorda em parte) usando o par central × local e pelo menos duas particularidades (rede que cai ou sofre interferência, tempo, exposição a ataques), com uma proposta que mantém a decisão perto da válvula.', pontos: 1.5 },
+        { criterio: 'Aponta outro par de requisitos contraditórios presente no cenário e uma decisão coerente.', pontos: 0.75 }
       ]
     }
   ]
@@ -1365,7 +1381,7 @@ outro tópico, para o painel confirmar.</p>`,
 window.DATA.discursivas.push({
   id: 'disc-10',
   titulo: 'Indústria: o braço colaborativo que divide a bancada com o operador',
-  temas: ['recursão à esquerda', 'fatoração', 'FIRST e FOLLOW', 'tabela LL(1)', 'hazard de controle', 'previsão de desvio', 'protocolo de linha', 'checksum XOR'],
+  temas: ['recursão à esquerda', 'fatoração', 'FIRST e FOLLOW', 'tabela LL(1)', 'hazard de controle', 'previsão de desvio', 'juntar pedaços até o fim de linha', 'firmware não bloqueante'],
   contexto: `<p>Numa fábrica de autopeças, um braço robótico colaborativo separa peças numa bancada onde também trabalham operadores.
 Os técnicos de processo programam o braço numa DSL de comandos, que o computador da célula compila e envia ao controlador do
 braço por uma linha serial. Exemplo:</p>
@@ -1471,41 +1487,56 @@ geral, um circuito de segurança em hardware que corta o motor independentemente
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O computador da célula manda cada comando compilado ao controlador do braço numa linha de texto pela UART (9600 bps,
-8N1), no formato <code>$CORPO*CS\\n</code>, em que CS são dois dígitos hexadecimais com o XOR de todos os bytes do CORPO (entre
-<code>$</code> e <code>*</code>). Exemplo: <code>$MOV,X,120*3F\\n</code>.</p>
+      enunciado: `<p>O controlador do braço recebe os comandos compilados como linhas de texto pela serial, uma por linha
+terminada em <code>\\n</code> (por exemplo <code>MOVE X 120</code>), e responde <code>OK ...</code> ou <code>ERR ...</code>.
+Ao mesmo tempo, o <code>loop()</code> do firmware precisa verificar a cortina de luz.</p>
 <ol>
-<li>Confira o checksum do exemplo. Quanto tempo a linha leva na serial?</li>
-<li>Por ruído, o controlador recebe <code>$MOV,X,12O*3F\\n</code> (a letra O no lugar do zero). O erro é detectado? E se
-chegasse <code>$MOV,X,210*3F\\n</code>? Calcule e comente o que isso diz sobre o XOR.</li>
-<li>Descreva a máquina de estados que o firmware usa para receber as linhas, incluindo o que fazer com lixo antes do
-<code>$</code>, com linha longa demais e com checksum errado.</li>
-<li>Por que o controlador deve responder a cada linha (ACK/NAK) e o que fazer se a resposta não vier?</li>
+<li>Três voltas seguidas do <code>loop()</code> encontram no buffer de entrada os pedaços <code>MOVE X 1</code>,
+<code>20\\nGARRA FE</code> e <code>CHA\\n</code>. Que comandos o firmware executa e em que volta?</li>
+<li>Escreva a função <code>recebeSerial()</code>, chamada a cada volta do <code>loop()</code>, usando
+<code>Serial.available()</code> e <code>Serial.read()</code>, sem <code>delay()</code> e sem laço que espere a linha chegar.</li>
+<li>A primeira versão do firmware usava <code>String cmd = esperaComando();</code>, que só retorna quando chega o
+<code>\\n</code>. Por que isso é perigoso nesse cenário?</li>
+<li>Que resposta o firmware deve dar a <code>MOVE W 10</code> (eixo que não existe) e a <code>PULA</code>? Por que responder a
+toda linha?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> XOR dos bytes de <code>MOV,X,120</code>: M 0x4D ⊕ O 0x4F ⊕ V 0x56 ⊕ , 0x2C ⊕ X 0x58 ⊕ , 0x2C ⊕ 1 0x31 ⊕
-2 0x32 ⊕ 0 0x30 = <b>0x3F</b>: confere. A linha tem 14 bytes (<code>$</code> + 9 do corpo + <code>*</code> + 2 do CS +
-<code>\\n</code>) → 14 × 10 = 140 bits → 140 / 9600 ≈ <b>14,6 ms</b>.</p>
-<p><b>2.</b> <code>MOV,X,12O</code>: trocar 0x30 por 0x4F muda o XOR para <b>0x40</b> ≠ 0x3F → <b>detectado</b>, linha
-descartada. <code>MOV,X,210</code>: os mesmos bytes em outra ordem; como o XOR é comutativo, dá <b>0x3F</b> de novo → o erro
-<b>passa</b>, e o braço iria a 210 em vez de 120. O XOR detecta qualquer erro de um bit, mas não detecta troca de posição de
-bytes nem dois erros que se cancelam no mesmo bit. Para comando de movimento perto de pessoas, um CRC (ex.: CRC-16) é a
-escolha mais segura, somado a limites de faixa no controlador (rejeitar posição fora da área de trabalho).</p>
-<p><b>3.</b> Estados: <b>ESPERA_INICIO</b> (descarta tudo até chegar <code>$</code>; isso ressincroniza depois de lixo ou de
-uma linha cortada); <b>CORPO</b> (acumula bytes num buffer e calcula o XOR; ao ver <code>*</code> vai para CS; se o buffer
-encher, descarta e volta a ESPERA_INICIO; se chegar <code>$</code> no meio, recomeça); <b>CS1</b> e <b>CS2</b> (lê dois dígitos
-hexadecimais; caractere não hexadecimal = linha inválida); <b>FIM</b> (espera <code>\\n</code>; então compara o CS recebido com
-o calculado: igual → interpreta o comando; diferente → descarta e responde NAK). O laço lê os bytes disponíveis sem bloquear
-(sem <code>delay()</code>), para continuar atendendo a cortina de luz.</p>
-<p><b>4.</b> O checksum só faz o receptor <b>descartar</b> a linha ruim; o transmissor não sabe disso. Com ACK/NAK (por exemplo
-<code>$ACK,381*CS</code> com o número do comando), o computador da célula reenvia em caso de NAK ou de <b>timeout</b> (sem
-resposta em, digamos, 50 ms, mais que o dobro do tempo de ida e volta). Com o número de sequência, um reenvio de comando que
-já tinha sido executado (o ACK é que se perdeu) é reconhecido e não é executado duas vezes. Depois de algumas falhas
-seguidas, a célula para o braço em estado seguro e avisa o operador.</p>`,
+      esperado: `<p><b>1.</b> Volta 1: guarda <code>"MOVE X 1"</code>, nenhum comando completo. Volta 2: completa
+<code>MOVE X 120</code> ao ler o <code>\\n</code> e o <b>executa</b>; guarda <code>"GARRA FE"</code>. Volta 3: completa
+<code>GARRA FECHA</code> e o <b>executa</b>. Os pedaços não respeitam as mensagens; quem separa os comandos é o delimitador.</p>
+<p><b>2.</b></p>
+<pre><code>String linha = "";
+
+void recebeSerial() {
+  while (Serial.available() > 0) {   // só os bytes que já chegaram
+    char c = Serial.read();
+    if (c == '\\n') {                  // fim da mensagem
+      trataComando(linha);            // executa e responde OK ou ERR
+      linha = "";
+    } else if (c != '\\r') {
+      linha += c;                     // linha incompleta fica guardada
+    }
+  }
+}
+
+void loop() {
+  recebeSerial();
+  verificaCortina();   // a cada volta, sem esperar a serial
+  moveEixos();
+}</code></pre>
+<p>O <code>while</code> só consome o que já está no buffer de entrada e termina; ele não fica esperando bytes novos. A linha
+incompleta continua guardada em <code>linha</code> até a próxima volta.</p>
+<p><b>3.</b> É a versão <b>bloqueante</b>: enquanto o <code>\\n</code> não chega, o programa fica parado dentro de
+<code>esperaComando()</code> e <code>verificaCortina()</code> não roda. Se o computador da célula demora para mandar o próximo
+comando, ou uma linha chega cortada, o braço continua se movendo sem ninguém olhar a cortina de luz, com o operador ao lado.</p>
+<p><b>4.</b> <code>MOVE W 10</code>: <code>ERR VALOR_INVALIDO</code>. <code>PULA</code>: <code>ERR COMANDO_DESCONHECIDO</code>.
+Com uma resposta para cada linha, o computador da célula sabe se o comando foi executado (<code>OK</code>) ou recusado
+(<code>ERR</code>) e só manda o próximo depois disso; se a resposta não vier dentro de um tempo limite, ele para a sequência
+e avisa o operador, em vez de seguir mandando movimentos sem saber o que o braço fez.</p>`,
       rubrica: [
-        { criterio: 'Confere 0x3F e calcula 14 bytes × 10 bits / 9600 ≈ 14,6 ms.', pontos: 0.75 },
-        { criterio: 'Mostra que 12O dá 0x40 (detectado) e 210 dá 0x3F (não detectado), concluindo que o XOR não pega troca de ordem; sugere CRC/validação de faixa.', pontos: 1 },
-        { criterio: 'Máquina de estados que ressincroniza no $, limita o tamanho do buffer, confere o CS no fim e não bloqueia o laço.', pontos: 0.75 },
-        { criterio: 'ACK/NAK com timeout e número de sequência para reenvio sem execução duplicada (e estado seguro após falhas).', pontos: 0.5 }
+        { criterio: 'Executa MOVE X 120 na 2ª volta e GARRA FECHA na 3ª, guardando o pedaço incompleto entre as voltas.', pontos: 0.75 },
+        { criterio: 'recebeSerial() com available()/read(), acumula até o \\n, trata o \\r, sem delay() e sem laço que espere bytes novos; loop() chama a cortina a cada volta.', pontos: 1 },
+        { criterio: 'Explica que a versão bloqueante deixa a cortina de luz sem verificação enquanto espera a linha.', pontos: 0.75 },
+        { criterio: 'Responde ERR VALOR_INVALIDO e ERR COMANDO_DESCONHECIDO e explica que a resposta a cada linha permite ao computador saber o que foi feito.', pontos: 0.5 }
       ]
     }
   ]
@@ -1514,7 +1545,7 @@ seguidas, a célula para o braço em estado seguro e avisa o operador.</p>`,
 window.DATA.discursivas.push({
   id: 'disc-11',
   titulo: 'Casa: o lembrete de remédio de quem mora sozinha',
-  temas: ['código de 3 endereços com desvios', 'blocos básicos', 'produtor-consumidor', 'condição de corrida', 'BLE advertising', 'consumo de bateria'],
+  temas: ['código de 3 endereços com desvios', 'blocos básicos', 'produtor-consumidor', 'condição de corrida', 'Promise com tempo limite', 'async/await'],
   contexto: `<p>Dona Lúcia, 82 anos, mora sozinha. A filha instalou em casa um <b>hub</b> (um computador pequeno com Linux) que controla um
 porta-comprimidos com sensor na tampa e recebe, por BLE, os sinais de um <b>pingente detector de queda</b> que ela usa no
 pescoço. As regras do hub são escritas numa pequena linguagem e compiladas para um código intermediário. A regra do remédio
@@ -1625,38 +1656,59 @@ STORE total     (42)
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O pingente funciona com uma bateria de 220 mAh. Para dizer "estou bem", ele <b>não</b> mantém conexão: só faz
-<i>advertising</i> periódico. Cada evento de anúncio dura 3 ms a 8 mA; dormindo, consome 2 µA.</p>
+      enunciado: `<p>Na versão nova, o hub roda as regras em JavaScript. O porta-comprimidos é um Arduino ligado ao hub pela USB
+serial: ele manda a linha <code>EVT TAMPA ABERTA</code> quando a tampa abre e toca o lembrete quando recebe <code>BIPE</code>.
+Cada linha recebida chega à função <code>receberLinha(linha)</code>, e <code>enviarLinha(texto)</code> manda uma linha ao
+Arduino.</p>
 <ol>
-<li>Por que anunciar sem conectar? O que cabe num pacote de anúncio (legado) e o que você poria nele?</li>
-<li>Estime a duração da bateria com intervalo de anúncio de 1 s e de 100 ms.</li>
-<li>O hub deve concluir que o pingente "sumiu" (bateria acabou, Dona Lúcia saiu de casa sem ele) quando? Por que não ao primeiro
-anúncio perdido?</li>
-<li>Ao detectar uma queda, o pingente precisa ter certeza de que o hub recebeu o aviso e ainda mandar 100 bytes de dados do
-acelerômetro. Como fazer isso em BLE? Quantas notificações os 100 bytes exigem com o MTU padrão?</li>
+<li>Escreva <code>aguardarTampa(duracao)</code>, que devolve uma <b>Promise</b>: resolve com <code>'ABERTA'</code> se a tampa
+abrir antes de <code>duracao</code> milissegundos, ou com <code>null</code> se o tempo acabar. Escreva também o trecho de
+<code>receberLinha</code> que a resolve.</li>
+<li>Reescreva a regra do remédio da manhã como uma função <code>async</code> que usa <code>await aguardarTampa(...)</code>.</li>
+<li>Por que <code>clearTimeout</code> quando a tampa abre? E por que o <code>await</code> de 5 minutos não trava o hub?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> Anunciar sem conectar (como um <i>beacon</i>) é o modo mais econômico: o rádio liga só alguns milissegundos por
-intervalo, não há conexão para manter e qualquer receptor (o hub, ou um segundo hub em outro cômodo) pode ouvir. O pacote de
-anúncio legado leva até <b>31 bytes</b> de dados. Exemplo, em "dados do fabricante": identificador do pingente, nível de
-bateria, um contador que muda a cada anúncio (para o hub notar repetição e perda) e um bit de "queda detectada". Nada de nome
-ou dado pessoal: qualquer celular por perto também recebe o anúncio.</p>
-<p><b>2.</b> Corrente média = sono + pico × (duração / intervalo).</p>
-<div class="box-formula">1 s: 0,002 + 8 × 0,003 / 1 = 0,026 mA → 220 / 0,026 ≈ 8.460 h ≈ <b>353 dias</b><br>
-100 ms: 0,002 + 8 × 0,003 / 0,1 = 0,242 mA → 220 / 0,242 ≈ 909 h ≈ <b>38 dias</b></div>
-<p>Anunciar 10 vezes mais rápido custa quase 10 vezes a bateria: o rádio domina o consumo. Para "estou bem", 1 s basta.</p>
-<p><b>3.</b> Anúncios podem se perder (interferência do Wi-Fi em 2,4 GHz, o corpo de Dona Lúcia entre o pingente e o hub,
-o hub ocupado varrendo outro canal) e o anúncio não tem confirmação. Concluir no primeiro perdido daria alarme falso o
-tempo todo. O hub declara "sumiu" depois de várias faltas seguidas (ex.: 30 s sem nenhum anúncio com intervalo de 1 s), um
-compromisso entre alarme falso e demora em perceber.</p>
-<p><b>4.</b> Anúncio não tem ACK. Na queda, o pingente passa a anunciar rápido (ex.: a cada 20–50 ms) com o bit de queda, o hub
-<b>conecta</b> e o aviso vai por GATT com <b>indicate</b> (o hub confirma cada indicação) ou por escrita com resposta; sem a
-confirmação, o pingente insiste (e pode vibrar/apitar para pedir ajuda localmente). Os dados: com o MTU padrão cabem 20 bytes
-por notificação, então 100 / 20 = <b>5 notificações</b> (ou se negocia um MTU maior).</p>`,
+      esperado: `<p><b>1.</b></p>
+<pre><code>let esperando = null;   // resolve de quem espera a tampa
+let timer = null;
+
+function aguardarTampa(duracao) {
+  return new Promise((resolve) => {
+    esperando = resolve;
+    timer = setTimeout(() => {         // o tempo acabou
+      esperando = null;
+      resolve(null);
+    }, duracao);
+  });
+}
+
+function receberLinha(linha) {
+  if (linha.trim() === 'EVT TAMPA ABERTA' &amp;&amp; esperando) {
+    clearTimeout(timer);               // cancela o tempo limite
+    const r = esperando;
+    esperando = null;
+    r('ABERTA');
+  }
+}</code></pre>
+<p><b>2.</b></p>
+<pre><code>async function remedioManha() {
+  for (let tentativas = 0; tentativas &lt; 3; tentativas++) {
+    enviarLinha('BIPE');                      // tocar(lembrete)
+    const r = await aguardarTampa(300000);    // até 300 s = 5 min
+    if (r === 'ABERTA') return;               // tomou: fim da regra
+  }
+  avisar('filha');                            // 3 lembretes sem abrir
+}</code></pre>
+<p>A variável <code>tomou</code>, escrita por outra thread, deixa de existir: a abertura da tampa chega como evento e resolve a
+Promise. Se ela nunca abrir, são 3 lembretes e o aviso sai depois de 3 × 5 = 15 min.</p>
+<p><b>3.</b> Quando a tampa abre, a espera acabou; o <code>clearTimeout</code> cancela o timer que não é mais necessário. Sem
+ele, o timer ainda dispararia minutos depois e, neste código, apagaria <code>esperando</code>, que talvez já pertença à espera
+seguinte: a próxima abertura da tampa seria ignorada. O <code>await</code> não trava porque só a função
+<code>remedioManha</code> fica suspensa até a Promise resolver; enquanto isso o hub continua recebendo linhas (inclusive a da
+tampa) e rodando as outras regras.</p>`,
       rubrica: [
-        { criterio: 'Justifica o advertising sem conexão (economia, vários receptores), cita o limite de 31 bytes e propõe conteúdo sem dado pessoal.', pontos: 0.75 },
-        { criterio: 'Calcula 0,026 mA → ≈ 353 dias (1 s) e 0,242 mA → ≈ 38 dias (100 ms).', pontos: 1 },
-        { criterio: 'Exige várias faltas seguidas antes de declarar sumiço, explicando perda de anúncio sem ACK e alarme falso.', pontos: 0.5 },
-        { criterio: 'Usa conexão + indicate (ou escrita com resposta) para o aviso confirmado e calcula 5 notificações de 20 bytes.', pontos: 0.75 }
+        { criterio: 'aguardarTampa devolve uma Promise com setTimeout que resolve null; receberLinha reconhece EVT TAMPA ABERTA, faz clearTimeout e resolve com ABERTA.', pontos: 1.25 },
+        { criterio: 'Regra async com até 3 lembretes, await aguardarTampa(300000), saída ao abrir e aviso à filha depois de 3 tentativas.', pontos: 0.75 },
+        { criterio: 'Explica o clearTimeout (timer esquecido dispara depois e atrapalha a espera seguinte) e que o await suspende só a função, sem travar o hub.', pontos: 1 }
       ]
     }
   ]
@@ -1665,7 +1717,7 @@ por notificação, então 100 / 20 = <b>5 notificações</b> (ou se negocia um M
 window.DATA.discursivas.push({
   id: 'disc-12',
   titulo: 'Educação: o monitor de CO₂ da sala de aula',
-  temas: ['hierarquia de Chomsky', 'lema do bombeamento', 'autômato de pilha', 'cache de mapeamento direto', 'falta por conflito', 'I2C: START repetido e NACK'],
+  temas: ['hierarquia de Chomsky', 'lema do bombeamento', 'autômato de pilha', 'cache de mapeamento direto', 'falta por conflito', 'bloqueante × não bloqueante', 'sensores × atuadores'],
   contexto: `<p>Uma escola pública instalou em cada sala um monitor de CO₂: com 35 alunos (alguns com asma) e janelas fechadas, o CO₂ sobe
 e indica ar mal renovado. O monitor mostra um semáforo para a professora (nesta escola: verde abaixo de 1000 ppm, amarelo de
 1000 a 1500 ppm, vermelho acima de 1500 ppm; são os limiares adotados no exercício) e manda pacotes ao servidor da secretaria,
@@ -1768,37 +1820,57 @@ inteiros, então 64 / 4 = 16 blocos por vetor → <b>32 faltas em 128 acessos (2
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O sensor de CO₂ é escravo I2C no endereço <b>0x61</b> (100 kHz). No modelo do exercício, para ler a concentração o
-mestre escreve o número do registrador (<code>0x03</code>) e depois lê 2 bytes (mais significativo primeiro), em ppm.</p>
+      enunciado: `<p>O firmware atual do monitor de CO₂ é este (o botão "silenciar" vai do pino 2 ao GND, com
+<code>INPUT_PULLUP</code>):</p>
+<pre><code>void loop() {
+  int ppm = leCO2();                 // lê o sensor
+  atualizaSemaforo(ppm);             // acende verde, amarelo ou vermelho
+  enviaLeitura(ppm);                 // manda a leitura ao servidor
+  inverteLedVida();                  // deveria piscar a cada 1 s
+  if (digitalRead(2) == LOW) silenciaBipe();
+  delay(10000);                      // espera 10 s
+}</code></pre>
+<p>A professora reclama que o botão "silenciar" quase nunca funciona, e a equipe nota que o LED de vida só muda a cada 10 s.</p>
 <ol>
-<li>Quais bytes de endereço vão no barramento na escrita e na leitura?</li>
-<li>Descreva a transação completa, bit de ACK a bit de ACK, até o STOP. Por que usar START repetido em vez de STOP + START?
-Quem dá o NACK no fim e por quê?</li>
-<li>Chegaram os bytes <code>0x03</code> e <code>0x84</code>. Qual a concentração e a cor do semáforo? Quanto tempo leva a
-transação (conte 9 tempos de bit por byte e 1 para cada START, START repetido e STOP)?</li>
-<li>Um aluno esbarra no fio e o sensor desconecta. Como o firmware percebe, e o que o semáforo deve mostrar?</li>
+<li>Classifique como sensor ou atuador: o sensor de CO₂, os LEDs do semáforo, o bipe e o botão silenciar.</li>
+<li>Explique a causa dos dois sintomas.</li>
+<li>Reescreva o <code>loop()</code> de forma não bloqueante: leitura a cada 10 s, LED de vida a cada 1 s e botão a cada volta.
+Que regra as tarefas seguem?</li>
+<li>Um colega propõe só trocar <code>delay(10000)</code> por <code>delay(100)</code>. Você concorda ou discorda?</li>
 </ol>`,
-      esperado: `<p><b>1.</b> Byte de endereço = (endereço de 7 bits &lt;&lt; 1) | R/W. Escrita: (0x61 &lt;&lt; 1) | 0 = <b>0xC2</b>. Leitura:
-(0x61 &lt;&lt; 1) | 1 = <b>0xC3</b>.</p>
-<p><b>2.</b></p>
-<pre><code>START · 0xC2 · ACK(sensor) · 0x03 · ACK(sensor)
-START repetido · 0xC3 · ACK(sensor)
-byte alto (sensor envia) · ACK(mestre) · byte baixo (sensor envia) · NACK(mestre) · STOP</code></pre>
-<p>O START repetido emenda "escolher o registrador" e "ler" numa transação só, <b>sem soltar o barramento</b>: outro mestre não
-entra no meio e o sensor não perde o contexto do registrador escolhido. Na leitura, quem recebe é que confirma: o mestre dá ACK
-para pedir mais um byte e <b>NACK no último</b>, avisando o sensor para parar de mandar e liberar o SDA para o STOP.</p>
-<p><b>3.</b> (0x03 &lt;&lt; 8) | 0x84 = 0x0384 = <b>900 ppm</b> → <b>verde</b> (abaixo de 1000). Tempo: 5 bytes × 9 = 45 tempos de
-bit + 3 (START, START repetido, STOP) = 48 × 10 µs = <b>0,48 ms</b>.</p>
-<p><b>4.</b> Com o sensor desconectado, ninguém puxa o SDA no 9º pulso depois do byte de endereço: o mestre vê <b>NACK</b> (no
-Arduino, <code>Wire.endTransmission()</code> devolve um código de erro diferente de 0, ou <code>requestFrom()</code> devolve
-0 bytes). O firmware não pode reaproveitar a última leitura nem mostrar "verde": deve indicar <b>falha do sensor</b> (por
-exemplo, semáforo apagado ou piscando com mensagem de erro) e avisar a secretaria, porque um "ar bom" falso numa sala com
-alunos asmáticos é pior do que nenhum indicador. Também deve tentar reler periodicamente.</p>`,
+      esperado: `<p><b>1.</b> Sensor de CO₂: <b>sensor</b>. LEDs do semáforo: <b>atuadores</b>. Bipe: <b>atuador</b>. Botão silenciar:
+<b>sensor</b> (entrada).</p>
+<p><b>2.</b> O <code>delay(10000)</code> deixa o programa parado 10 s em cada volta. O botão só é lido no instante entre um delay
+e outro, uma vez a cada 10 s: só funciona se a professora estiver apertando exatamente nesse instante. O LED de vida também só
+muda quando a volta acontece, a cada 10 s. É a versão <b>bloqueante</b>: enquanto espera, nenhuma outra tarefa roda.</p>
+<p><b>3.</b></p>
+<pre><code>unsigned long ultimaLeitura = 0, ultimoPisca = 0;
+
+void loop() {
+  unsigned long agora = millis();
+  if (agora - ultimaLeitura >= 10000) {     // a cada 10 s
+    ultimaLeitura = agora;
+    int ppm = leCO2();
+    atualizaSemaforo(ppm);
+    enviaLeitura(ppm);
+  }
+  if (agora - ultimoPisca >= 1000) {        // a cada 1 s
+    ultimoPisca = agora;
+    inverteLedVida();
+  }
+  if (digitalRead(2) == LOW) silenciaBipe();   // a cada volta
+}</code></pre>
+<p>Regra: nenhum <code>delay()</code> e nenhum laço que espere algo acontecer. Cada tarefa confere com <code>millis()</code> se
+já deu o seu tempo, faz um pouco e devolve o controle ao <code>loop()</code>, que roda muitas vezes por segundo.</p>
+<p><b>4.</b> <b>Discordo.</b> O programa continuaria bloqueante: o botão seria lido a cada 100 ms (melhora, mas um aperto curto
+ainda pode cair dentro do delay), e o LED de vida passaria a mudar a cada 100 ms, não a cada 1 s. Pior: o sensor seria lido e a
+leitura enviada ao servidor 10 vezes por segundo, 100 vezes mais do que o necessário. Cada tarefa precisa do seu próprio
+intervalo, o que o <code>millis()</code> resolve.</p>`,
       rubrica: [
-        { criterio: 'Calcula 0xC2 (escrita) e 0xC3 (leitura).', pontos: 0.5 },
-        { criterio: 'Sequência START, 0xC2, ACK, 0x03, ACK, START repetido, 0xC3, ACK, dados com ACK/NACK do mestre e STOP; explica o START repetido e o NACK final.', pontos: 1 },
-        { criterio: 'Obtém 900 ppm (verde) e 48 tempos de bit = 0,48 ms.', pontos: 0.75 },
-        { criterio: 'Detecta o NACK no endereço e mostra estado de falha (não a última leitura nem "verde").', pontos: 0.75 }
+        { criterio: 'Sensor de CO₂ e botão = sensores; LEDs e bipe = atuadores.', pontos: 0.5 },
+        { criterio: 'Atribui os dois sintomas ao delay(10000) bloqueante (botão lido uma vez a cada 10 s, LED só muda a cada volta).', pontos: 0.75 },
+        { criterio: 'loop() não bloqueante com millis(): leitura a cada 10 s, LED a cada 1 s, botão a cada volta, enunciando a regra (sem delay, sem laço de espera).', pontos: 1.25 },
+        { criterio: 'Discorda do delay(100): continua bloqueante e muda o ritmo de todas as tarefas juntas (leituras e envios demais).', pontos: 0.5 }
       ]
     }
   ]
