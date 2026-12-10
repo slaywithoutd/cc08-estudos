@@ -6,7 +6,7 @@ const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
 const ORDEM = ['programacao', 'arquitetura', 'embarcados', 'matematica', 'design', 'negocios', 'lideranca'];
-const MINIMO = { programacao: 30, arquitetura: 25, embarcados: 20, matematica: 25, design: 12, negocios: 10, lideranca: 10 };
+const MINIMO = { programacao: 30, arquitetura: 25, embarcados: 20, matematica: 20, design: 12, negocios: 10, lideranca: 10 };
 const DIFS = ['fácil', 'média', 'difícil'];
 const FORMATOS = ['multipla', 'assercao-razao', 'afirmativas', 'codigo', 'vf-soma'];
 

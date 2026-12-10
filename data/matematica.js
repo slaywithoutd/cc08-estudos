@@ -15,10 +15,6 @@ window.DATA.matematica = {
     {
       n: 7,
       titulo: 'Funções de hash e integridade'
-    },
-    {
-      n: 10,
-      titulo: 'RSA e chave pública (autoestudo)'
     }
   ],
   resumos: [],
@@ -213,93 +209,6 @@ svg .mx-bit.dif { fill: var(--err); stroke: var(--err); }
       ]
     },
     {
-      id: 'mat-d-rsa',
-      titulo: 'RSA passo a passo com p = 5 e q = 11',
-      semana: 10,
-      topico: 'RSA',
-      descricao: `Gerar as chaves, achar d pelo Euclides estendido, cifrar e decifrar com exponenciação rápida e assinar um resumo. Tudo cabe à mão.`,
-      css: `
-.mx-regua { gap: 2px; }
-.mx-regua .cel { min-width: 24px; height: auto; padding: 3px 3px; font-size: .9rem; line-height: 1.1; }
-.mx-regua .cel small { display: block; font-size: .62rem; color: var(--muted); }
-.mx-tab { margin: 8px auto; font-family: var(--mono); font-size: .92em; }
-.mx-tab td, .mx-tab th { padding: 4px 10px; text-align: center; }
-.mx-tab tr.hl td { background: var(--accent-bg); }
-.mx-tab tr.err td { background: var(--err-bg); }
-.mx-tab tr.ok td { background: var(--ok-bg); }
-.mx-grande { font-size: 1.6rem; font-weight: 800; font-family: var(--mono); text-align: center; margin: 8px 0; }
-.mx-centro { text-align: center; }
-`,
-      slides: [
-        {
-          titulo: '1. Dois primos, n e φ(n)',
-          html: `<p class="mx-grande"><span data-s="1">p = 5</span>   <span data-s="1">q = 11</span></p>
-<p class="mx-grande" data-s="2">n = p · q = 55 <span class="pill ok">público</span></p>
-<p class="mx-grande" data-s="3">φ(n) = (p − 1)(q − 1) = 4 · 10 = 40 <span class="pill err">secreto</span></p>
-<p class="mx-centro" data-s="4">φ(55) conta os números de 1 a 55 coprimos com 55: tira os 11 múltiplos de 5 e os 5 de 11, e devolve o 55 contado duas vezes: 55 − 11 − 5 + 1 = 40.</p>`,
-          notas: `Os primos são o segredo de fábrica. n vai para a chave pública; φ(n) só pode ser calculado por quem conhece p e q. Atenção: φ(n) não é n − 1 nem p + q.`
-        },
-        {
-          titulo: '2. Escolher e com mdc(e, 40) = 1',
-          html: `<div class="fita"><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="2:err">e = 2<br><small>mdc 2</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="1:ok">e = 3<br><small>mdc 1</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="2:err">e = 4<br><small>mdc 4</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="2:err">e = 5<br><small>mdc 5</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="2:err">e = 6<br><small>mdc 2</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="1:ok 3:hl">e = 7<br><small>mdc 1</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="2:err">e = 8<br><small>mdc 8</small></span><span class="cel" style="height:auto;padding:4px 8px" data-s-cls="1:ok">e = 9<br><small>mdc 1</small></span></div>
-<p class="mx-centro" data-s="1">Verdes: 3, 7 e 9 servem (coprimos com 40).</p>
-<p class="mx-centro" data-s="2">Vermelhos: 2, 4, 5, 6, 8 dividem algo de 40 = 2³ · 5. Como φ é par, e nunca é par.</p>
-<p class="mx-centro" data-s="3">Escolhemos <b>e = 7</b>: (e, n) = (7, 55) é a chave pública.</p>`,
-          notas: `A condição é a mesma da cifra afim da semana 6: e só tem inverso módulo φ(n) se mdc(e, φ(n)) = 1. Escolhemos 7 (e não 3) para o Euclides estendido ter mais linhas.`
-        },
-        {
-          titulo: '3. d = 7⁻¹ mod 40 pelo Euclides estendido',
-          html: `<div class="tabela-rolavel"><table class="mx-tab"><tr><th>q</th><th>r</th><th>t</th><th>conta</th></tr><tr data-s="1"><td>—</td><td>40</td><td>0</td><td>início</td></tr><tr data-s="1"><td>—</td><td>7</td><td>1</td><td>início</td></tr><tr data-s="2"><td>5</td><td>5</td><td>−5</td><td>40 = 5 · 7 + 5;  0 − 5 · 1 = −5</td></tr><tr data-s="3"><td>1</td><td>2</td><td>6</td><td>7 = 1 · 5 + 2;  1 − 1 · (−5) = 6</td></tr><tr data-s="4" data-s-cls="4:hl"><td>2</td><td>1</td><td>−17</td><td>5 = 2 · 2 + 1;  −5 − 2 · 6 = −17</td></tr></table></div>
-<p class="mx-centro" data-s="5">r = 1 ⇒ o t dessa linha é o inverso: −17 = (−1) · 40 + 23 ⇒ <b>d = 23</b></p>
-<p class="mx-centro" data-s="6">Confira: 7 · 23 = 161 = 4 · 40 + 1 ✓</p>`,
-          notas: `Em cada linha, r novo = r anterior − q · r atual, e o mesmo com t. Invariante: r ≡ t · 7 (mod 40). Quando r chega a 1, t é o inverso. Deu negativo? Reduza com o resto nunca negativo.`
-        },
-        {
-          titulo: '4. As chaves',
-          html: `<div class="cols">
-<div data-s="1" class="mx-centro"><span class="pill ok">pública</span><p class="mx-grande">(e, n) = (7, 55)</p><p>vai para todo mundo</p></div>
-<div data-s="2" class="mx-centro"><span class="pill err">privada</span><p class="mx-grande">d = 23</p><p>fica só com o Bob</p></div>
-</div>
-<p class="mx-centro" data-s="3">p = 5, q = 11 e φ = 40 são descartados (ou guardados em segredo): quem os tiver recalcula d.</p>`,
-          notas: `Agora qualquer um pode cifrar para o Bob usando (7, 55), e só o Bob decifra com 23.`
-        },
-        {
-          titulo: '5. Cifrar m = 8: c = 8⁷ mod 55', anima: true, // conta passo a passo: os passos explicam
-          html: `<p class="mx-centro">7 = 4 + 2 + 1. Tabela de quadrados sucessivos (reduzindo mod 55):</p>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>conta</th><th>mod 55</th></tr><tr data-s="1"><td>8<sup>1</sup></td><td>—</td><td>8</td></tr><tr data-s="2"><td>8<sup>2</sup></td><td>8² = 64 = 1 · 55 + 9</td><td>9</td></tr><tr data-s="3"><td>8<sup>4</sup></td><td>9² = 81 = 1 · 55 + 26</td><td>26</td></tr></table></div>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 8⁴ · 8² · 8¹</th></tr><tr data-s="4"><td>26 · 9 = 234 = 4 · 55 + 14 → 14</td></tr><tr data-s="5"><td>14 · 8 = 112 = 2 · 55 + 2 → 2</td></tr></table></div>
-<p class="mx-grande" data-s="6">c = 2</p>`,
-          notas: `Nunca se calcula 8⁷ inteiro: cada quadrado é reduzido mod 55 antes do próximo. Depois multiplicam-se só as potências que somam 7 (4 + 2 + 1), reduzindo a cada produto.`
-        },
-        {
-          titulo: '6. Decifrar c = 2: m = 2²³ mod 55', anima: true, // conta passo a passo: os passos explicam
-          html: `<p class="mx-centro">23 = 16 + 4 + 2 + 1</p>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>conta</th><th>mod 55</th></tr><tr data-s="1"><td>2<sup>1</sup></td><td>—</td><td>2</td></tr><tr data-s="2"><td>2<sup>2</sup></td><td>2² = 4</td><td>4</td></tr><tr data-s="3"><td>2<sup>4</sup></td><td>4² = 16</td><td>16</td></tr><tr data-s="4"><td>2<sup>8</sup></td><td>16² = 256 = 4 · 55 + 36</td><td>36</td></tr><tr data-s="5"><td>2<sup>16</sup></td><td>36² = 1296 = 23 · 55 + 31</td><td>31</td></tr></table></div>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 2¹⁶ · 2⁴ · 2² · 2¹</th></tr><tr data-s="6"><td>31 · 16 = 496 = 9 · 55 + 1 → 1</td></tr><tr data-s="7"><td>1 · 4 = 4 → 4</td></tr><tr data-s="8"><td>4 · 2 = 8 → 8</td></tr></table></div>
-<p class="mx-grande" data-s="9">m = 8 ✓  a mensagem voltou</p>`,
-          notas: `Com o expoente 23 = 10111 em binário, bastam 4 quadrados e 3 produtos. Funciona porque 7 · 23 = 1 + 4 · 40 e, pelo teorema de Euler, m^40 ≡ 1 (mod 55) para m coprimo com 55.`
-        },
-        {
-          titulo: '7. Assinar um resumo: s = H(M)ᵈ mod n', anima: true, // conta passo a passo: os passos explicam
-          html: `<p class="mx-centro">O Bob assina uma mensagem com resumo H(M) = 4, usando a <b>privada</b> d = 23.</p>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>potência</th><th>mod 55</th></tr><tr data-s="1"><td>4<sup>1</sup></td><td>4</td></tr><tr data-s="1"><td>4<sup>2</sup></td><td>16</td></tr><tr data-s="1"><td>4<sup>4</sup></td><td>36</td></tr><tr data-s="1"><td>4<sup>8</sup></td><td>31</td></tr><tr data-s="1"><td>4<sup>16</sup></td><td>26</td></tr></table></div>
-<div class="tabela-rolavel"><table class="mx-tab"><tr><th>multiplica 4¹⁶ · 4⁴ · 4² · 4¹</th></tr><tr data-s="2"><td>26 · 36 = 936 = 17 · 55 + 1 → 1</td></tr><tr data-s="3"><td>1 · 16 = 16 → 16</td></tr><tr data-s="4"><td>16 · 4 = 64 = 1 · 55 + 9 → 9</td></tr></table></div>
-<p class="mx-grande" data-s="5">s = 9</p>
-<p class="mx-centro" data-s="6">Qualquer um verifica com a <b>pública</b>: 9⁷ mod 55 → 16 · 26 = 416 = 7 · 55 + 31 → 31;  31 · 9 = 279 = 5 · 55 + 4 → 4 ⇒ <b>4 = H(M)</b> ✓</p>`,
-          notas: `Assinatura inverte o uso das chaves: assina-se com a privada e confere-se com a pública. Só o dono de d produz s, por isso há irretratabilidade (o HMAC, com chave compartilhada, não tem). A assinatura não esconde nada: qualquer um "abre" s e vê o resumo.`
-        },
-        {
-          titulo: '8. O que a Eve vê, e por que n real é enorme',
-          html: `<p class="mx-centro" data-s="1">A Eve vê (e, n) = (7, 55) e c = 2.</p>
-<p class="mx-centro" data-s="2">Fatora: 55 = 5 · 11 (testar 2, 3, 5 até √55 ≈ 7,4).</p>
-<p class="mx-centro" data-s="3">φ = 40 ⇒ d = 7⁻¹ mod 40 = 23 ⇒ lê tudo.</p>
-<p class="mx-grande" data-s="4">n real: 2048 bits (≈ 617 algarismos)</p>
-<p class="mx-centro" data-s="5">Multiplicar p · q é rápido; fatorar n não tem algoritmo eficiente conhecido. A segurança do RSA está aí.</p>`,
-          notas: `Com números de brinquedo o RSA é quebrado de cabeça, de propósito: dá para conferir toda conta. A estrutura é a mesma com primos de centenas de algarismos; só a fatoração deixa de ser viável.`
-        }
-      ]
-    },
-    {
       id: 'mat-d-cadeia-hmac',
       titulo: 'Cadeia de brinquedo, extensão de comprimento e HMAC de brinquedo',
       semana: 7,
@@ -362,11 +271,3 @@ svg .mx-bit.dif { fill: var(--err); stroke: var(--err); }
   ],
   questoes: []
 };
-
-// ===== Questões da semana 7 (hash e integridade), bloco 1 =====
-
-// ===== Questões da semana 7, bloco 2 =====
-
-// ===== Questão da semana 7 (pepper) e questões da semana 10 (RSA), bloco 3 =====
-
-// ===== Questões da semana 10 (RSA), bloco 4 =====

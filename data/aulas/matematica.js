@@ -177,99 +177,6 @@ window.DATA.matematica.aulas.push({
 });
 
 // ================================================================
-// S10 — RSA e chave pública
-// ================================================================
-window.DATA.matematica.aulas.push({
-  semana: 10,
-  titulo: "RSA e chave pública",
-  resumo: {
-    "pontos": [
-      "Chave pública (e, n) cifra; chave privada d decifra. Resolve a troca de chave sem encontro prévio.",
-      "φ(p) = p − 1 para p primo; φ(p · q) = (p − 1)(q − 1). φ(33) = 2 · 10 = 20.",
-      "Gerar chaves: n = p · q; e com mdc(e, φ(n)) = 1; d = e<sup>−1</sup> mod φ(n). Com p = 3, q = 11, e = 3: d = 7.",
-      "Cifrar: c = m<sup>e</sup> mod n. Decifrar: m = c<sup>d</sup> mod n. m = 4 → c = 31 → volta 4.",
-      "Expoente grande: quadrados sucessivos, reduzindo a cada passo.",
-      "<b>Assinatura</b>: s = H(M)<sup>d</sup> mod n, conferida com s<sup>e</sup> mod n = H(M). Dá não repúdio, que o HMAC não dá.",
-      "Segurança: achar d exige φ(n), que exige fatorar n. Com n = 91 = 7 · 13 é imediato."
-    ],
-    "chave": "Sigilo: cifre com a chave pública do destinatário. Assinatura: assine o resumo com a chave privada do remetente.",
-    "pegadinha": "d é o inverso de e módulo φ(n), e não módulo n: com n = 55 e e = 7, o certo é 7<sup>−1</sup> mod 40 = 23."
-  },
-  slides: [
-      { titulo: 'Chave pública × simétrica, primos e φ(n)',
-        html: `<table class="tbl"><tr><th></th><th>Simétrica</th><th>Chave pública (RSA)</th></tr>
-  <tr><td>chaves</td><td>uma, compartilhada</td><td>par: pública (e, n) e privada d</td></tr>
-  <tr><td>problema</td><td>combinar a chave sem encontro prévio</td><td>resolve isso: a pública pode ser divulgada</td></tr>
-  <tr><td>quem cifra / decifra</td><td>os dois, com a mesma chave</td><td>qualquer um cifra com a pública; só o dono decifra com a privada</td></tr></table>
-  <div class="grid g2">
-  <div><div class="card"><span class="lbl">Primo</span>Inteiro maior que 1 divisível só por 1 e por ele mesmo: 2, 3, 5, 7, 11, 13… Todo inteiro maior que 1 se fatora em primos de um único jeito.</div>
-  <div class="card"><span class="lbl">φ(n) de Euler</span>Quantidade de números de 1 a n com mdc 1 com n.<ul><li>p primo: φ(p) = p − 1.</li><li>n = p · q: <b>φ(n) = (p − 1)(q − 1)</b>.</li></ul></div></div>
-  <div><div class="card hl"><span class="lbl">Exemplos</span>φ(7) = 6.<br>φ(15) = φ(3 · 5) = 2 · 4 = <b>8</b> (1, 2, 4, 7, 8, 11, 13, 14).<br>φ(33) = φ(3 · 11) = 2 · 10 = <b>20</b>.<br>φ(26) = 1 · 12 = 12: os 12 valores de a da cifra afim.</div>
-  <div class="card"><span class="lbl">Teorema de Euler</span>Se mdc(m, n) = 1, então m<sup>φ(n)</sup> ≡ 1 (mod n). É o que faz o RSA voltar à mensagem.</div>
-  <div class="trap"><h4>φ(n) não é n − 1</h4><p>Isso só vale para n primo. Também não é p + q.</p></div></div></div>` },
-  
-      { titulo: 'RSA: gerar as chaves com primos pequenos',
-        html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Passos</span><ol>
-  <li>Escolha dois primos distintos p e q.</li>
-  <li>n = p · q (público).</li>
-  <li>φ(n) = (p − 1)(q − 1) (secreto).</li>
-  <li>Escolha e com 1 &lt; e &lt; φ(n) e <b>mdc(e, φ(n)) = 1</b>.</li>
-  <li>d = e<sup>−1</sup> mod φ(n).</li></ol>
-  Chave pública: (e, n). Chave privada: d. p, q e φ(n) ficam em segredo.</div>
-  <div class="trap"><h4>O inverso é módulo φ(n), não módulo n</h4><p>Com n = 55 e e = 7: o certo é 7<sup>−1</sup> mod 40 = 23. Calcular 7<sup>−1</sup> mod 55 = 8 está errado.</p></div></div>
-  <div><div class="card hl"><span class="lbl">Exemplo: p = 3, q = 11</span><ul>
-  <li>n = 3 · 11 = <b>33</b>.</li>
-  <li>φ(33) = 2 · 10 = <b>20</b>.</li>
-  <li>e = 3: mdc(3, 20) = 1, serve. (2, 4 e 5 não servem.)</li>
-  <li>d = 3<sup>−1</sup> mod 20: 3 · 7 = 21 = 1 · 20 + 1, então <b>d = 7</b>.</li>
-  <li>Pública (3, 33); privada 7.</li></ul></div>
-  <div class="card"><span class="lbl">Como achar d</span>Com números pequenos, teste múltiplos de e até dar resto 1 por φ(n). Com números maiores, Euclides estendido.</div>
-  <div class="card"><span class="lbl">Conferência</span>e · d deve deixar resto 1 por φ(n): 3 · 7 = 21 = 1 + 1 · 20. Como φ(n) é par, e nunca é par.</div></div></div>` },
-  
-      { titulo: 'RSA: cifrar e decifrar à mão',
-        html: `<p class="big">c = m<sup>e</sup> mod n &emsp; m = c<sup>d</sup> mod n &emsp; (m &lt; n)</p>
-  <div class="grid g2">
-  <div><div class="card hl"><span class="lbl">Cifrar m = 4 com a pública (3, 33)</span>4<sup>3</sup> = 64 = 1 · 33 + 31, então <b>c = 31</b>.</div>
-  <div class="card hl"><span class="lbl">Decifrar c = 31 com d = 7</span>Escreva o expoente em potências de 2: 7 = 4 + 2 + 1.
-  <table class="tbl"><tr><th>potência</th><th>conta</th><th>mod 33</th></tr>
-  <tr><td>31<sup>2</sup></td><td>961 = 29 · 33 + 4</td><td>4</td></tr>
-  <tr><td>31<sup>4</sup></td><td>4<sup>2</sup></td><td>16</td></tr>
-  <tr><td>31<sup>4</sup> · 31<sup>2</sup></td><td>16 · 4 = 64</td><td>31</td></tr>
-  <tr><td>· 31</td><td>31 · 31 = 961</td><td>4</td></tr></table>
-  Voltou <b>m = 4</b>.</div></div>
-  <div><div class="card"><span class="lbl">Quadrados sucessivos</span>Eleve ao quadrado e <b>reduza a cada passo</b>; depois multiplique as potências que somam o expoente. Atalho: 31 ≡ −2 (mod 33) e (−2)<sup>7</sup> = −128 = (−4) · 33 + 4.</div>
-  <div class="card"><span class="lbl">Por que volta</span>e · d = 1 + k · φ(n). Então c<sup>d</sup> = m<sup>e·d</sup> = m · (m<sup>φ(n)</sup>)<sup>k</sup> ≡ m (Euler).</div>
-  <div class="card hl"><span class="lbl">Outro: m = 2</span>2<sup>3</sup> = 8, c = 8. Volta: 8<sup>2</sup> → 31, 8<sup>4</sup> → 4; 4 · 31 = 124 → 25; 25 · 8 = 200 → <b>2</b>.</div>
-  <div class="trap"><h4>Erros que viram alternativa</h4><p>Multiplicar em vez de elevar (4 · 3 = 12), decifrar com e no lugar de d, ou não reduzir a cada passo.</p></div></div></div>` },
-  
-      { titulo: 'Assinatura digital e não repúdio',
-        html: `<p class="big">assinar: s = H(M)<sup>d</sup> mod n &emsp; conferir: s<sup>e</sup> mod n = H(M)?</p>
-  <div class="grid g2">
-  <div><div class="card"><span class="lbl">Como funciona</span>O remetente eleva o <b>resumo</b> da mensagem à chave <b>privada dele</b>. Qualquer pessoa confere com a pública. Só o dono de d gera s, então ele não pode negar a autoria (<b>não repúdio</b>).</div>
-  <div class="card hl"><span class="lbl">Exemplo: (3, 33), d = 7, H(M) = 5</span>5<sup>2</sup> = 25; 5<sup>4</sup> = 625 → 31.<br>5<sup>7</sup>: 31 · 25 = 775 → 16; 16 · 5 = 80 → <b>s = 14</b>.<br>Conferir: 14<sup>3</sup> = 2744 = 83 · 33 + 5 → 5 = H(M). Aceita.<br>Se a mensagem mudar e o resumo virar 8: 5 ≠ 8, rejeita.</div></div>
-  <div><table class="tbl"><tr><th>Serviço</th><th>Cifra</th><th>HMAC</th><th>Assinatura</th></tr>
-  <tr><td>Confidencialidade</td><td>sim</td><td>não</td><td>não</td></tr>
-  <tr><td>Integridade</td><td>não</td><td>sim</td><td>sim</td></tr>
-  <tr><td>Autenticidade</td><td>não</td><td>sim, entre quem tem K</td><td>sim, para qualquer um</td></tr>
-  <tr><td>Não repúdio</td><td>não</td><td>não</td><td><b>sim</b></td></tr></table>
-  <div class="key"><b>Sigilo</b>: cifre com a chave <b>pública do destinatário</b>. <b>Assinatura</b>: assine com a chave <b>privada do remetente</b>. Trocar as duas é o erro clássico.</div></div></div>` },
-  
-      { titulo: 'Por que o RSA é seguro e a lição da Enigma',
-        html: `<div class="grid g2">
-  <div><div class="card"><span class="lbl">Fatoração</span>Multiplicar p · q é fácil; <b>fatorar n é difícil</b> quando n é grande. Para achar d é preciso φ(n), e para φ(n) é preciso p e q.</div>
-  <div class="card hl"><span class="lbl">Quebrando n = 91, e = 5</span><ul>
-  <li>Teste divisores até √91 ≈ 9,5: 91 = 7 · 13.</li>
-  <li>φ(91) = 6 · 12 = 72.</li>
-  <li>d = 5<sup>−1</sup> mod 72: 5 · 29 = 145 = 2 · 72 + 1, então <b>d = 29</b>.</li></ul>
-  Com primos pequenos a chave privada sai em três linhas; com n de milhares de bits, não se conhece método eficiente.</div></div>
-  <div><div class="card"><span class="lbl">O que precisa ficar secreto</span>d, p, q e φ(n). Quem descobre φ(n) descobre p e q: p + q = n − φ(n) + 1 (33 − 20 + 1 = 14 = 3 + 11).</div>
-  <div class="card"><span class="lbl">Enigma</span>Cifra polialfabética: os rotores mudam a substituição a cada tecla. O refletor impede que uma letra seja cifrada nela mesma, e essa regularidade ajudou a quebrá-la.</div>
-  <div class="trap"><h4>Muitas chaves não garantem segurança</h4><p>Vale para a monoalfabética e para a Enigma: uma regularidade na estrutura basta para o ataque.</p></div></div></div>` }
-  ]
-});
-
-// ================================================================
 // Glossário
 // ================================================================
 window.DATA.matematica.glossario = [
@@ -308,9 +215,6 @@ window.DATA.matematica.glossario = [
   { termo: 'Sal', def: 'Valor aleatório e público, um por registro, misturado à senha antes do hash. Obriga a refazer a busca para cada registro.' },
   { termo: 'Pepper', def: 'Segredo único do sistema, misturado à senha antes do hash e guardado fora do banco. Sem ele, quem rouba só o banco não testa candidatas.' },
   { termo: 'CSPRNG', def: 'Gerador de números pseudoaleatórios criptograficamente seguro: ninguém prevê a próxima saída. Ex.: crypto.getRandomValues(). Math.random() não é.', sinonimos: ['PRNG'] },
-  { termo: 'φ(n)', def: 'Função φ de Euler: quantos números de 1 a n são coprimos com n. φ(p) = p − 1 e φ(p · q) = (p − 1)(q − 1).', sinonimos: ['função φ de Euler'] },
-  { termo: 'RSA', def: 'Cifra de chave pública (1978): pública (e, n), privada d = e⁻¹ mod φ(n). Cifra c = mᵉ mod n e decifra m = cᵈ mod n. Segura porque fatorar n é difícil.' },
   { termo: 'Exponenciação rápida', def: 'Calcula bᵉ mod n por quadrados sucessivos, escrevendo e em potências de 2 e reduzindo mod n a cada passo.', sinonimos: ['quadrados sucessivos'] },
-  { termo: 'Assinatura digital', def: 's = H(M)ᵈ mod n com a chave privada do remetente; qualquer um confere com a pública. Dá integridade, autenticação e irretratabilidade.', sinonimos: ['assinatura'] },
-  { termo: 'Crib', def: 'Trecho provável do texto claro usado contra a Enigma. Como nenhuma letra cifrava nela mesma, posições com letra coincidente eram descartadas.', sinonimos: ['cribs'] }
+  { termo: 'Assinatura digital', def: 'Código calculado com a chave privada do remetente; qualquer um confere com a chave pública dele. Dá integridade, autenticação e irretratabilidade.', sinonimos: ['assinatura'] },
 ];

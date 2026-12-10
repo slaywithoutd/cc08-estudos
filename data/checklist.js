@@ -146,11 +146,6 @@ window.CHECKLIST = {
       ['mat-c17', 'HMAC = H(K2 ‖ H(K1 ‖ M)); o que o HMAC não dá (sigilo, não repúdio)'],
       ['mat-c18', 'Sal e armazenamento de senhas; família SHA (SHA-1 retirado, SHA-3)'],
       ['mat-c19', 'Pepper e números aleatórios', 'a']
-    ] },
-    { semana: 10, itens: [
-      ['mat-c20', 'Números primos, φ(n) e a matemática do RSA', 'a'],
-      ['mat-c21', 'RSA com números pequenos: gerar chaves, cifrar e decifrar à mão', 'a'],
-      ['mat-c22', 'Chave pública × simétrica; assinatura digital e não repúdio', 'a']
     ] }
   ],
 

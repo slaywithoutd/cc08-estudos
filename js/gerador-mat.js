@@ -224,76 +224,6 @@
   }
 
   // =====================================================================
-  // 3) RSA com p e q pequenos
-  // =====================================================================
-  function rsa(rnd) {
-    // (3,5), (3,7), (5,7) ficam de fora: com φ = 8, 12 ou 24 todo e válido é o próprio inverso (d = e).
-    const PARES = [[3, 11], [5, 11], [7, 11], [5, 13], [7, 13]];
-    let p, q, n, phi, e, ee, d, m, tent = 0;
-    do {
-      [p, q] = PARES[Math.floor(rnd() * PARES.length)];
-      n = p * q; phi = (p - 1) * (q - 1);
-      const candidatos = [3, 5, 7, 11, 13, 17].filter((x) => x < phi && mdc(x, phi) === 1);
-      e = candidatos[Math.floor(rnd() * candidatos.length)];
-      ee = e ? euclidesEstendido(e, phi) : null;
-      d = ee ? ee.inverso : null;
-      m = 2 + Math.floor(rnd() * (n - 3));
-      tent++;
-    } while ((!e || d === e || mdc(m, n) !== 1 || m === n - 1) && tent < 200);
-    const cif = potMod(m, e, n);
-    const dec = potMod(cif.resultado, d, n);
-    const passosPot = (pm, base, exp) => `<p>${exp} em binário = ${pm.bits}<sub>2</sub> = ${pm.usados.map((u) => u.exp).join(' + ')}.</p>
-      <div class="tabela-rolavel"><table><thead><tr><th>potência</th><th>conta</th><th>valor mod ${n}</th></tr></thead><tbody>
-      ${pm.quadrados.map((qd) => `<tr${(exp & qd.exp) ? ' style="font-weight:700"' : ''}><td>${base}<sup>${qd.exp}</sup></td><td><code>${qd.conta}</code></td><td>${qd.val}</td></tr>`).join('')}
-      </tbody></table></div>
-      <p>Multiplicando só as potências usadas (em negrito):</p><ul>${pm.produtos.map((x) => `<li><code>${x}</code></li>`).join('')}</ul>
-      <p>Resultado: ${base}<sup>${exp}</sup> mod ${n} = <strong>${pm.resultado}</strong>.</p>`;
-    const contexto = `<p>Bob gera um par de chaves RSA com os primos <strong>p = ${p}</strong> e <strong>q = ${q}</strong> e expoente público <strong>e = ${e}</strong>.
-      Alice quer mandar a mensagem <strong>m = ${m}</strong> (já codificada como número menor que n). Faça as contas à mão, escrevendo as reduções na forma a = q·n + r.</p>`;
-    const itens = [
-      {
-        letra: 'a', area: 'Geração de chaves',
-        enunciado: `Calcule n e φ(n) e justifique por que e = ${e} é um expoente público válido. Qual é a chave pública?`,
-        esperado: `<p>n = p·q = ${p}·${q} = <strong>${n}</strong>.</p>
-          <p>φ(n) = (p − 1)(q − 1) = ${p - 1}·${q - 1} = <strong>${phi}</strong> (quantidade de números de 1 a ${n} primos com ${n}; para n = p·q com p, q primos, vale essa fórmula).</p>
-          <p>e precisa satisfazer 1 &lt; e &lt; φ(n) e mdc(e, φ(n)) = 1, senão não existe d. Euclides: ${euclidesEstendido(e, phi).linhas.slice(2).map((l) => `<code>${l.div}</code>`).join(' · ')} → mdc(${e}, ${phi}) = 1 ✓.</p>
-          <p>Chave pública: <strong>(e, n) = (${e}, ${n})</strong>.</p>`,
-        rubrica: [
-          { criterio: `Calcula n = ${n}`, pontos: 0.5 },
-          { criterio: `Calcula φ(n) = (p−1)(q−1) = ${phi}`, pontos: 1 },
-          { criterio: `Justifica e com mdc(${e}, ${phi}) = 1 (mostrando a conta) e 1 < e < φ`, pontos: 1 },
-          { criterio: 'Identifica a chave pública como (e, n)', pontos: 0.5 }
-        ]
-      },
-      {
-        letra: 'b', area: 'Chave privada',
-        enunciado: `Calcule a chave privada d = e<sup>−1</sup> mod φ(n) pelo algoritmo de Euclides estendido e confira.`,
-        esperado: `${tabelaEuclides(ee, e, phi)}<p>Conferência: e·d = ${e}·${d} = ${e * d} → <code>${divisao(e * d, phi).txt}</code> ✓.</p>
-          <p>Chave privada: <strong>(d, n) = (${d}, ${n})</strong>. p, q e φ(n) também precisam ficar secretos: quem souber φ(n) calcula d do mesmo jeito.</p>`,
-        rubrica: [
-          { criterio: 'Aplica Euclides estendido entre e e φ(n) (não entre e e n)', pontos: 1.5 },
-          { criterio: `Chega a d = ${d}`, pontos: 1.25 },
-          { criterio: `Confere e·d ≡ 1 (mod ${phi})`, pontos: 0.75 }
-        ]
-      },
-      {
-        letra: 'c', area: 'Cifrar e decifrar',
-        enunciado: `Cifre m = ${m} (c = m<sup>e</sup> mod n) usando exponenciação rápida por quadrados sucessivos e mostre que decifrar (c<sup>d</sup> mod n) devolve m.`,
-        esperado: `<h4>Cifrar</h4>${passosPot(cif, m, e)}
-          <h4>Decifrar</h4>${passosPot(dec, cif.resultado, d)}
-          <p>${cif.resultado}<sup>${d}</sup> mod ${n} = ${dec.resultado} = m ✓. Funciona porque e·d ≡ 1 (mod φ(n)), então m<sup>e·d</sup> ≡ m (mod n) (teorema de Euler).</p>`,
-        rubrica: [
-          { criterio: 'Decompõe o expoente em potências de 2 (ou usa quadrados sucessivos)', pontos: 0.75 },
-          { criterio: 'Reduz mod n a cada passo, sem calcular a potência inteira', pontos: 0.75 },
-          { criterio: `Chega a c = ${cif.resultado}`, pontos: 1.25 },
-          { criterio: `Decifra e recupera m = ${m} (ou explica por que e·d ≡ 1 garante isso)`, pontos: 0.75 }
-        ]
-      }
-    ];
-    return { tipo: 'rsa', titulo: `RSA com p = ${p}, q = ${q}, e = ${e}`, contexto, itens, dados: { p, q, n, phi, e, d, m, c: cif.resultado, mDec: dec.resultado } };
-  }
-
-  // =====================================================================
   // 4) Paradoxo do aniversário
   // =====================================================================
   function aniversario(rnd) {
@@ -428,7 +358,6 @@
   const TIPOS = {
     afim: { nome: 'Cifra afim (e por que a precisa ser coprimo de 26)', fn: afim },
     inverso: { nome: 'Inverso modular por Euclides estendido', fn: inverso },
-    rsa: { nome: 'RSA com p e q pequenos', fn: rsa },
     aniversario: { nome: 'Paradoxo do aniversário (colisão de hash)', fn: aniversario },
     hash: { nome: 'Hash de brinquedo, Merkle–Damgård e HMAC', fn: hashBrinquedo }
   };
