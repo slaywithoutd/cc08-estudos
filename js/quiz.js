@@ -24,6 +24,8 @@
     const modo = opts.modo || 'imediato';
     const alts = U.alternativas(q);
     const anterior = P.resposta(q.id);
+    // o mesmo contêiner é reaproveitado entre questões: a marca da questão anterior não vale para esta
+    delete el.dataset.respondida;
     el.innerHTML = `<article class="questao" data-qid="${esc(q.id)}">
       ${cabecalho(q, m, opts)}
       <div class="enunciado">${q.enunciado}</div>
