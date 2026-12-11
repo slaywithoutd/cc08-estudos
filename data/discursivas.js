@@ -1,23 +1,21 @@
 // Discursivas integradoras de Computação (CC08).
-// Formato da prova: um cenário e três itens: (a) linguagens formais e compiladores,
+// Formato da prova: um cenário e três itens, um por professor: (a) linguagens formais e compiladores,
 // (b) arquitetura de computadores e sistemas operacionais, (c) sistemas embarcados e comunicação.
+// Cada item tem um pedido central (uma decisão justificada), como na prova do Módulo 7.
 // Todas as contas foram conferidas com node. A soma das rubricas de cada cenário é 10.
 window.DATA = window.DATA || {};
 window.DATA.discursivas = [];
 
-// ---------------------------------------------------------------------------
-// disc-01 a disc-03: módulo de rotinas do TAPI
-// ---------------------------------------------------------------------------
 window.DATA.discursivas.push(
 {
   id: 'disc-01',
   titulo: 'TAPI: do texto da terapeuta ao bytecode no módulo',
-  temas: ['análise léxica', 'AFD de tokens', 'IC × CPI × T', 'Lei de Amdahl', 'serial 8N1 e baud', 'resposta OK/ERR'],
+  temas: ['análise léxica', 'palavra reservada', 'IC × CPI × T', 'Lei de Amdahl', 'serial 8N1 e baud'],
   contexto: `<p>No projeto TAPI, a terapeuta ocupacional escreve a rotina numa DSL, dentro da IDE. O compilador
-traduz a rotina para um <b>bytecode</b> (a "ISA da rotina", com instruções de 4 bytes), que a IDE envia por um
-cabo USB-serial ao <b>módulo de controle</b>: um Arduino Uno (ATmega328P a 16 MHz). No módulo, um interpretador
-executa o bytecode: acende a luz e toca o som do dispositivo da peça, espera o botão e, se a pessoa demora,
-escala o alerta (0 s pisca, 60 s luz forte e som, 120 s avisa o cuidador).</p>
+traduz a rotina para um <b>bytecode</b>, que a IDE envia por um cabo USB-serial ao <b>módulo de controle</b>: um
+Arduino Uno (ATmega328P a 16 MHz). No módulo, um interpretador executa o bytecode: acende a luz e toca o som do
+dispositivo da peça, espera o botão e, se a pessoa demora, escala o alerta (0 s pisca, 60 s luz forte e som,
+120 s avisa o cuidador).</p>
 <pre><code>1  rotina vestir_manha {
 2    passo meia;
 3    passo calca;
@@ -32,125 +30,76 @@ seguida de zero ou mais letras minúsculas ou <code>_</code>), <b>TEMPO</b> (um 
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<p>Sobre a análise léxica dessa rotina:</p>
-<ol>
-<li>Escreva a lista de tokens no formato ⟨tipo, valor, linha⟩ das linhas 1, 2 e 6.</li>
-<li>Desenhe (ou dê por tabela de transição) <b>um único AFD</b> que reconheça os lexemas de ID e de TEMPO.
-Indique o estado inicial, os estados finais (e qual token cada um produz) e o estado de erro.</li>
-<li>As palavras <code>passo</code> e <code>meia</code> casam com a mesma expressão regular de ID. Explique como o
-analisador léxico decide que a primeira é PASSO e a segunda é ID.</li>
-<li>Diga o que o seu analisador faz com o lexema <code>60 s</code> (com espaço) e com <code>2meias</code>.</li>
-</ol>`,
-      esperado: `<p><b>1. Tokens.</b></p>
-<ul>
-<li>Linha 1: ⟨ROTINA, "rotina", 1⟩, ⟨ID, "vestir_manha", 1⟩, ⟨ABRECHAVE, "{", 1⟩</li>
-<li>Linha 2: ⟨PASSO, "passo", 2⟩, ⟨ID, "meia", 2⟩, ⟨PONTOVIRGULA, ";", 2⟩</li>
-<li>Linha 6: ⟨REFORCO, "reforco", 6⟩, ⟨TEMPO, "60s", 6⟩, ⟨PONTOVIRGULA, ";", 6⟩</li>
-</ul>
-<p><b>2. AFD.</b> Expressões regulares: ID = <code>[a-z][a-z_]*</code> e TEMPO = <code>[0-9][0-9]*s</code>.
-AFD M = (Q, Σ, δ, q0, F) com Q = {q0, qID, qNUM, qT, qE}, F = {qID, qT}:</p>
-<div class="tabela-rolavel"><table>
-<tr><th>estado</th><th>letra (a–z)</th><th><code>_</code></th><th>dígito</th><th>outro símbolo</th><th>papel</th></tr>
-<tr><td>→ q0</td><td>qID</td><td>qE</td><td>qNUM</td><td>qE</td><td>inicial</td></tr>
-<tr><td>qID</td><td>qID</td><td>qID</td><td>qE</td><td>qE</td><td>final: emite ID</td></tr>
-<tr><td>qNUM</td><td>só <code>s</code> → qT; outra letra → qE</td><td>qE</td><td>qNUM</td><td>qE</td><td>não final (dígitos sem o <code>s</code>)</td></tr>
-<tr><td>qT</td><td>qE</td><td>qE</td><td>qE</td><td>qE</td><td>final: emite TEMPO</td></tr>
-<tr><td>qE</td><td>qE</td><td>qE</td><td>qE</td><td>qE</td><td>estado de erro (armadilha)</td></tr>
-</table></div>
-<p>Note que de q0 a letra <code>s</code> vai para qID (um ID como <code>sapato</code>), e só de qNUM ela vai para
-qT: o AFD continua determinístico. Na prática, o analisador lê símbolos enquanto existe transição para um estado
-que não é o de erro; quando para (espaço, <code>;</code>, fim de linha), emite o token se o estado é final.</p>
-<p><b>3. Palavras reservadas.</b> O analisador reconhece o maior lexema que casa com ID e, antes de emitir, consulta
-uma tabela de palavras reservadas {rotina, passo, reforco, cuidador}: se o lexema está nela, o tipo vira o da
-palavra (PASSO); se não, fica ID. (Também vale montar no AFD um caminho próprio p→a→s→s→o, mas ele fica com muito
-mais estados.)</p>
-<p><b>4. Casos de erro.</b> <code>60 s</code>: lê 6 e 0 e para em qNUM ao encontrar o espaço; qNUM não é final,
-então é <b>erro léxico</b> na linha (não existe número solto na DSL). <code>2meias</code>: q0 –2→ qNUM –m→ qE,
-<b>erro léxico</b>. Se a DSL tivesse um token INTEIRO, <code>2meias</code> poderia virar INTEIRO seguido de ID e o
-erro passaria a ser sintático: como lembram os slides, a detecção de erro léxico depende da implementação.</p>`,
+      enunciado: `<p>Analise a linha 6 (<code>reforco 60s;</code>) como o analisador léxico faria: liste os tokens que
+ele entrega ao analisador sintático, no formato ⟨tipo, valor, linha⟩, explique como ele decide que
+<code>reforco</code> é a palavra reservada REFORCO e não um ID (as duas casam com a mesma expressão regular) e diga
+o que acontece se a terapeuta digitar <code>60 s</code>, com espaço.</p>`,
+      esperado: `<p><b>Tokens da linha 6:</b> ⟨REFORCO, "reforco", 6⟩, ⟨TEMPO, "60s", 6⟩, ⟨PONTOVIRGULA, ";", 6⟩.</p>
+<p><b>Palavra reservada:</b> o analisador lê o maior lexema que casa com a expressão de ID (<code>reforco</code>) e,
+antes de emitir o token, consulta a <b>tabela de palavras reservadas</b> {rotina, passo, reforco, cuidador}. Se o
+lexema está na tabela, o tipo vira o da palavra (REFORCO); se não está (como <code>meia</code>), fica ID.</p>
+<p><b><code>60 s</code> com espaço:</b> o analisador lê 6 e 0 e encontra o espaço antes do <code>s</code>. O lexema
+<code>60</code> não casa com TEMPO (falta o <code>s</code>) e a DSL não tem número solto, então é <b>erro léxico</b>
+na linha 6, e a IDE deve mostrar o erro com o número da linha.</p>`,
       rubrica: [
-        { criterio: 'Lista os 9 tokens com tipo, valor e linha corretos (ROTINA/ID/ABRECHAVE; PASSO/ID/PONTOVIRGULA; REFORCO/TEMPO/PONTOVIRGULA).', pontos: 1 },
-        { criterio: 'AFD determinístico com estado inicial, um estado final para ID, outro para TEMPO, um estado intermediário NÃO final depois dos dígitos e o estado de erro.', pontos: 1.25 },
-        { criterio: 'Explica a palavra reservada: reconhece como ID e consulta a tabela de palavras reservadas (ou caminho próprio no AFD).', pontos: 0.75 },
-        { criterio: 'Trata "60 s" e "2meias" como erro léxico, justificando pelo estado não final ou pelo estado de erro.', pontos: 0.5 }
+        { criterio: 'Lista os três tokens da linha 6 com tipo, valor e linha corretos (REFORCO, TEMPO "60s", PONTOVIRGULA).', pontos: 1.5 },
+        { criterio: 'Explica que o lexema é reconhecido como ID e depois conferido na tabela de palavras reservadas.', pontos: 1.25 },
+        { criterio: 'Classifica "60 s" como erro léxico, justificando que "60" sem o s não forma nenhum token da DSL.', pontos: 0.75 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>No interpretador do módulo, cada instrução do bytecode custa em média <b>180 instruções de máquina</b>
-do AVR, com <b>CPI = 1,25</b>, a <b>16 MHz</b>. A rotina de vestir, no estilo RISC, tem <b>37 instruções</b> de
-bytecode (9 por peça mais um FIM).</p>
-<ol>
-<li>Calcule o tempo de CPU de uma instrução do bytecode e da rotina inteira.</li>
-<li>Um colega propõe compilar a rotina para código nativo: cada instrução do bytecode viraria 20 instruções de
-máquina, com o mesmo CPI. Qual o speedup do processamento? Qual termo de Tempo = IC × CPI × T<sub>clock</sub>
-mudou?</li>
-<li>A pessoa leva em média 45 s para vestir cada uma das 4 peças. Use a Lei de Amdahl para estimar o ganho da
-rotina inteira e conclua: vale trocar bytecode por nativo por causa de desempenho?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> T<sub>clock</sub> = 1 / 16 MHz = 62,5 ns. Ciclos por instrução do bytecode = 180 × 1,25 = 225 ciclos.
-Tempo = 225 × 62,5 ns = <b>14,06 µs</b>. Rotina: 37 × 14,06 µs = <b>520 µs ≈ 0,52 ms</b>.</p>
-<p><b>2.</b> Nativo: 20 × 1,25 = 25 ciclos = 1,5625 µs por instrução do bytecode. Speedup = 225 / 25 = <b>9</b>.
-Só mudou o <b>IC</b> (número de instruções executadas): CPI e T<sub>clock</sub> são os mesmos.</p>
-<p><b>3.</b> A rotina inteira dura ≈ 4 × 45 s = 180 s de espera pela pessoa mais 0,52 ms de CPU. A fração que
-melhora é F = 0,00052 / 180,00052 ≈ 2,9 × 10<sup>−6</sup>.</p>
-<div class="box-formula">Speedup = 1 / ((1 − F) + F / 9) ≈ 1 / (1 − 2,57 × 10<sup>−6</sup>) ≈ 1,0000026</div>
-<p>Na prática, ganho zero: o gargalo é a pessoa, não o processador. A escolha entre bytecode e nativo se decide
-por outros critérios: o bytecode é <b>dado</b> (vai para a EEPROM sem regravar o firmware, ocupa menos e o
-módulo pode verificá-lo antes de rodar, por exemplo recusando rotina sem aviso ao cuidador); o nativo é
-<b>programa</b> (cada rotina nova é uma regravação da flash e, se vier errada ou maliciosa, roda com controle total
-do chip).</p>`,
+      enunciado: `<p>Hoje, cada instrução do bytecode custa <b>180 instruções de máquina</b> do AVR dentro do interpretador,
+e a CPU gasta <b>menos de 1 ms</b> por rotina. Um colega propõe trocar o bytecode por código nativo: cada instrução
+do bytecode viraria <b>20 instruções de máquina</b>, com o mesmo CPI e o mesmo clock. Ele diz que assim "a rotina de
+vestir vai ficar muito mais rápida". A pessoa leva cerca de <b>3 minutos</b> para vestir as quatro peças. Você
+concorda com o colega? Justifique calculando o ganho do processamento com Tempo = IC × CPI × T e o ganho da rotina
+inteira com a Lei de Amdahl.</p>`,
+      esperado: `<p><b>Processamento:</b> CPI e T não mudam; só o IC cai de 180 para 20 instruções de máquina por instrução
+do bytecode. Speedup do processamento = 180 / 20 = <b>9</b>.</p>
+<p><b>Rotina inteira:</b> a parte que melhora é o tempo de CPU, menos de 1 ms em cerca de 180 s. Então
+F &lt; 0,001 / 180 ≈ 0,000006, praticamente zero.</p>
+<div class="box-formula">S = 1 / ((1 − F) + F / 9) ≈ 1 / (1 − 0,000005) ≈ 1</div>
+<p><b>Conclusão: discordo.</b> O processamento fica 9 vezes mais rápido, mas a rotina continua durando os mesmos
+3 minutos, porque o gargalo é a pessoa vestindo as peças, não o processador. A troca para nativo não se justifica
+por desempenho. (Se quiser ir além: o bytecode ainda tem a vantagem de trocar a rotina sem regravar o firmware.)</p>`,
       rubrica: [
-        { criterio: 'Calcula 225 ciclos por instrução do bytecode e ≈ 14,06 µs, usando T = 62,5 ns a 16 MHz.', pontos: 1 },
-        { criterio: 'Calcula a rotina inteira: 37 × 14,06 µs ≈ 0,52 ms.', pontos: 0.5 },
-        { criterio: 'Obtém speedup 9 e identifica que só o IC mudou.', pontos: 0.75 },
-        { criterio: 'Aplica Amdahl com F ≈ 2,9 × 10⁻⁶ e chega a speedup ≈ 1,000003 (≈ 1).', pontos: 0.75 },
-        { criterio: 'Conclui que o gargalo é a pessoa e cita ao menos um critério que decide de fato (verificação/segurança, EEPROM, atualização sem regravar firmware).', pontos: 0.5 }
+        { criterio: 'Calcula o speedup 9 do processamento, identificando que só o IC mudou (CPI e T iguais).', pontos: 1.25 },
+        { criterio: 'Aplica Amdahl com F muito pequeno (CPU < 1 ms em ~180 s) e chega a speedup ≈ 1 na rotina inteira.', pontos: 1.5 },
+        { criterio: 'Discorda do colega, justificando que o gargalo é o tempo da pessoa, não o do processador.', pontos: 0.75 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A IDE envia ao módulo, pela serial do cabo USB, um quadro com 4 bytes de cabeçalho, os 148 bytes do bytecode
-(37 × 4) e 2 bytes de fim, no formato <b>8N1</b>. O módulo responde com uma linha de texto: <code>OK GRAVADA</code> ou
-<code>ERR</code> seguido do motivo.</p>
-<ol>
-<li>A serial transmite 2 símbolos diferentes (0 e 1). A 115200 baud, quantos bits por segundo passam? E se o sinal tivesse 4
-símbolos diferentes, na mesma taxa de baud?</li>
-<li>O que significa 8N1? Quantos bits vão no fio para cada byte?</li>
-<li>Quanto tempo leva o quadro a 9600 baud? E a 115200 baud?</li>
-<li>A IDE abriu a porta a 115200 e o firmware tem <code>Serial.begin(9600)</code>. O que acontece?</li>
-<li>Para que serve a resposta <code>OK</code>/<code>ERR</code> do módulo? O que a IDE deve fazer se nenhuma resposta chegar?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> bps = baud × log₂(M). Com M = 2, log₂ 2 = 1: <b>115200 bps</b> (bps = baud). Com M = 4, log₂ 4 = 2:
-115200 × 2 = <b>230400 bps</b>, porque cada símbolo carrega 2 bits.</p>
-<p><b>2.</b> 8 bits de dados, sem paridade (N) e 1 bit de parada. Somando o bit de início: 1 + 8 + 1 = <b>10 bits no fio por
-byte</b>. Por isso bytes por segundo = baud ÷ 10.</p>
-<p><b>3.</b> 4 + 148 + 2 = <b>154 bytes</b>. A 9600 baud passam 960 bytes/s: 154 ÷ 960 ≈ <b>0,16 s (160 ms)</b>. A 115200 baud
-passam 11.520 bytes/s: 154 ÷ 11.520 ≈ <b>13,4 ms</b>. Para uma rotina que a terapeuta envia de vez em quando, as duas taxas
-servem; 115200 só deixa a IDE mais rápida.</p>
-<p><b>4.</b> Os dois lados precisam usar a <b>mesma taxa</b>: cada um mede a duração de cada bit pela sua própria taxa. Com
-115200 de um lado e 9600 do outro, o módulo lê os bits nos instantes errados, os bytes chegam trocados (lixo) e o quadro não é
-reconhecido: o módulo responde <code>ERR</code> ou não responde. A correção é usar o mesmo valor no <code>open</code> da IDE e
-no <code>Serial.begin</code>.</p>
-<p><b>5.</b> É o protocolo de comando e resposta: a IDE só mostra "rotina gravada" depois do <code>OK</code>. Com
-<code>ERR</code>, mostra o motivo e a terapeuta pode reenviar. Se nada chegar dentro de um tempo limite (por exemplo 2 s, bem
-mais que os 160 ms do quadro), a IDE avisa que o envio falhou e <b>não</b> marca a rotina como gravada: sem resposta, ela não
-sabe se o módulo recebeu.</p>`,
+      enunciado: `<p>A IDE envia a rotina ao módulo num quadro de <b>192 bytes</b>, pela serial no formato <b>8N1</b>. A equipe
+precisa escolher a taxa entre <b>9600</b> e <b>115200 baud</b>. Escolha uma, justificando com o tempo que o quadro
+leva em cada taxa, e diga o que o firmware do módulo precisa ter para que o envio funcione na taxa escolhida.</p>`,
+      esperado: `<p><b>Bits por byte:</b> 8N1 = 1 bit de início + 8 de dados + nenhum de paridade + 1 de parada =
+<b>10 bits no fio por byte</b>. O quadro tem 192 × 10 = 1920 bits.</p>
+<ul>
+<li>A 9600 baud: 1920 / 9600 = <b>0,2 s</b>.</li>
+<li>A 115200 baud: 1920 / 115200 = 1/60 s ≈ <b>17 ms</b>.</li>
+</ul>
+<p><b>Escolha:</b> qualquer uma serve se for justificada. A terapeuta envia a rotina de vez em quando, então 0,2 s já é
+aceitável; 115200 só deixa o envio 12 vezes mais rápido. 9600 é mais tolerante a cabo longo e ruído.</p>
+<p><b>Firmware:</b> o módulo precisa abrir a serial na <b>mesma taxa</b> da IDE (<code>Serial.begin(115200)</code> ou
+<code>Serial.begin(9600)</code>). Cada lado mede a duração de cada bit pela própria taxa; com taxas diferentes os bytes
+chegam trocados (lixo) e o quadro não é reconhecido.</p>`,
       rubrica: [
-        { criterio: 'Aplica bps = baud × log₂(M): 115200 bps com 2 símbolos e 230400 bps com 4; explica 8N1 com 10 bits no fio por byte.', pontos: 0.75 },
-        { criterio: 'Calcula 154 bytes, ≈ 160 ms a 9600 baud (960 bytes/s) e ≈ 13,4 ms a 115200 baud (11.520 bytes/s).', pontos: 1 },
-        { criterio: 'Explica que taxas diferentes fazem os bytes chegarem errados e que os dois lados precisam da mesma taxa.', pontos: 0.5 },
-        { criterio: 'Usa a resposta OK/ERR para confirmar a gravação e trata a falta de resposta (tempo limite) como falha, sem marcar a rotina como gravada.', pontos: 0.75 }
+        { criterio: 'Usa 10 bits no fio por byte no 8N1 (início + 8 dados + parada).', pontos: 0.75 },
+        { criterio: 'Calcula 0,2 s a 9600 baud e ≈ 17 ms a 115200 baud.', pontos: 1.25 },
+        { criterio: 'Escolhe uma taxa com justificativa ligada ao cenário (envio eventual, velocidade ou robustez).', pontos: 0.5 },
+        { criterio: 'Diz que o firmware precisa de Serial.begin na mesma taxa da IDE, senão os bytes chegam errados.', pontos: 0.5 }
       ]
     }
   ]
 },
 {
   id: 'disc-02',
-  titulo: 'TAPI: blocos de repetição, semáforos do módulo e escalada com millis()',
-  temas: ['GLC', 'derivação', 'linguagem não regular', 'semáforos', 'DOWN com prazo', 'millis() sem delay'],
-  contexto: `<p>A equipe do TAPI estendeu a DSL: agora a terapeuta pode repetir um trecho e dar um limite próprio a um
-passo. Exemplo de rotina de escovar os dentes:</p>
+  titulo: 'TAPI: blocos de repetição, semáforos do módulo e o botão que não responde',
+  temas: ['GLC e aninhamento', 'linguagem não regular', 'semáforos', 'mutex × semáforo na ISR', 'delay() × millis()'],
+  contexto: `<p>A equipe do TAPI estendeu a DSL: agora a terapeuta pode repetir um trecho com <code>repita</code>, e um
+<code>repita</code> pode ficar dentro de outro. Exemplo de rotina de escovar os dentes:</p>
 <pre><code>1  rotina dentes {
 2    repita 2 {
 3      passo escova;
@@ -159,167 +108,94 @@ passo. Exemplo de rotina de escovar os dentes:</p>
 6  }</code></pre>
 <p>Tipos de token: ROTINA, REPITA, PASSO, ATE, ID, NUM, TEMPO, ABRECHAVE, FECHACHAVE, PONTOVIRGULA.</p>
 <p>O módulo de controle agora roda um pequeno sistema operacional de tempo real com várias tarefas: o
-<b>interpretador</b>, a <b>rotina de interrupção (ISR) do botão</b>, a tarefa do <b>rádio</b>, que a cada 1 s lê o
-passo atual para mostrar no app do cuidador, e a tarefa de <b>aviso ao cuidador</b>. O módulo tem <b>2 canais de
-som</b> divididos entre os dispositivos.</p>`,
+<b>interpretador</b>, a <b>rotina de interrupção (ISR) do botão</b> e a tarefa do <b>rádio</b>, que a cada 1 s lê o
+passo atual para mostrar no app do cuidador. O módulo tem <b>2 canais de som</b> divididos entre os dispositivos. Antes
+do sistema operacional, o protótipo de cada dispositivo era um Arduino sozinho, com LED no pino 9 e botão no pino 2
+(<code>INPUT_PULLUP</code>: solto = HIGH, apertado = LOW).</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Escreva uma gramática livre de contexto G = (V, Σ, R, S) para a DSL: uma rotina tem uma lista (possivelmente
-vazia) de comandos; um comando é um <code>passo</code> com limite opcional (<code>ate TEMPO</code>) ou um
-<code>repita NUM { … }</code> com uma lista de comandos dentro, podendo aninhar.</li>
-<li>Mostre a derivação mais à esquerda (ou a árvore sintática) do programa do cenário, usando os tipos de token.</li>
-<li>Um colega quer validar a rotina só com uma expressão regular dentro do analisador léxico. Mostre por que é
-impossível garantir, com qualquer profundidade de aninhamento, que toda <code>{</code> aberta tenha o seu
-<code>}</code>. Que etapa do compilador deve fazer essa verificação?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> V = {ROT, LISTA, CMD, LIM}, S = ROT, Σ = os tipos de token, e R:</p>
-<pre><code>ROT   → ROTINA ID ABRECHAVE LISTA FECHACHAVE
-LISTA → CMD LISTA | ε
+      enunciado: `<p>Um colega quer garantir que toda <code>{</code> aberta por um <code>repita</code> tenha o seu
+<code>}</code> usando <b>só uma expressão regular</b> dentro do analisador léxico, "porque é mais simples". Você concorda?
+Justifique considerando que um <code>repita</code> pode ficar dentro de outro sem limite de profundidade, diga qual etapa
+do compilador deve fazer essa verificação e mostre a regra da gramática que permite esse aninhamento.</p>`,
+      esperado: `<p><b>Discordo.</b> Apagando tudo que não é chave, as rotinas com <code>repita</code> aninhados têm a forma
+{<sup>n</sup> }<sup>n</sup>, a mesma estrutura de a<sup>n</sup>b<sup>n</sup>, que <b>não é regular</b>. Uma expressão
+regular equivale a um AFD, que tem um número finito de estados; ele não consegue contar quantas chaves estão abertas
+quando a profundidade não tem limite. Contar exige memória ilimitada: uma <b>pilha</b>.</p>
+<p><b>Etapa:</b> o <b>analisador sintático</b>, que trata a linguagem como livre de contexto (autômato de pilha, ou a
+pilha de chamadas do analisador descendente recursivo). Chave faltando é erro sintático; o léxico só classifica os
+lexemas.</p>
+<p><b>Regra que permite aninhar:</b> o bloco do <code>repita</code> contém de novo uma lista de comandos.</p>
+<pre><code>LISTA → CMD LISTA | ε
 CMD   → PASSO ID LIM PONTOVIRGULA
-      | REPITA NUM ABRECHAVE LISTA FECHACHAVE
-LIM   → ATE TEMPO | ε</code></pre>
-<p><b>2.</b> Derivação mais à esquerda (abreviando ABRECHAVE = {, FECHACHAVE = }, PONTOVIRGULA = ;):</p>
-<pre><code>ROT ⇒ ROTINA ID { LISTA }
-    ⇒ ROTINA ID { CMD LISTA }
-    ⇒ ROTINA ID { REPITA NUM { LISTA } LISTA }
-    ⇒ ROTINA ID { REPITA NUM { CMD LISTA } LISTA }
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID LIM ; LISTA } LISTA }
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; LISTA } LISTA }          (LIM → ε)
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; } LISTA }                (LISTA → ε)
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; } CMD LISTA }
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; } PASSO ID LIM ; LISTA }
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; } PASSO ID ATE TEMPO ; LISTA }
-    ⇒ ROTINA ID { REPITA NUM { PASSO ID ; } PASSO ID ATE TEMPO ; }</code></pre>
-<p><b>3.</b> Apagando tudo que não é chave, as rotinas válidas com aninhamento máximo têm a forma
-{<sup>n</sup> }<sup>n</sup>, que é a linguagem a<sup>n</sup>b<sup>n</sup> dos slides: <b>não regular</b>. Um AFD
-tem um número finito k de estados; lendo k + 1 prefixos {<sup>0</sup>, {<sup>1</sup>, …, {<sup>k</sup>, dois deles,
-{<sup>i</sup> e {<sup>j</sup> com i ≠ j, caem no mesmo estado. Daí em diante o AFD não distingue os dois e daria a
-mesma resposta para {<sup>i</sup>}<sup>i</sup> (válida) e {<sup>j</sup>}<sup>i</sup> (inválida). Contar a
-profundidade exige memória ilimitada: uma pilha. A verificação é do <b>analisador sintático</b>, que trata a
-linguagem como livre de contexto (autômato de pilha, ou a pilha de chamadas do analisador descendente recursivo).
-O léxico continua só classificando os lexemas.</p>`,
+      | REPITA NUM ABRECHAVE LISTA FECHACHAVE</code></pre>
+<p>Como CMD gera LISTA e LISTA gera CMD, um <code>repita</code> pode conter outro em qualquer profundidade.</p>`,
       rubrica: [
-        { criterio: 'Gramática com variável inicial e regras que geram rotina, lista com ε, passo com limite opcional e repita com bloco recursivo (LISTA dentro de CMD).', pontos: 1.5 },
-        { criterio: 'Derivação (ou árvore) correta do programa: repita contendo a lista do passo escova com LIM → ε, e o passo enxagua com LIM → ATE TEMPO.', pontos: 1 },
-        { criterio: 'Mostra que o aninhamento equivale a aⁿbⁿ, não regular (AFD tem memória finita; argumento da casa dos pombos ou do exemplo dos slides).', pontos: 0.75 },
-        { criterio: 'Atribui a verificação ao analisador sintático (GLC / autômato de pilha / recursão).', pontos: 0.25 }
+        { criterio: 'Discorda e mostra que o aninhamento tem a forma {ⁿ}ⁿ (aⁿbⁿ), não regular, porque um AFD tem memória finita.', pontos: 1.5 },
+        { criterio: 'Atribui a verificação ao analisador sintático (GLC, autômato de pilha ou recursão).', pontos: 1 },
+        { criterio: 'Mostra uma regra recursiva em que o bloco do repita contém LISTA (CMD → REPITA NUM { LISTA }).', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
       enunciado: `<p>No módulo há três situações de compartilhamento: (1) o interpretador escreve e o rádio lê a variável
-<code>passo_atual</code>; (2) o interpretador espera o botão, e quem percebe o aperto é a ISR do botão; (3) os 2
-canais de som são divididos entre os dispositivos.</p>
-<ol>
-<li>Para cada situação, diga o mecanismo (semáforo e para quê) e o valor inicial.</li>
-<li>Escreva o pseudocódigo do interpretador para <b>um passo</b>, com DOWN e UP e uma operação
-<code>DOWN_ATE(s, t)</code> que desiste depois de t segundos e devolve falso. Implemente: 0 s pisca; 60 s luz forte e
-som; 120 s avisa o cuidador (pela fila da tarefa de aviso).</li>
-<li>Por que a ISR do botão faz UP num semáforo, e não pode usar um mutex nem fazer DOWN?</li>
-<li>Que problema aparece se a pessoa apertar o botão duas vezes no mesmo passo (ou se o botão repicar)? Como
-evitar?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Os três usos do semáforo, pelo valor inicial:</p>
+<code>passo_atual</code>; (2) o interpretador espera o botão, e quem percebe o aperto é a ISR do botão; (3) os
+<b>2 canais de som</b> são divididos entre os dispositivos. Um colega propôs usar um <b>mutex</b> nas três situações. Você
+concorda? Justifique indicando, para cada situação, o mecanismo que você usaria e o seu valor inicial.</p>`,
+      esperado: `<p><b>Discordo:</b> o mutex só serve para a situação 1.</p>
 <div class="tabela-rolavel"><table>
 <tr><th>situação</th><th>mecanismo</th><th>valor inicial</th></tr>
-<tr><td>passo_atual (interpretador e rádio)</td><td>exclusão mútua: <code>trava</code></td><td>1</td></tr>
-<tr><td>esperar o botão</td><td>semáforo de evento: <code>botao</code>, UP na ISR</td><td>0</td></tr>
-<tr><td>2 canais de som</td><td>semáforo contador: <code>canais</code></td><td>2</td></tr>
+<tr><td>(1) passo_atual</td><td>exclusão mútua: mutex ou semáforo binário <code>trava</code></td><td>1</td></tr>
+<tr><td>(2) esperar o botão</td><td>semáforo de evento <code>botao</code>: o interpretador faz DOWN, a ISR faz UP</td><td>0</td></tr>
+<tr><td>(3) 2 canais de som</td><td>semáforo contador <code>canais</code></td><td>2</td></tr>
 </table></div>
-<p>O aviso ao cuidador vai por troca de mensagens (uma fila que começa vazia).</p>
-<p><b>2.</b></p>
-<pre><code>para cada passo p da rotina:
-    DOWN(trava); passo_atual = p; UP(trava)
-    zera(botao)                      // descarta aperto antigo (item 4)
-    acende(p, PISCA)                 // 0 s
-    se DOWN_ATE(botao, 60):          // apertou em até 60 s
-        apaga(p); continue
-    acende(p, FORTE)                 // 60 s
-    DOWN(canais); toca_bipe(p); UP(canais)
-    se DOWN_ATE(botao, 60):          // apertou entre 60 s e 120 s
-        apaga(p); continue
-    envia(fila_cuidador, p)          // 120 s: avisa o cuidador
-    DOWN(botao)                      // agora espera sem prazo
-    apaga(p)</code></pre>
-<p>O canal de som é pego só durante o bipe; segurá-lo durante os 60 s de espera tiraria o som dos outros
-dispositivos sem necessidade.</p>
-<p><b>3.</b> A ISR não pode dormir: ela interrompe quem estava rodando e não é uma tarefa que o escalonador possa
-pôr em espera; um DOWN que bloqueasse travaria o sistema. Por isso ela só faz UP, que nunca bloqueia. E o UP precisa
-ser num <b>semáforo</b>, que não tem dono: o UP pode vir de outra tarefa ou de uma interrupção. Um <b>mutex</b> tem
-dono (só quem travou destrava), então não serve para sinalizar um evento entre a ISR e o interpretador.</p>
-<p><b>4.</b> Dois UPs deixam <code>botao = 1</code> "sobrando". No passo seguinte, o DOWN_ATE retorna na hora e o
-passo é dado como feito sem a pessoa ter vestido a peça. O repique mecânico do botão causa o mesmo. Soluções:
-zerar o semáforo no início de cada passo (ou consumir os UPs pendentes com DOWN_ATE(botao, 0) até falhar), fazer
-debounce na ISR (ignorar bordas a menos de ~50 ms da anterior) e só dar UP quando o interpretador estiver esperando.</p>`,
+<p><b>Por que o mutex não serve no botão:</b> o mutex tem dono, só quem travou pode destravar, e a ISR não é quem
+travou. Além disso, a ISR não pode bloquear (ela interrompe quem estava rodando e não pode ser posta para dormir). O
+semáforo não tem dono: a ISR faz UP, que nunca bloqueia, e o interpretador, que fez DOWN com o valor 0, acorda.</p>
+<p><b>Por que o mutex não serve nos canais:</b> ele deixa entrar um de cada vez, então um dos dois canais ficaria sempre
+parado. O contador começa em 2 e deixa dois dispositivos tocarem ao mesmo tempo; o terceiro espera.</p>`,
       rubrica: [
-        { criterio: 'Associa trava = 1 (exclusão mútua), botao = 0 (evento, UP na ISR) e canais = 2 (contador).', pontos: 1 },
-        { criterio: 'Pseudocódigo protege passo_atual com DOWN/UP(trava) e implementa a escalada com DOWN_ATE de 60 s + 60 s e aviso aos 120 s, seguido de espera sem prazo.', pontos: 1.25 },
-        { criterio: 'Usa DOWN/UP(canais) só em volta do som, sem segurar o canal durante a espera.', pontos: 0.25 },
-        { criterio: 'Explica que a ISR não pode bloquear e que o semáforo, sem dono, aceita UP vindo da interrupção (mutex tem dono).', pontos: 0.5 },
-        { criterio: 'Identifica o UP sobrando (aperto duplo ou repique) e propõe zerar o semáforo no início do passo ou fazer debounce.', pontos: 0.5 }
+        { criterio: 'Exclusão mútua para passo_atual (mutex ou semáforo) com valor inicial 1.', pontos: 0.75 },
+        { criterio: 'Semáforo de evento com valor inicial 0 para o botão, com UP na ISR e DOWN no interpretador.', pontos: 1 },
+        { criterio: 'Explica que o mutex não serve no botão: tem dono e a ISR não pode bloquear.', pontos: 1 },
+        { criterio: 'Semáforo contador com valor inicial 2 para os canais, explicando que o mutex desperdiçaria um canal.', pontos: 0.75 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Antes do sistema operacional, o protótipo de um dispositivo de peça era um Arduino sozinho: LED no pino 9,
-buzzer no pino 8 e botão no pino 2 (com <code>INPUT_PULLUP</code>). Escreva o código Arduino de <b>um passo</b>, sem
-usar <code>delay()</code>: o LED pisca (500 ms ligado, 500 ms desligado) desde o início; aos 60 s fica aceso direto e
-o buzzer toca; aos 120 s o módulo manda <code>CUIDADOR</code> pela serial; quando o botão é apertado, em qualquer
-momento, tudo apaga e o módulo manda <code>OK</code>. Depois explique o que aconteceria com o botão se o pisca fosse feito
-com <code>delay(500)</code> e por que, no seu código, piscar, contar o tempo e ler o botão parecem acontecer ao mesmo tempo.</p>`,
-      esperado: `<pre><code>const int BOTAO = 2, LED = 9, BUZZER = 8;
-enum Estado { PISCANDO, FORTE, CUIDADOR, FEITO };
-Estado estado = PISCANDO;
-unsigned long inicioPasso, ultimoPisca = 0;
+      enunciado: `<p>No protótipo, o passo era tratado assim:</p>
+<pre><code>void loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+  if (digitalRead(BOTAO) == LOW) terminaPasso();
+}</code></pre>
+<p>A pessoa aperta o botão por cerca de <b>0,3 s</b> e às vezes o passo não termina. Explique por que, dizendo de quanto
+em quanto tempo o botão é lido, e descreva como reescrever o pisca com <code>millis()</code> para que o botão seja lido a
+cada passada do <code>loop()</code>.</p>`,
+      esperado: `<p><b>Causa:</b> <code>delay()</code> é <b>bloqueante</b>: o processador fica parado dentro dele. Cada passada do
+<code>loop()</code> tem dois <code>delay(500)</code>, então o botão é lido uma vez a cada <b>1 s</b>. Um aperto de 0,3 s
+que começa e termina entre duas leituras não é visto, e o passo não termina.</p>
+<p><b>Correção (não bloqueante):</b></p>
+<pre><code>unsigned long ultimoPisca = 0;
 bool ledLigado = false;
 
-void setup() {
-  pinMode(BOTAO, INPUT_PULLUP);      // solto = HIGH, apertado = LOW
-  pinMode(LED, OUTPUT);
-  pinMode(BUZZER, OUTPUT);
-  Serial.begin(9600);
-  inicioPasso = millis();
-}
-
 void loop() {
-  unsigned long agora = millis();
-  unsigned long decorrido = agora - inicioPasso;   // tempo desde o início do passo
-
-  if (estado != FEITO &amp;&amp; digitalRead(BOTAO) == LOW) {
-    estado = FEITO;
-    digitalWrite(LED, LOW);
-    noTone(BUZZER);
-    Serial.println("OK");
-  }
-  if (estado == PISCANDO &amp;&amp; decorrido >= 60000UL) {
-    estado = FORTE;
-    digitalWrite(LED, HIGH);
-    tone(BUZZER, 880);
-  }
-  if (estado == FORTE &amp;&amp; decorrido >= 120000UL) {
-    estado = CUIDADOR;                 // luz e som continuam
-    Serial.println("CUIDADOR");
-  }
-  if (estado == PISCANDO &amp;&amp; agora - ultimoPisca >= 500) {
-    ultimoPisca = agora;
+  if (digitalRead(BOTAO) == LOW) terminaPasso();   // lido em toda passada
+  if (millis() - ultimoPisca >= 500) {              // já deu a hora de trocar?
+    ultimoPisca = millis();
     ledLigado = !ledLigado;
     digitalWrite(LED, ledLigado ? HIGH : LOW);
   }
 }</code></pre>
-<p><b>Com <code>delay(500)</code>:</b> o processador fica parado dentro do <code>loop()</code> durante o delay. O botão só é
-lido entre um delay e outro, uma vez a cada 500 ms; um aperto curto que começa e termina dentro desse intervalo não é visto, e
-o passo não termina. É a versão <b>bloqueante</b>: enquanto espera, ninguém olha o botão.</p>
-<p><b>Por que parece simultâneo:</b> cada tarefa (ler o botão, conferir 60 s e 120 s, piscar) só confere "já deu a hora?" com
-<code>millis()</code>, faz um pouco e devolve o controle ao <code>loop()</code>. Sem <code>delay()</code> e sem laço de espera,
-o <code>loop()</code> roda muitas vezes por segundo, então as tarefas se revezam tão rápido que parecem acontecer ao mesmo
-tempo. É a versão <b>não bloqueante</b>, organizada como uma máquina de estados.</p>`,
+<p>Sem <code>delay()</code>, o <code>loop()</code> roda milhares de vezes por segundo: o botão é lido o tempo todo, e o LED
+só troca de estado quando <code>millis()</code> mostra que passaram 500 ms desde a última troca.</p>`,
       rubrica: [
-        { criterio: 'Não usa delay(): controla o tempo com millis(), comparando agora − início com o intervalo.', pontos: 1 },
-        { criterio: 'Máquina de estados com as transições de 60 s e 120 s e parada ao apertar o botão em qualquer estado (lendo LOW por causa do pull-up).', pontos: 1 },
-        { criterio: 'Pisca o LED com período próprio (500 ms) sem travar a leitura do botão.', pontos: 0.5 },
-        { criterio: 'Explica que com delay() o botão fica sem leitura e um aperto curto se perde, e que no loop com tarefas curtas elas parecem simultâneas.', pontos: 0.5 }
+        { criterio: 'Identifica o delay() como bloqueante e diz que o botão só é lido a cada 1 s (dois delays de 500 ms).', pontos: 1.25 },
+        { criterio: 'Usa millis() com o instante da última troca, comparando millis() − ultimoPisca com 500.', pontos: 1 },
+        { criterio: 'Lê o botão em toda passada do loop(), sem nenhum delay no caminho.', pontos: 0.75 }
       ]
     }
   ]
@@ -327,187 +203,119 @@ tempo. É a versão <b>não bloqueante</b>, organizada como uma máquina de esta
 {
   id: 'disc-03',
   titulo: 'TAPI: o analisador sintático, a bolha do load e a IDE com Web Serial',
-  temas: ['analisador descendente recursivo', 'NoInterno/NoFolha', 'hazard load-use', 'reordenação', 'Web Serial', 'async/await'],
-  contexto: `<p>O compilador do TAPI é escrito em Python, no estilo das aulas: um analisador léxico gera a lista de objetos
-<code>Token(tipo, valor, linha)</code> e um analisador sintático descendente recursivo, organizado em classe, monta a
-AST com <code>NoInterno(op, **kwargs)</code> e <code>NoFolha(op, valor, linha)</code>. A classe tem
-<code>tokenCorrente</code>, <code>proximoToken()</code> e <code>comparar(tipo)</code>, que confere o tipo do token
-corrente, avança e <b>devolve o token consumido</b> (ou lança erro sintático).</p>
-<p>Trecho da gramática (o último token da lista é sempre EOF):</p>
-<pre><code>&lt;lista&gt;  ::= &lt;passo&gt; &lt;lista&gt; | ε
-&lt;passo&gt;  ::= PASSO ID &lt;limite&gt; PONTOVIRGULA
-&lt;limite&gt; ::= ATE TEMPO | ε</code></pre>
-<p>No módulo, o interpretador do bytecode roda num núcleo RISC-V com <b>pipeline de 5 estágios com adiantamento</b>.
-A IDE é uma página web que envia o bytecode ao módulo pela <b>Web Serial API</b>; o firmware responde uma linha
-<code>OK</code> ou <code>ERRO</code> terminada em <code>\\n</code>.</p>`,
-  itens: [
-    {
-      letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Escreva os métodos <code>lista()</code>, <code>passo()</code> e <code>limite()</code> do analisador, devolvendo
-nós da AST (use <code>None</code> para o que for vazio).</li>
-<li>Mostre a AST construída para as linhas 2 e 3 abaixo (a lista termina na linha 4, num <code>}</code>):
-<pre><code>2    passo meia ate 60s;
-3    passo calca;</code></pre></li>
-<li>Para a linha <code>passo meia 60s;</code>, qual a mensagem de erro e em que método ela nasce?</li>
-<li>Como <code>lista()</code> decide entre a regra recursiva e ε, sem voltar atrás?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<pre><code>def comparar(self, tipoEsperado):
-    token = self.tokenCorrente
-    if token.tipo == tipoEsperado:
-        self.proximoToken()
-        return token
-    raise Exception(f"Erro sintático na linha {token.linha}: "
-                    f"esperava {tipoEsperado}, obtive {token.tipo}")
-
-def lista(self):
-    if self.tokenCorrente.tipo == "PASSO":      # &lt;lista&gt; -> &lt;passo&gt; &lt;lista&gt;
-        noPasso = self.passo()
-        prox = self.lista()
-        return NoInterno("lista", passo=noPasso, prox=prox)
-    return None                                  # &lt;lista&gt; -> ε
+  temas: ['analisador descendente recursivo', 'erro sintático × léxico', 'hazard load-use', 'reordenação de instruções', 'Web Serial e async/await'],
+  contexto: `<p>O compilador do TAPI é escrito em Python, no estilo das aulas: o analisador léxico gera a lista de objetos
+<code>Token(tipo, valor, linha)</code>, e um analisador sintático descendente recursivo monta a AST. O método
+<code>comparar(tipo)</code> confere o tipo do <code>tokenCorrente</code>: se for o esperado, avança e devolve o token; se
+não, lança <code>"Erro sintático na linha L: esperava X, obtive Y"</code>. Regras e métodos do passo:</p>
+<pre><code>&lt;passo&gt;  ::= PASSO ID &lt;limite&gt; PONTOVIRGULA
+&lt;limite&gt; ::= ATE TEMPO | ε
 
 def passo(self):
     self.comparar("PASSO")
     tokId = self.comparar("ID")
     noLimite = self.limite()
     self.comparar("PONTOVIRGULA")
-    return NoInterno("passo", peca=NoFolha("id", tokId.valor, tokId.linha),
-                     limite=noLimite)
+    return NoInterno("passo", peca=NoFolha("id", tokId.valor, tokId.linha), limite=noLimite)
 
 def limite(self):
-    if self.tokenCorrente.tipo == "ATE":         # &lt;limite&gt; -> ATE TEMPO
+    if self.tokenCorrente.tipo == "ATE":
         self.comparar("ATE")
         tokT = self.comparar("TEMPO")
         return NoFolha("tempo", tokT.valor, tokT.linha)
-    return None                                  # &lt;limite&gt; -> ε</code></pre>
-<p><b>2.</b></p>
-<pre><code>NoInterno(op="lista",
-  passo=NoInterno(op="passo",
-          peca=NoFolha(op="id", valor="meia", linha=2),
-          limite=NoFolha(op="tempo", valor="60s", linha=2)),
-  prox=NoInterno(op="lista",
-          passo=NoInterno(op="passo",
-                  peca=NoFolha(op="id", valor="calca", linha=3),
-                  limite=None),
-          prox=None))</code></pre>
-<p>PASSO, ATE e PONTOVIRGULA não viram nós: a AST guarda só o que as próximas etapas usam.</p>
-<p><b>3.</b> Em <code>passo()</code>: depois do ID, <code>limite()</code> vê TEMPO (não ATE) e devolve None (ε); em
-seguida <code>comparar("PONTOVIRGULA")</code> encontra TEMPO e lança <b>"Erro sintático na linha 2: esperava
-PONTOVIRGULA, obtive TEMPO"</b>. O <code>60s</code> é um lexema válido: o erro é de estrutura, não léxico.</p>
-<p><b>4.</b> Olhando um token à frente (o <code>tokenCorrente</code>): toda derivação de &lt;passo&gt; começa com
-PASSO, então se o token corrente é PASSO aplica a regra recursiva; se não, aplica ε (o que pode vir depois de uma
-lista é FECHACHAVE ou EOF, que nunca começam um passo). É a ideia de FIRST e FOLLOW de um analisador LL(1).</p>`,
+    return None</code></pre>
+<p>No módulo, o interpretador do bytecode roda num núcleo RISC-V com <b>pipeline de 5 estágios (IF, ID, EX, MEM, WB)
+com adiantamento</b>. A IDE é uma página web que envia o bytecode ao módulo pela <b>Web Serial API</b>; o firmware
+responde com <code>Serial.println("OK")</code> ou <code>Serial.println("ERRO")</code>.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>Na linha 2 de uma rotina, a terapeuta esqueceu o <code>ate</code> e escreveu
+<code>passo meia 60s;</code>. Mostre como o analisador trata essa linha: siga as chamadas de <code>passo()</code> e
+<code>limite()</code> até o erro, dê a mensagem que a IDE mostra e explique por que esse erro é sintático e não léxico.</p>`,
+      esperado: `<p><b>Tokens da linha:</b> PASSO, ID ("meia"), TEMPO ("60s"), PONTOVIRGULA.</p>
+<p><b>Chamadas:</b></p>
+<ul>
+<li><code>comparar("PASSO")</code>: confere e avança.</li>
+<li><code>comparar("ID")</code>: confere <code>meia</code> e avança; o token corrente passa a ser TEMPO.</li>
+<li><code>limite()</code>: o token corrente é TEMPO, não ATE, então aplica a regra ε e devolve <code>None</code>.</li>
+<li><code>comparar("PONTOVIRGULA")</code>: encontra TEMPO e lança o erro.</li>
+</ul>
+<p><b>Mensagem:</b> "Erro sintático na linha 2: esperava PONTOVIRGULA, obtive TEMPO". O erro nasce em
+<code>passo()</code>, não em <code>limite()</code>, porque para <code>limite()</code> a ausência de ATE é válida (o limite é
+opcional).</p>
+<p><b>Por que é sintático:</b> todos os lexemas formam tokens válidos (<code>60s</code> casa com TEMPO), então o léxico não
+tem o que reclamar. O problema é a <b>ordem</b> dos tokens: a gramática não permite TEMPO logo depois do ID sem o ATE.</p>`,
       rubrica: [
-        { criterio: 'Cada terminal é consumido por comparar(), que avança com proximoToken() ou lança erro sintático.', pontos: 0.75 },
-        { criterio: 'lista() recursiva que escolhe pela olhada no tokenCorrente (PASSO → regra recursiva; senão ε).', pontos: 1 },
-        { criterio: 'passo() e limite() espelham as regras de produção, com o limite opcional decidido pelo token ATE.', pontos: 0.75 },
-        { criterio: 'AST correta com NoInterno/NoFolha, valor e linha nas folhas e None nos opcionais vazios.', pontos: 1 },
-        { criterio: 'Indica o erro "esperava PONTOVIRGULA, obtive TEMPO" na linha 2, lançado em passo() depois de limite() devolver ε.', pontos: 0.5 }
+        { criterio: 'Segue as chamadas: PASSO e ID consumidos, limite() vê TEMPO e devolve None (ε).', pontos: 1.25 },
+        { criterio: 'Dá a mensagem "esperava PONTOVIRGULA, obtive TEMPO" na linha 2, lançada pelo comparar em passo().', pontos: 1.25 },
+        { criterio: 'Explica que é sintático porque 60s é um token TEMPO válido e o erro está na ordem dos tokens.', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>Começo do laço do interpretador, no pipeline de 5 estágios (IF, ID, EX, MEM, WB) com adiantamento:</p>
+      enunciado: `<p>Começo do laço do interpretador:</p>
 <pre><code>1  lw   t0, 0(a0)      # lê a próxima instrução da rotina
-2  srli t1, t0, 24     # separa o código da operação (byte mais alto)
-3  lw   t2, 4(a1)      # lê o tempo limite do dispositivo (outra tabela)
+2  srli t1, t0, 24     # separa o código da operação
+3  lw   t2, 4(a1)      # lê o tempo limite do dispositivo
 4  add  t3, t2, s0     # prazo = agora + limite
 5  addi a0, a0, 4      # avança para a próxima instrução da rotina</code></pre>
-<ol>
-<li>Quais são as dependências verdadeiras (RAW)? Diga o par de instruções e o registrador.</li>
-<li>Onde aparecem bolhas? Quantos ciclos as 5 instruções levam, do primeiro IF ao último WB?</li>
-<li>Reordene, sem mudar o resultado, para tirar as bolhas. Quantos ciclos agora? Que instrução não pode subir para
-antes da 1, e por quê?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> RAW de 1 → 2 em <code>t0</code> e de 3 → 4 em <code>t2</code>. As duas são do tipo
-<b>load-use</b>: o valor só existe no fim do MEM do <code>lw</code>.</p>
-<p><b>2.</b> Sem bolhas, 5 instruções levariam k + (N − 1) = 5 + 4 = 9 ciclos. Mesmo com adiantamento, cada uso logo
-depois de um load custa <b>1 bolha</b>: uma entre a 1 e a 2 e outra entre a 3 e a 4. Total: 9 + 2 =
-<b>11 ciclos</b>.</p>
-<p><b>3.</b> Uma ordem sem bolhas: <b>1, 3, 2, 4, 5</b>.</p>
+<p>Um colega disse que, como o pipeline tem adiantamento, esse trecho roda <b>sem nenhuma bolha</b>. Você concorda?
+Justifique contando os ciclos das 5 instruções, do primeiro IF ao último WB, e, se houver bolhas, mostre uma ordem que
+as elimine sem mudar o resultado.</p>`,
+      esperado: `<p><b>Discordo.</b> Há duas dependências <b>load-use</b>: 1 → 2 em <code>t0</code> e 3 → 4 em <code>t2</code>.
+O valor de um <code>lw</code> só existe no fim do MEM; a instrução seguinte precisa dele no EX. O adiantamento não volta
+no tempo, então cada uso logo depois de um load custa <b>1 bolha</b>, mesmo com adiantamento.</p>
+<p><b>Ciclos:</b> sem bolhas, 5 + (5 − 1) = 9 ciclos. Com as 2 bolhas: <b>11 ciclos</b>.</p>
+<p><b>Reordenação:</b> 1, 3, 2, 4, 5.</p>
 <pre><code>1  lw   t0, 0(a0)
 3  lw   t2, 4(a1)      # independente: separa a 1 da 2
-2  srli t1, t0, 24     # t0 chega por adiantamento a tempo
+2  srli t1, t0, 24
 4  add  t3, t2, s0     # a 2 separa a 3 da 4
 5  addi a0, a0, 4</code></pre>
-<p>Agora há sempre uma instrução entre o load e o uso: <b>9 ciclos</b>. A instrução 5 não pode subir para antes da
-1: a 1 <b>lê</b> <code>a0</code> e a 5 <b>escreve</b> <code>a0</code> (antidependência WAR); trocadas, a 1 leria o
-endereço da instrução seguinte. (Pôr a 5 entre a 1 e a 2 também resolve a primeira bolha, mas a 3 e a 4 continuam
-precisando de alguém no meio.)</p>`,
+<p>Sempre há uma instrução entre o load e o uso, e o adiantamento entrega o valor a tempo: <b>9 ciclos</b>. A 5 não pode
+subir para antes da 1, porque a 1 lê <code>a0</code> e a 5 escreve <code>a0</code>: a 1 leria o endereço errado.</p>`,
       rubrica: [
-        { criterio: 'Aponta as RAW 1→2 (t0) e 3→4 (t2), ambas load-use.', pontos: 0.75 },
+        { criterio: 'Discorda e aponta as dependências load-use 1→2 (t0) e 3→4 (t2), que custam 1 bolha mesmo com adiantamento.', pontos: 1.25 },
         { criterio: 'Calcula 9 ciclos ideais (5 + 4) mais 2 bolhas = 11 ciclos.', pontos: 1 },
-        { criterio: 'Reordena sem mudar o resultado (ex.: 1, 3, 2, 4, 5) e chega a 9 ciclos.', pontos: 0.75 },
-        { criterio: 'Justifica que a 5 não pode subir acima da 1 por causa da WAR em a0.', pontos: 0.5 }
+        { criterio: 'Reordena sem mudar o resultado (ex.: 1, 3, 2, 4, 5) e chega a 9 ciclos, sem pôr a 5 antes da 1.', pontos: 1.25 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Escreva a função assíncrona da IDE que, ao clique do botão "Enviar ao módulo", pede a porta serial ao
-usuário, abre a 115200 baud, envia o bytecode (um <code>Uint8Array</code>) e espera a linha de resposta, devolvendo
-<code>true</code> se ela for <code>OK</code>. Explique: (1) o que a página precisa conferir antes e o que
-<code>requestPort()</code> faz; (2) por que a resposta precisa ser acumulada até o <code>\\n</code>; (3) por que
-o <code>await</code> não congela a interface.</p>`,
-      esperado: `<pre><code>async function enviarRotina(bytecode) {
-  const porta = await navigator.serial.requestPort();   // abre o seletor de portas
-  await porta.open({ baudRate: 115200 });                // igual ao Serial.begin(115200)
-
-  const escritor = porta.writable.getWriter();
-  await escritor.write(bytecode);
-  escritor.releaseLock();
-
+      enunciado: `<p>Depois de enviar o bytecode, a IDE lê a resposta assim:</p>
+<pre><code>async function lerResposta(porta) {
   const decodificador = new TextDecoderStream();
-  const fimDoPipe = porta.readable.pipeTo(decodificador.writable);
+  porta.readable.pipeTo(decodificador.writable);
   const leitor = decodificador.readable.getReader();
-  let buffer = '';
-  try {
-    while (true) {
-      const { value, done } = await leitor.read();       // Promise: resolve quando chega algo
-      if (done) return false;
-      buffer += value;
-      const i = buffer.indexOf('\\n');
-      if (i >= 0) return buffer.slice(0, i).trim() === 'OK';   // trim tira o \\r do println
-    }
-  } finally {
-    await leitor.cancel();
-    await fimDoPipe.catch(() => {});
-    await porta.close();
-  }
-}
-
-document.querySelector('#enviar').addEventListener('click', () => {
-  if (!('serial' in navigator)) { mostrar('Use Chrome ou Edge no desktop'); return; }
-  enviarRotina(bytecode)
-    .then(ok => mostrar(ok ? 'Rotina gravada' : 'O módulo recusou a rotina'))
-    .catch(erro => mostrar('Falha na serial: ' + erro.message));
-});</code></pre>
-<p><b>1.</b> A Web Serial API só existe em alguns navegadores (os baseados no Chromium, como Chrome e Edge). A página confere
-<code>'serial' in navigator</code> e, se não existir, pede para usar Chrome ou Edge. <code>requestPort()</code> abre o
-<b>seletor de portas</b> do navegador: o usuário escolhe a porta do Arduino, por isso a chamada fica no clique do botão.
-Depois de escolhida, a porta é aberta com o <b>mesmo baudRate</b> do <code>Serial.begin</code> do firmware.</p>
-<p><b>2.</b> A serial entrega bytes em pedaços que não respeitam as mensagens: <code>read()</code> pode devolver
-<code>"O"</code> e, na volta seguinte, <code>"K\\r\\n"</code>. Por isso a página junta os pedaços no buffer e só interpreta
-quando chega o delimitador <code>\\n</code>.</p>
-<p><b>3.</b> Cada <code>await</code> espera uma Promise. Enquanto ela não resolve, só a função assíncrona fica suspensa; a
-página continua tratando cliques e desenhando a tela. Quando os dados chegam, a Promise resolve e a função continua da linha
-seguinte. Erros (usuário fechou o seletor sem escolher, porta ocupada) rejeitam a Promise e caem no <code>.catch</code>.</p>`,
+  const { value } = await leitor.read();
+  return value === 'OK';
+}</code></pre>
+<p>O módulo grava a rotina, mas a IDE às vezes mostra "O módulo recusou a rotina". Explique a causa e mostre como
+corrigir a leitura, dizendo também por que o <code>await</code> não congela a página enquanto espera a resposta.</p>`,
+      esperado: `<p><b>Causa:</b> <code>read()</code> devolve um <b>pedaço</b> do que chegou, não uma linha inteira. Pode vir
+<code>"O"</code> numa leitura e <code>"K\\r\\n"</code> na seguinte. Além disso, o <code>println</code> manda
+<code>"OK\\r\\n"</code>: mesmo quando tudo chega junto, <code>value</code> não é igual a <code>'OK'</code>.</p>
+<p><b>Correção:</b> acumular num buffer até chegar o <code>\\n</code> e comparar sem o fim de linha.</p>
+<pre><code>let buffer = '';
+while (true) {
+  const { value, done } = await leitor.read();
+  if (done) return false;
+  buffer += value;
+  const i = buffer.indexOf('\\n');
+  if (i >= 0) return buffer.slice(0, i).trim() === 'OK';   // trim tira o \\r
+}</code></pre>
+<p><b>Por que não congela:</b> <code>read()</code> devolve uma Promise. O <code>await</code> suspende só a função
+assíncrona até a Promise resolver; enquanto isso, a página continua tratando cliques e desenhando a tela. Quando chega
+um pedaço, a função continua da linha seguinte.</p>`,
       rubrica: [
-        { criterio: 'Confere o suporte (\'serial\' in navigator → Chrome/Edge), chama requestPort() no clique (seletor de portas) e abre com o mesmo baudRate do Serial.begin.', pontos: 0.75 },
-        { criterio: 'Envia os bytes com getWriter()/write() e libera o writer.', pontos: 0.5 },
-        { criterio: 'Lê com laço await reader.read() acumulando em buffer até "\\n", reconhecendo que a resposta pode chegar em pedaços.', pontos: 1 },
-        { criterio: 'Explica que o await suspende só a função assíncrona (Promise) sem travar a página, e trata erro com try/catch ou .catch.', pontos: 0.75 }
+        { criterio: 'Explica que read() devolve pedaços e que o println manda \\r\\n, então value pode não ser igual a "OK".', pontos: 1.25 },
+        { criterio: 'Corrige com laço de read() acumulando em buffer até "\\n" e comparando sem o fim de linha (trim).', pontos: 1 },
+        { criterio: 'Explica que o await suspende só a função assíncrona (Promise), sem travar a página.', pontos: 0.75 }
       ]
     }
   ]
-}
-);
-
-// ---------------------------------------------------------------------------
-// disc-04 a disc-06: módulo de rotinas do TAPI
-// ---------------------------------------------------------------------------
-window.DATA.discursivas.push(
+},
 {
   id: 'disc-04',
   titulo: 'TAPI: rotina que compila mas não deveria rodar',
@@ -526,148 +334,83 @@ rotina. O programa abaixo passa pelas análises léxica e sintática <b>sem erro
 10  }</code></pre>
 <p>Regras semânticas da DSL: <b>R1</b> toda peça usada num passo precisa ter sido declarada como dispositivo;
 <b>R2</b> cada canal tem no máximo um dispositivo; <b>R3</b> uma peça não pode ser pedida duas vezes na mesma rotina;
-<b>R4</b> o tempo do cuidador tem de ser maior que o maior <code>ate</code> da rotina (senão o cuidador seria chamado
-antes do reforço).</p>
-<p>No módulo, os 4 dispositivos de peça ficam na mesma placa, dentro do móvel, a menos de 30 cm do Arduino Uno. O
-LED, o buzzer e o botão de cada um passam por um expansor de I/O de 8 pinos. O módulo tem um único alto-falante.</p>`,
+<b>R4</b> o tempo do cuidador tem de ser maior que o maior <code>ate</code> da rotina.</p>
+<p>No módulo, os 4 dispositivos de peça ficam na mesma placa, a menos de 30 cm do Arduino Uno. O LED, o buzzer e o
+botão de cada um passam por um <b>expansor de I/O</b> (4 expansores no total). A única serial do Uno (a do cabo USB) já
+recebe as rotinas da IDE. O módulo tem um único alto-falante.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Liste todos os erros semânticos do programa, com a linha e a regra violada.</li>
-<li>Mostre a tabela de símbolos (linhas do tipo <code>NoTabela</code>: valor, tipo do token, categoria, canal, usada)
-ao fim da análise.</li>
-<li>Escreva o método visitante <code>visitarPasso(no)</code>, que recebe o <code>NoInterno("passo", peca=NoFolha(...),
-limite=NoFolha(...) ou None)</code>, aplica R1 e R3, marca a peça como usada e guarda o que for preciso para checar
-R4 depois. Os erros devem ser acumulados (não pare no primeiro).</li>
-<li>Por que o analisador sintático não consegue pegar esses erros?</li>
-</ol>`,
-      esperado: `<p><b>1. Erros.</b></p>
+      enunciado: `<p>Um colega diz que, se o programa passou pelo analisador sintático, ele está correto e pode ser enviado
+ao módulo. Você concorda? Justifique apontando os erros do programa (linha e regra violada) e explicando por que o
+analisador sintático não consegue detectá-los e que estrutura a análise semântica usa para isso.</p>`,
+      esperado: `<p><b>Discordo.</b> O programa tem quatro erros semânticos:</p>
 <ul>
-<li><b>Linha 3</b> (R2, unicidade): o canal 2 já é de <code>calca</code> (linha 2).</li>
-<li><b>Linha 7</b> (R1, declaração prévia): <code>blusa</code> não foi declarada.</li>
+<li><b>Linha 3</b> (R2): o canal 2 já é de <code>calca</code> (linha 2).</li>
+<li><b>Linha 7</b> (R1): <code>blusa</code> não foi declarada.</li>
 <li><b>Linha 8</b> (R3): <code>calca</code> já foi pedida na linha 6.</li>
-<li><b>Linha 9</b> (R4): cuidador em 45 s, mas o maior limite é 60 s (45 ≤ 60).</li>
+<li><b>Linha 9</b> (R4): o cuidador está em 45 s, mas o maior <code>ate</code> é 60 s (45 ≤ 60).</li>
 </ul>
-<p>Aviso (não é erro pelas regras dadas): <code>camisa</code> foi declarada e nunca usada.</p>
-<p><b>2. Tabela de símbolos.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>valor</th><th>tipo do token</th><th>categoria</th><th>canal</th><th>usada</th></tr>
-<tr><td>meia</td><td>ID</td><td>dispositivo</td><td>1</td><td>True</td></tr>
-<tr><td>calca</td><td>ID</td><td>dispositivo</td><td>2</td><td>True</td></tr>
-<tr><td>camisa</td><td>ID</td><td>dispositivo</td><td>2 (conflito, linha 3)</td><td>False</td></tr>
-<tr><td>vestir</td><td>ID</td><td>rotina</td><td>–</td><td>–</td></tr>
-</table></div>
-<p><code>blusa</code> não entra: ela nunca foi declarada. Ao lado da tabela, o analisador guarda o maior limite visto
-(60 s) e o conjunto de peças já pedidas na rotina.</p>
-<p><b>3. Método visitante.</b></p>
-<pre><code>def visitarPasso(self, no):
-    folha = no.get("peca")
-    simbolo = self.tabela.get(folha.valor)          # dicionário: valor -> NoTabela
-    if simbolo is None or simbolo.get("categoria") != "dispositivo":
-        self.erros.append(f'O dispositivo "{folha.valor}" na linha {folha.linha} '
-                          f'não foi declarado')                     # R1
-        return
-    if folha.valor in self.pecasDaRotina:
-        self.erros.append(f'A peça "{folha.valor}" na linha {folha.linha} '
-                          f'já foi pedida nesta rotina')            # R3
-    self.pecasDaRotina.add(folha.valor)
-    simbolo.d["usada"] = True
-    limite = no.get("limite")
-    if limite is not None:                                      # guarda para R4
-        segundos = int(limite.valor[:-1])                       # "60s" -> 60
-        self.maiorAte = max(self.maiorAte, segundos)</code></pre>
-<p>Depois de visitar todos os passos, <code>visitarCuidador</code> compara o tempo do cuidador com
-<code>self.maiorAte</code> (R4); R2 é checada ao inserir cada dispositivo na tabela.</p>
-<p><b>4.</b> O analisador sintático trata a linguagem como <b>livre de contexto</b>: confere a forma (a ordem dos
-tokens), aplicando cada regra sem olhar o que apareceu antes. "Declarar antes de usar", "não repetir" e "comparar o
-valor de dois tempos" dependem de lembrar um conjunto arbitrário de nomes e valores de outras partes do programa (é o
-mesmo tipo de exigência de ww, que não é LLC). Por isso a análise semântica percorre a AST com uma estrutura auxiliar,
-a tabela de símbolos, tratando os aspectos sensíveis ao contexto.</p>`,
+<p><b>Por que o sintático não pega:</b> ele trata a linguagem como livre de contexto e confere só a forma, a ordem dos
+tokens, aplicando cada regra sem lembrar o que apareceu antes. "Declarar antes de usar", "não repetir" e "comparar dois
+tempos" dependem de nomes e valores de outras partes do programa.</p>
+<p><b>Estrutura:</b> a análise semântica percorre a AST usando a <b>tabela de símbolos</b>: ao ler cada
+<code>dispositivo</code>, insere o nome e o canal (e acusa R2 se o canal já está ocupado); em cada passo, consulta a
+tabela (R1), confere as peças já pedidas (R3) e guarda o maior <code>ate</code> para comparar com o cuidador (R4).</p>`,
       rubrica: [
-        { criterio: 'Encontra os 4 erros com linha e regra: linha 3 (canal repetido), linha 7 (blusa não declarada), linha 8 (calca repetida), linha 9 (45 s ≤ 60 s).', pontos: 1.5 },
-        { criterio: 'Tabela de símbolos coerente (valor, tipo do token, categoria, canal, usada), com camisa usada = False e sem blusa.', pontos: 0.75 },
-        { criterio: 'Método visitante consulta a tabela para R1, guarda as peças já pedidas para R3, marca "usada", acumula o maior limite para R4 e acumula os erros em lista.', pontos: 1.25 },
-        { criterio: 'Explica que essas regras dependem de contexto (declaração prévia, unicidade, comparação de valores), fora do alcance da GLC/analisador sintático.', pontos: 0.5 }
+        { criterio: 'Encontra os 4 erros com linha e regra: 3 (R2), 7 (R1), 8 (R3), 9 (R4).', pontos: 1.5 },
+        { criterio: 'Explica que o analisador sintático confere só a forma (GLC) e não lembra declarações e valores anteriores.', pontos: 1 },
+        { criterio: 'Indica a tabela de símbolos consultada na análise semântica, ligando-a a pelo menos duas regras.', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>Duas tarefas do módulo usam dois recursos de uma unidade cada, protegidos por semáforos binários:
-<code>i2c</code> (o barramento dos expansores) e <code>som</code> (o alto-falante).</p>
-<pre><code>Tarefa ALERTA                    Tarefa CONFIRMA
-DOWN(som)                        DOWN(i2c)
-  toca_alerta()                    le_botoes()
-  DOWN(i2c)                        DOWN(som)
-    acende_forte(p)                  toca_confirmacao()
-  UP(i2c)                          UP(som)
-UP(som)                          UP(i2c)</code></pre>
-<ol>
-<li>Mostre uma intercalação que leva a deadlock e desenhe (em texto) o grafo de alocação nesse momento.</li>
-<li>Verifique, nesse caso, cada uma das quatro condições de Coffman.</li>
-<li>Proponha uma correção que <b>previne</b> o deadlock, diga qual condição ela quebra e qual é o preço.</li>
-<li>Um colega sugere trocar os DOWNs por DOWNs com prazo de 2 s. Isso é prevenção? Que risco fica?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> ALERTA faz DOWN(som) e pega o alto-falante; troca de contexto; CONFIRMA faz DOWN(i2c) e pega o
-barramento; CONFIRMA faz DOWN(som) e dorme; ALERTA faz DOWN(i2c) e dorme. Nenhuma das duas fará UP.</p>
-<pre><code>[som] ──alocado──▶ (ALERTA) ──pede──▶ [i2c]
-  ▲                                     │
-  └──pede── (CONFIRMA) ◀──alocado───────┘</code></pre>
-<p>Há um ciclo, e como cada recurso tem <b>uma unidade</b>, ciclo é deadlock (com várias unidades, ciclo não bastaria).</p>
-<p><b>2.</b> <b>Exclusão mútua:</b> o barramento e o alto-falante são de um por vez (semáforos binários).
-<b>Espera por recurso:</b> cada tarefa segura um recurso enquanto pede o outro. <b>Não preempção:</b> o sistema não
-tira o <code>i2c</code> de quem fez DOWN. <b>Espera circular:</b> ALERTA espera CONFIRMA, que espera ALERTA. As quatro
-valem ao mesmo tempo.</p>
-<p><b>3.</b> Duas saídas aceitas:</p>
-<ul>
-<li><b>Ordem global</b> de aquisição: todas as tarefas pegam sempre <code>i2c</code> antes de <code>som</code>.
-Quebra a <b>espera circular</b>. Preço: ALERTA passa a segurar o barramento durante o som, e a leitura dos botões
-espera mais.</li>
-<li><b>Não segurar dois</b>: ALERTA toca, faz UP(som) e só então faz DOWN(i2c) (e CONFIRMA lê os botões e libera o
-i2c antes de tocar). Quebra a <b>espera por recurso</b>. Preço: o som e a luz forte deixam de ser simultâneos
-garantidos (pode haver um pequeno intervalo entre eles).</li>
-</ul>
-<p><b>4.</b> Não é prevenção: é <b>detectar e corrigir</b> (a tarefa desiste, devolve o que tem e tenta de novo). O
-deadlock ainda pode se formar; o prazo só o desfaz. Risco: as duas tarefas desistirem e tentarem de novo em sincronia
-(livelock) e, principalmente, o alerta atrasar justamente quando a pessoa precisa dele.</p>`,
+      enunciado: `<p>Duas tarefas do módulo usam o barramento dos expansores (<code>i2c</code>) e o alto-falante
+(<code>som</code>), cada um protegido por um semáforo binário:</p>
+<pre><code>Tarefa ALERTA                Tarefa CONFIRMA
+DOWN(som)                    DOWN(i2c)
+  DOWN(i2c)                    DOWN(som)
+    alerta(p)                    confirma(p)
+  UP(i2c)                      UP(som)
+UP(som)                      UP(i2c)</code></pre>
+<p>Às vezes as duas tarefas param para sempre. Um colega propôs trocar cada DOWN por um DOWN com prazo de 2 s, que desiste
+e libera o que tem. Você concorda que isso <b>previne</b> o travamento? Justifique mostrando a intercalação que trava e
+proponha uma correção que impeça o travamento, dizendo qual condição de Coffman ela quebra.</p>`,
+      esperado: `<p><b>Intercalação que trava:</b> ALERTA faz DOWN(som) e pega o alto-falante; troca de contexto; CONFIRMA faz
+DOWN(i2c) e pega o barramento; CONFIRMA faz DOWN(som) e dorme; ALERTA faz DOWN(i2c) e dorme. Cada uma segura um recurso
+e espera o da outra: <b>deadlock</b>, com espera circular.</p>
+<p><b>Discordo de que seja prevenção.</b> Com o prazo, o deadlock ainda se forma; depois de 2 s uma tarefa desiste e o
+desfaz. Isso é <b>detectar e recuperar</b>. Fica o risco de o alerta atrasar justamente quando a pessoa precisa dele, e
+de as duas desistirem e tentarem de novo ao mesmo tempo, repetidamente (livelock).</p>
+<p><b>Correção que previne:</b> <b>ordem global de aquisição</b>. As duas tarefas pegam sempre <code>i2c</code> antes de
+<code>som</code> (CONFIRMA já faz isso; ALERTA passa a fazer DOWN(i2c) e depois DOWN(som)). Quebra a <b>espera
+circular</b>: quem pegou o <code>i2c</code> sempre consegue o <code>som</code> depois. Também é aceito não segurar os dois
+ao mesmo tempo (usar um, liberar, pegar o outro), que quebra a <b>posse e espera</b>.</p>`,
       rubrica: [
-        { criterio: 'Mostra uma intercalação que trava e o grafo de alocação com ciclo, observando que com 1 unidade por recurso ciclo = deadlock.', pontos: 1 },
-        { criterio: 'Verifica as 4 condições de Coffman no caso: exclusão mútua, espera por recurso, não preempção e espera circular.', pontos: 1 },
-        { criterio: 'Propõe prevenção que quebra uma condição (ordem global de aquisição ou não segurar dois recursos) e cita o preço.', pontos: 0.75 },
-        { criterio: 'Classifica o DOWN com prazo como detecção/recuperação, não prevenção, e aponta o risco (alerta atrasado ou livelock).', pontos: 0.25 }
+        { criterio: 'Mostra a intercalação em que cada tarefa segura um recurso e espera o outro (deadlock).', pontos: 1.25 },
+        { criterio: 'Classifica o DOWN com prazo como recuperação, não prevenção, citando um risco (alerta atrasado ou livelock).', pontos: 1 },
+        { criterio: 'Propõe ordem global de aquisição (quebra a espera circular) ou não segurar dois recursos (quebra a posse e espera), nomeando a condição.', pontos: 1.25 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A equipe compara UART, I2C e SPI para ligar os 4 expansores de I/O ao Arduino Uno. A serial do Uno (a
-do cabo USB) já é usada para receber as rotinas da IDE.</p>
-<ol>
-<li>Para cada interface, diga quantos fios de sinal ela usa e se é síncrona ou assíncrona, explicando a diferença.</li>
-<li>Quantos pinos do Uno os 4 expansores ocupariam em cada interface?</li>
-<li>Escolha uma interface e justifique com os dados do cenário.</li>
-<li>Um colega propõe UART "porque é a mesma comunicação que a IDE já usa". Você concorda ou discorda? Justifique.</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>interface</th><th>fios de sinal</th><th>tipo</th><th>uso típico</th></tr>
-<tr><td>UART</td><td>2: Tx e Rx (cruzados), mais o GND</td><td><b>assíncrona</b>: não há fio de clock; os dois lados combinam a taxa (baud)</td><td>ligar duas placas, ou placa e computador</td></tr>
-<tr><td>I2C</td><td>2: SDA (dados) e SCL (clock)</td><td><b>síncrona</b>: o clock vai num fio, gerado pelo mestre</td><td>vários sensores e expansores lentos no mesmo par de fios, cada um com seu endereço</td></tr>
-<tr><td>SPI</td><td>4: SCK (clock), MOSI, MISO e CS (seleção)</td><td><b>síncrona</b></td><td>periféricos rápidos (display, cartão SD, o rádio nRF24L01)</td></tr>
-</table></div>
-<p><b>2.</b> <b>UART:</b> liga só dois lados (ponto a ponto), então 2 pinos por expansor = <b>8 pinos</b>. <b>I2C:</b>
-<b>2 pinos</b> para todos, pois os 4 dividem SDA e SCL e são escolhidos pelo endereço. <b>SPI:</b> SCK, MOSI e MISO são
-divididos, mas cada expansor precisa do seu CS: 3 + 4 = <b>7 pinos</b>.</p>
-<p><b>3.</b> <b>I2C</b>: usa 2 pinos para os 4 expansores, cada um responde pelo seu endereço, botões e LEDs pedem pouca
-velocidade e a distância é curta (mesma placa, menos de 30 cm). SPI só valeria a pena se fosse preciso muita velocidade, e
-custaria 7 pinos.</p>
-<p><b>4.</b> <b>Discordo.</b> A UART é ponto a ponto: cada expansor precisaria de um par Tx/Rx próprio (8 pinos). E a serial
-do Uno já está ocupada com a IDE: ligar os expansores nela misturaria os bytes das rotinas com os dos expansores. Ser "a mesma
-comunicação" não a torna adequada para um barramento com vários dispositivos.</p>`,
+      enunciado: `<p>Para ligar os 4 expansores de I/O ao Uno, um colega propôs <b>UART</b>, "porque é a mesma comunicação que
+a IDE já usa". Você concorda? Justifique comparando quantos pinos do Uno os 4 expansores ocupariam em UART, I2C e SPI, e
+indique a interface que você usaria.</p>`,
+      esperado: `<p><b>Discordo.</b> A UART é ponto a ponto: cada expansor precisaria de um par Tx/Rx próprio, e a única serial
+do Uno já está ocupada pela IDE; ligar os expansores nela misturaria os bytes das rotinas com os dos expansores.</p>
+<ul>
+<li><b>UART:</b> 2 pinos por expansor = <b>8 pinos</b>.</li>
+<li><b>I2C:</b> SDA e SCL divididos pelos 4, cada um com seu endereço = <b>2 pinos</b>.</li>
+<li><b>SPI:</b> SCK, MOSI e MISO divididos, mais um CS por expansor = 3 + 4 = <b>7 pinos</b>.</li>
+</ul>
+<p><b>Escolha: I2C.</b> Usa 2 pinos para os 4 expansores, cada um responde pelo seu endereço (os endereços precisam ser
+diferentes), botões e LEDs pedem pouca velocidade e a distância é curta (mesma placa, menos de 30 cm). SPI só valeria se
+fosse preciso muita velocidade, e gastaria 7 pinos.</p>`,
       rubrica: [
-        { criterio: 'Dá os fios de sinal (UART 2, I2C 2, SPI 4) e classifica UART como assíncrona e I2C/SPI como síncronas (clock num fio).', pontos: 0.75 },
-        { criterio: 'Conta os pinos: UART 8, I2C 2, SPI 3 + 4 CS = 7.', pontos: 0.75 },
-        { criterio: 'Escolhe I2C (ou outra opção com argumento coerente) usando pinos, endereço, velocidade e distância do cenário.', pontos: 0.75 },
-        { criterio: 'Discorda da UART: ponto a ponto e serial já ocupada pela IDE.', pontos: 0.75 }
+        { criterio: 'Discorda da UART: ponto a ponto e serial do Uno já ocupada pela IDE.', pontos: 0.75 },
+        { criterio: 'Conta os pinos: UART 8, I2C 2, SPI 3 + 4 CS = 7.', pontos: 1.25 },
+        { criterio: 'Escolhe I2C (ou outra com argumento coerente) usando pinos, endereço, velocidade ou distância do cenário.', pontos: 1 }
       ]
     }
   ]
@@ -675,7 +418,7 @@ comunicação" não a torna adequada para um barramento com vários dispositivos
 {
   id: 'disc-05',
   titulo: 'TAPI: tempo calculado, tarefas que dividem o processador e o aviso como evento na serial',
-  temas: ['AST', 'notação polonesa reversa', 'código de 3 endereços', 'escalonamento circular', 'tempo real', 'comando, resposta e evento'],
+  temas: ['AST e precedência', 'código de 3 endereços', 'escalonamento circular', 'troca de contexto', 'comando, resposta e evento'],
   contexto: `<p>A terapeuta pediu para ajustar o reforço ao ritmo de cada paciente. A DSL do TAPI passou a aceitar
 variáveis numéricas e uma expressão no tempo do reforço:</p>
 <pre><code>num base = 40;      // tempo médio do paciente por peça, em s
@@ -685,20 +428,18 @@ reforco (base + 10) * fator - atraso / 2;</code></pre>
 <p>Antes de gerar o bytecode, o compilador produz código intermediário de 3 endereços com temporários
 <code>_TEMP1</code>, <code>_TEMP2</code>…, como na aula de geração de código.</p>
 <p>No módulo, três tarefas chegam juntas (instante 0, nesta ordem) e disputam um núcleo: <b>Interpretador</b> (5 ms
-de processador), <b>Rádio</b> (3 ms) e <b>Log</b> (4 ms). Uma ponte ESP32 liga o módulo ao Wi-Fi e publica mensagens
-num broker MQTT, que o app do cuidador assina.</p>`,
+de processador), <b>Rádio</b> (3 ms) e <b>Log</b> (4 ms). O módulo conversa com uma ponte ESP32 (que leva as mensagens ao
+app do cuidador) por um cabo serial, com um protocolo de texto: uma mensagem por linha, terminada em <code>\\n</code>.
+Toda resposta começa com <code>OK</code> ou <code>ERR</code>; mensagens que o módulo manda sem ter sido perguntado
+(eventos) começam com <code>EVT</code>.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Desenhe a AST (árvore binária) da expressão <code>(base + 10) * fator - atraso / 2</code>.</li>
-<li>Escreva o percurso em pós-ordem (notação polonesa reversa).</li>
-<li>Gere o código de 3 endereços, com <code>_TEMP</code>, na ordem do percurso, terminando com a atribuição a
-<code>reforco</code>.</li>
-<li>Avalie a notação polonesa reversa com uma pilha (mostre a pilha depois de cada símbolo) e dê o tempo do reforço.</li>
-<li>Os parênteses de <code>(base + 10)</code> aparecem na AST? Por quê?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
+      enunciado: `<p>Um colega calculou o reforço da esquerda para a direita, operação por operação, e disse que ele vai dar
+<b>40 s</b>. Você concorda? Justifique mostrando a AST da expressão <code>(base + 10) * fator - atraso / 2</code> e o código
+de 3 endereços que o compilador gera a partir dela, e dê o tempo correto do reforço.</p>`,
+      esperado: `<p><b>Discordo.</b> Da esquerda para a direita daria ((40 + 10) × 2 − 20) / 2 = 40, mas a divisão tem precedência
+sobre a subtração. A AST mostra a ordem certa:</p>
 <pre><code>              −
            /     \\
           *       /
@@ -706,99 +447,64 @@ num broker MQTT, que o app do cuidador assina.</p>`,
         +  fator atraso 2
        / \\
     base  10</code></pre>
-<p><b>2.</b> <code>base 10 + fator * atraso 2 / −</code></p>
-<p><b>3.</b></p>
-<pre><code>_TEMP1 = base + 10
-_TEMP2 = _TEMP1 * fator
-_TEMP3 = atraso / 2          # em Python, int(atraso / 2), como no slide
-_TEMP4 = _TEMP2 - _TEMP3
+<p>O <code>/</code> é filho do <code>−</code>, então <code>atraso / 2</code> é calculado antes da subtração. Os
+parênteses não viram nó: o agrupamento fica na forma da árvore (o <code>+</code> está abaixo do <code>*</code>).</p>
+<p><b>Código de 3 endereços</b> (percorrendo a árvore em pós-ordem):</p>
+<pre><code>_TEMP1 = base + 10        # 50
+_TEMP2 = _TEMP1 * fator   # 100
+_TEMP3 = atraso / 2       # 10
+_TEMP4 = _TEMP2 - _TEMP3  # 90
 reforco = _TEMP4</code></pre>
-<p><b>4.</b> Pilha (topo à direita), com base = 40, fator = 2, atraso = 20:</p>
-<div class="tabela-rolavel"><table>
-<tr><th>símbolo</th><th>base</th><th>10</th><th>+</th><th>fator</th><th>*</th><th>atraso</th><th>2</th><th>/</th><th>−</th></tr>
-<tr><td>pilha</td><td>40</td><td>40 10</td><td>50</td><td>50 2</td><td>100</td><td>100 20</td><td>100 20 2</td><td>100 10</td><td>90</td></tr>
-</table></div>
-<p>Reforço = <b>90 s</b>.</p>
-<p><b>5.</b> Não. A precedência e o agrupamento ficam codificados na <b>forma</b> da árvore: o <code>+</code> está mais
-fundo que o <code>*</code>, então é calculado antes. A árvore sintática concreta teria os nós de parênteses; a AST os
-dispensa.</p>`,
+<p><b>Reforço = 90 s.</b></p>`,
       rubrica: [
-        { criterio: 'AST correta: raiz −; filho esquerdo * (com + de base e 10, e fator); filho direito / (atraso, 2); sem nós de parênteses.', pontos: 1 },
-        { criterio: 'Pós-ordem/NPR: base 10 + fator * atraso 2 / −.', pontos: 0.5 },
-        { criterio: 'Código de 3 endereços com 4 temporários na ordem do percurso e atribuição final a reforco.', pontos: 1.25 },
-        { criterio: 'Avaliação com pilha passo a passo chegando a 90.', pontos: 0.5 },
-        { criterio: 'Explica que precedência e parênteses ficam codificados na forma da árvore.', pontos: 0.25 }
+        { criterio: 'AST correta: raiz −; à esquerda * (com + de base e 10, e fator); à direita / (atraso, 2).', pontos: 1.25 },
+        { criterio: 'Código de 3 endereços com um operador por instrução, na ordem da árvore, e atribuição final a reforco.', pontos: 1.25 },
+        { criterio: 'Discorda e chega a 90 s, explicando que a divisão é feita antes da subtração.', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
       enunciado: `<p>As três tarefas do cenário (Interpretador 5 ms, Rádio 3 ms, Log 4 ms, todas chegando em 0 nessa ordem)
-são escalonadas de forma <b>circular</b>. Conte uma troca de contexto cada vez que o processador passa de uma tarefa
-para outra.</p>
-<ol>
-<li>Desenhe a linha do tempo com fatia de 2 ms e com fatia de 4 ms.</li>
-<li>Em cada caso, dê o instante de término de cada tarefa, a espera média e o número de trocas de contexto.</li>
-<li>E com fatia de 5 ms ou mais? Com que política o circular fica igual? Comente o que se ganha e o que se perde ao
-diminuir a fatia.</li>
-<li>A equipe quer pôr a tarefa de aviso ao cuidador nessa mesma fila circular. Que política os slides recomendam
-para uma tarefa com prazo, e por quê?</li>
-</ol>`,
-      esperado: `<p><b>1 e 2.</b> Como todas chegam em 0, espera = término − duração.</p>
+são escalonadas de forma <b>circular</b>, e a equipe precisa escolher a fatia de tempo entre <b>2 ms</b> e <b>4 ms</b>.
+Escolha uma, justificando com a espera média e o número de trocas de contexto de cada opção (conte uma troca cada vez que
+o processador passa de uma tarefa para outra).</p>`,
+      esperado: `<p>Como todas chegam em 0, espera = término − duração.</p>
 <div class="tabela-rolavel"><table>
 <tr><th>fatia</th><th>linha do tempo (ms)</th><th>término</th><th>espera</th><th>média</th><th>trocas</th></tr>
-<tr><td>2 ms</td><td>I 0–2 · R 2–4 · L 4–6 · I 6–8 · R 8–9 · L 9–11 · I 11–12</td><td>R 9 · L 11 · I 12</td><td>I 7 · R 6 · L 7</td><td><b>6,67 ms</b></td><td><b>6</b></td></tr>
-<tr><td>4 ms</td><td>I 0–4 · R 4–7 · L 7–11 · I 11–12</td><td>R 7 · L 11 · I 12</td><td>I 7 · R 4 · L 7</td><td><b>6 ms</b></td><td><b>3</b></td></tr>
+<tr><td>2 ms</td><td>I 0–2 · R 2–4 · L 4–6 · I 6–8 · R 8–9 · L 9–11 · I 11–12</td><td>I 12 · R 9 · L 11</td><td>I 7 · R 6 · L 7</td><td><b>6,67 ms</b></td><td><b>6</b></td></tr>
+<tr><td>4 ms</td><td>I 0–4 · R 4–7 · L 7–11 · I 11–12</td><td>I 12 · R 7 · L 11</td><td>I 7 · R 4 · L 7</td><td><b>6 ms</b></td><td><b>3</b></td></tr>
 </table></div>
-<p><b>3.</b> Com fatia ≥ 5 ms nenhuma tarefa é interrompida: vira <b>FIFO</b> (I 0–5, R 5–8, L 8–12; esperas 0, 5 e 8;
-média 4,33 ms; 2 trocas). Fatia menor dá a todas uma vez no processador mais cedo (melhor tempo de resposta), mas cada
-fatia termina numa troca de contexto, que custa; fatia pequena demais vira só troca, e grande demais vira FIFO.</p>
-<p><b>4.</b> O aviso tem prazo: é tarefa de <b>tempo real</b>. Os slides recomendam <b>prioridade estática alta,
-preemptiva e sem fatia de tempo</b> (como o SCHED_FIFO do Linux, que reduz o pior caso): quando o aviso fica pronto,
-ele toma o processador na hora, em vez de esperar a vez na fila circular atrás do log.</p>`,
+<p><b>Escolha esperada: 4 ms.</b> A espera média é menor (6 contra 6,67 ms) e há metade das trocas de contexto (3 contra
+6); cada troca gasta processador sem fazer trabalho útil. Também é aceito escolher <b>2 ms</b> se a justificativa for o
+tempo de resposta: com 2 ms, o Rádio começa em 2 ms e o Log em 4 ms (com 4 ms, só em 4 e 7 ms), à custa do dobro de
+trocas.</p>`,
       rubrica: [
-        { criterio: 'Linha do tempo correta com fatia 2 (I R L I R L I) e términos R 9, L 11, I 12.', pontos: 1 },
-        { criterio: 'Linha do tempo correta com fatia 4 (I R L I) e términos R 7, L 11, I 12.', pontos: 0.75 },
-        { criterio: 'Espera média 6,67 ms (fatia 2) e 6 ms (fatia 4), com 6 e 3 trocas de contexto.', pontos: 0.75 },
-        { criterio: 'Reconhece que com fatia ≥ 5 ms vira FIFO e discute custo das trocas × tempo de resposta.', pontos: 0.5 },
-        { criterio: 'Para o aviso, recomenda prioridade estática alta e preempção (tempo real), não a fila circular.', pontos: 0.5 }
+        { criterio: 'Linha do tempo correta com fatia 2 (I R L I R L I) e com fatia 4 (I R L I).', pontos: 1.25 },
+        { criterio: 'Espera média 6,67 ms (fatia 2) e 6 ms (fatia 4).', pontos: 1 },
+        { criterio: 'Conta 6 e 3 trocas de contexto.', pontos: 0.5 },
+        { criterio: 'Escolha coerente com os números: 4 ms (menos espera e menos trocas) ou 2 ms (tempo de resposta), citando o custo da troca.', pontos: 0.75 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O módulo (o Arduino) e a ponte ESP32 conversam por um cabo serial a 115200 baud, com um protocolo de texto:
-uma mensagem por linha terminada em <code>\\n</code>, letras maiúsculas e argumentos separados por espaço. Toda resposta começa
-com <code>OK</code> ou <code>ERR</code>; mensagens que o módulo manda sem ter sido perguntado começam com <code>READY</code> ou
-<code>EVT</code>.</p>
-<ol>
-<li>Escreva a mensagem e diga se é <b>comando</b>, <b>resposta</b> ou <b>evento</b>: (i) a ponte pergunta o estado da rotina;
-(ii) o módulo responde que está no passo 2, com alerta no nível 1; (iii) o módulo acabou de ligar; (iv) deu 120 s sem o botão no
-passo da calça; (v) a ponte manda <code>BATERIA</code>, que o firmware não conhece.</li>
-<li>Um colega propõe tirar os eventos: a ponte mandaria <code>STATUS</code> a cada 1 s e descobriria o aviso dos 120 s pela
-resposta. Numa rotina de 10 min, quantas linhas essa solução gera no cabo, e quanto o aviso pode atrasar? Você concorda ou
-discorda?</li>
-<li>O módulo manda o aviso com <code>Serial.println("EVT AVISO CALCA")</code>. Quantos bytes vão no cabo e quanto tempo isso
-leva?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>situação</th><th>mensagem</th><th>tipo</th></tr>
-<tr><td>(i) ponte pergunta o estado</td><td><code>STATUS</code></td><td>comando</td></tr>
-<tr><td>(ii) módulo responde</td><td><code>OK STATUS 2 1</code></td><td>resposta</td></tr>
-<tr><td>(iii) módulo ligou</td><td><code>READY TAPI</code></td><td>evento (ninguém perguntou)</td></tr>
-<tr><td>(iv) 120 s sem botão</td><td><code>EVT AVISO CALCA</code></td><td>evento</td></tr>
-<tr><td>(v) comando desconhecido</td><td><code>ERR COMANDO_DESCONHECIDO</code></td><td>resposta</td></tr>
-</table></div>
-<p><b>2.</b> 10 min = 600 s: 600 comandos <code>STATUS</code> + 600 respostas = <b>1200 linhas</b>, quase todas repetindo o
-mesmo estado, e o aviso pode chegar com até <b>1 s</b> de atraso (a ponte só descobre na pergunta seguinte). Com evento, o
-módulo manda <b>uma linha</b> no instante em que o aviso acontece, e nada quando nada muda. <b>Discordo:</b> o aviso é a
-mensagem mais importante do sistema; o evento existe justamente para o módulo avisar sem esperar ser perguntado.</p>
-<p><b>3.</b> "EVT AVISO CALCA" tem 15 caracteres, e o <code>println</code> acrescenta <code>\\r\\n</code>: <b>17 bytes</b>.
-Em 8N1 são 10 bits por byte, então a 115200 baud passam 11.520 bytes/s: 17 ÷ 11.520 ≈ <b>1,48 ms</b>. É desprezível perto dos
-120 s da escalada.</p>`,
+      enunciado: `<p>Hoje, quando a pessoa passa <b>120 s</b> sem apertar o botão, o módulo manda um evento à ponte. Um colega
+propôs tirar os eventos: a ponte mandaria o comando <code>STATUS</code> a <b>cada 1 s</b> e descobriria o aviso pela
+resposta. Você concorda? Justifique com o número de linhas que essa solução gera no cabo numa rotina de <b>10 min</b> e com
+o atraso que o aviso pode ter, e escreva a linha que o módulo mandaria no seu protocolo quando der 120 s no passo da
+calça.</p>`,
+      esperado: `<p><b>Discordo.</b></p>
+<ul>
+<li><b>Linhas:</b> 10 min = 600 s. São 600 comandos <code>STATUS</code> + 600 respostas = <b>1200 linhas</b>, quase todas
+repetindo o mesmo estado.</li>
+<li><b>Atraso:</b> a ponte só descobre o aviso na pergunta seguinte, então ele pode chegar até <b>1 s</b> depois.</li>
+<li><b>Com evento:</b> o módulo manda <b>uma linha</b> no instante em que o aviso acontece, e nada quando nada muda.</li>
+</ul>
+<p>O aviso é a mensagem mais importante do sistema, e o evento existe justamente para o módulo avisar sem esperar ser
+perguntado. <b>Linha:</b> <code>EVT AVISO CALCA</code> (começa com EVT porque ninguém perguntou).</p>`,
       rubrica: [
-        { criterio: 'Escreve e classifica as 5 mensagens: STATUS (comando), OK ... (resposta), READY (evento), EVT AVISO (evento), ERR COMANDO_DESCONHECIDO (resposta). 0,25 cada.', pontos: 1.25 },
-        { criterio: 'Conta 1200 linhas no polling e atraso de até 1 s, contra uma linha na hora com o evento, e discorda justificando.', pontos: 1 },
-        { criterio: 'Conta 17 bytes (com \\r\\n) e calcula ≈ 1,48 ms a 115200 baud.', pontos: 0.75 }
+        { criterio: 'Conta 1200 linhas (600 comandos + 600 respostas) em 10 min.', pontos: 1 },
+        { criterio: 'Aponta o atraso de até 1 s no polling, contra o envio na hora com o evento.', pontos: 1 },
+        { criterio: 'Discorda e escreve a linha de evento (ex.: EVT AVISO CALCA), justificando que é mensagem não perguntada.', pontos: 1 }
       ]
     }
   ]
@@ -806,18 +512,12 @@ Em 8N1 são 10 bits por byte, então a 115200 baud passam 11.520 bytes/s: 17 ÷ 
 {
   id: 'disc-06',
   titulo: 'TAPI: gerando o bytecode, a cache da flash e o TAPI como sistema ciberfísico',
-  temas: ['geração de código', 'rótulos e duas passadas', 'AMAT', 'XIP e SRAM', 'sistema embarcado × CPS', 'sensores × atuadores'],
-  contexto: `<p>O backend do compilador do TAPI gera o bytecode da ISA da rotina. Cada instrução tem 4 bytes (operação,
-dispositivo, tempo ou nível, endereço do desvio):</p>
-<div class="tabela-rolavel"><table>
-<tr><th>instrução</th><th>efeito</th></tr>
-<tr><td><code>SINAL d, n</code></td><td>acende o dispositivo d no nível n (1 = pisca; 2 = luz forte e som)</td></tr>
-<tr><td><code>ESPERA d, t, R</code></td><td>espera o botão de d por até t s; se apertou, segue para a próxima; se o tempo acabou, desvia para R. Com t = 0 espera sem limite (sem R).</td></tr>
-<tr><td><code>VAI R</code></td><td>desvio incondicional</td></tr>
-<tr><td><code>AVISA cuidador</code></td><td>manda o aviso ao cuidador</td></tr>
-<tr><td><code>APAGA d</code> / <code>FIM</code></td><td>apaga o dispositivo / termina a rotina</td></tr>
-</table></div>
-<p>Código de um passo (reforço aos 60 s, cuidador aos 120 s), como no slide da aula:</p>
+  temas: ['geração de código', 'rótulos e referência para frente', 'AMAT e pior caso', 'XIP e SRAM', 'sistema embarcado × CPS', 'sensores × atuadores'],
+  contexto: `<p>O backend do compilador do TAPI gera o bytecode da rotina. Cada instrução ocupa <b>4 bytes</b>. <code>SINAL d, n</code>
+acende o dispositivo d no nível n (1 = pisca; 2 = luz forte e som); <code>ESPERA d, t, R</code> espera o botão de d por até
+t s e, se o tempo acabar, desvia para o rótulo R (com t = 0 espera sem limite); <code>VAI R</code> é desvio incondicional;
+<code>AVISA cuidador</code> manda o aviso; <code>APAGA d</code> apaga o dispositivo. Código de um passo (reforço aos 60 s,
+cuidador aos 120 s):</p>
 <pre><code>        SINAL meia, 1          ; pisca
         ESPERA meia, 60, R1    ; botão em 60 s?
         VAI OK1
@@ -827,324 +527,204 @@ R1:     SINAL meia, 2          ; luz forte e som
 C1:     AVISA cuidador
         ESPERA meia, 0         ; 0 = sem limite
 OK1:    APAGA meia</code></pre>
-<p>O módulo agora é um RP2040 (Cortex-M0+ a 125 MHz). O firmware roda direto da flash externa por uma cache XIP de
-16 KB, e as rotinas novas são gravadas nessa mesma flash. O app do cuidador conversa com o módulo por BLE.</p>`,
+<p>O módulo agora é um <b>RP2040</b> (Cortex-M0+ a <b>125 MHz</b>, ciclo de 8 ns). O firmware roda direto da flash externa
+por uma <b>cache XIP</b> de 16 KB, e as rotinas novas são gravadas nessa mesma flash. Cada dispositivo de peça tem um botão
+e uma luz com som; o app do cuidador conversa com o módulo por BLE.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Escreva o método visitante <code>visitarPasso(no)</code> do gerador de código que emite as instruções de um
-passo, com rótulos únicos por passo. Considere que <code>self.reforco</code> e <code>self.cuidador</code> já guardam
-60 e 120.</li>
-<li>A rotina de higiene tem 3 passos (escova, enxagua, seca) e termina com FIM. Quantas instruções e quantos bytes?
-Quantas rotinas dessas cabem em 1 KiB?</li>
-<li>Os rótulos viram endereços em bytes, a partir de 0. Dê os endereços de R2, C2 e OK2. Por que o gerador precisa de
-duas passadas (ou de remendos) para escrever <code>VAI OK1</code>?</li>
-<li>Que verificação objetiva o compilador (ou o próprio módulo, antes de rodar) pode fazer no bytecode para garantir
-que nenhuma pessoa fica esperando sem o cuidador ter sido avisado?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<pre><code>def visitarPasso(self, no):
-    self.k += 1                                   # número do passo: rótulos únicos
-    p = no.get("peca").valor
-    R, C, OK = f"R{self.k}", f"C{self.k}", f"OK{self.k}"
-    self.emite("SINAL", p, 1)
-    self.emite("ESPERA", p, self.reforco, R)      # 60 s
-    self.emite("VAI", OK)
-    self.rotulo(R)
-    self.emite("SINAL", p, 2)
-    self.emite("ESPERA", p, self.cuidador - self.reforco, C)   # mais 60 s
-    self.emite("VAI", OK)
-    self.rotulo(C)
-    self.emite("AVISA", "cuidador")
-    self.emite("ESPERA", p, 0)
-    self.rotulo(OK)
-    self.emite("APAGA", p)</code></pre>
-<p>A segunda espera é de 120 − 60 = 60 s, porque o tempo do cuidador conta desde o início do passo.</p>
-<p><b>2.</b> 9 instruções por passo: 9 × 3 + 1 (FIM) = <b>28 instruções</b> × 4 = <b>112 bytes</b>. 1024 / 112 = 9,14 →
-<b>9 rotinas</b>.</p>
-<p><b>3.</b> O passo k ocupa os índices 9(k − 1) a 9(k − 1) + 8; R fica em +3, C em +6 e OK em +8. Para k = 2 (base 9):
-R2 = índice 12 → <b>48</b>; C2 = índice 15 → <b>60</b>; OK2 = índice 17 → <b>68</b>. (O FIM fica no índice 27, byte 108.)
-<code>VAI OK1</code> é uma <b>referência para frente</b>: quando é emitida, o endereço de OK1 ainda não é conhecido. Na
-primeira passada o gerador só conta as instruções e monta a tabela de rótulos (rótulo → endereço); na segunda emite o
-bytecode já com os endereços. A alternativa é emitir com um "buraco" e anotar numa lista para remendar quando o rótulo
-aparecer (<i>backpatching</i>).</p>
-<p><b>4.</b> Percorrer o bytecode de cada passo e recusar a rotina se aparecer uma <code>ESPERA d, 0</code> (sem limite)
-sem um <code>AVISA cuidador</code> antes dela no mesmo passo. Também dá para conferir que todo endereço de desvio cai
-dentro do programa e no início de uma instrução (múltiplo de 4). Como o bytecode é <b>dado</b>, o módulo pode repetir
-essa checagem antes de rodar qualquer rotina recebida.</p>`,
+      enunciado: `<p>Um colega propõe que o gerador escreva o bytecode do passo acima numa <b>passada só</b>, de cima para baixo,
+porque "cada instrução só depende do que já foi lido". Você concorda? Justifique dando o endereço em bytes de
+<code>R1</code>, <code>C1</code> e <code>OK1</code> (a primeira instrução fica no byte 0) e explique como o gerador deve
+resolver os desvios.</p>`,
+      esperado: `<p><b>Endereços:</b> as instruções ficam nos índices 0 a 8, e o endereço é índice × 4. R1 é a 4ª instrução (índice
+3) → <b>byte 12</b>; C1 é o índice 6 → <b>byte 24</b>; OK1 é o índice 8 → <b>byte 32</b>.</p>
+<p><b>Discordo.</b> <code>ESPERA meia, 60, R1</code> está no byte 4 e precisa do endereço 12; <code>VAI OK1</code> está no
+byte 8 e precisa do endereço 32. São <b>referências para frente</b>: quando o gerador emite essas instruções, ainda não
+passou pelos rótulos e não sabe os endereços. Numa passada só, de cima para baixo, ele não consegue preenchê-los.</p>
+<p><b>Solução:</b> <b>duas passadas</b>. Na primeira o gerador só conta as instruções e monta a <b>tabela de rótulos</b>
+(R1 → 12, C1 → 24, OK1 → 32); na segunda emite o bytecode com os endereços. Também é aceito o <b>remendo</b>
+(<i>backpatching</i>): emitir o desvio com o endereço vazio, anotar a posição numa lista e preencher quando o rótulo
+aparecer.</p>`,
       rubrica: [
-        { criterio: 'visitarPasso emite as 9 instruções na ordem certa, com rótulos únicos por passo e segunda espera de 120 − 60 = 60 s.', pontos: 1.25 },
-        { criterio: '3 passos → 28 instruções, 112 bytes e 9 rotinas em 1 KiB.', pontos: 0.75 },
-        { criterio: 'Endereços R2 = 48, C2 = 60 e OK2 = 68 (índices 12, 15 e 17 × 4).', pontos: 0.75 },
-        { criterio: 'Explica a referência para frente e as duas passadas (tabela de rótulos) ou o remendo.', pontos: 0.5 },
-        { criterio: 'Propõe verificação objetiva: nenhuma ESPERA sem limite antes de um AVISA no passo.', pontos: 0.25 }
+        { criterio: 'Calcula R1 = 12, C1 = 24 e OK1 = 32 (índice × 4 bytes).', pontos: 1.25 },
+        { criterio: 'Discorda, identificando que ESPERA ... R1 e VAI OK1 apontam para rótulos que ainda não apareceram (referência para frente).', pontos: 1.25 },
+        { criterio: 'Propõe duas passadas com tabela de rótulos ou o remendo (backpatching).', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>Na busca de instruções pela cache XIP do RP2040: acerto em 1 ciclo; uma falta custa 40 ciclos a mais.</p>
-<ol>
-<li>Com a cache fria, a taxa de falta é 6%. Qual o AMAT da busca de instruções?</li>
-<li>Aquecida, com o laço do interpretador inteiro na cache, a taxa cai para 0,5%. Qual o novo AMAT? Que localidade
-explica a queda?</li>
-<li>Uma instrução do bytecode exige, em média, 120 buscas de instrução de máquina. Quanto tempo vai só em buscas, a
-125 MHz, com a cache fria e aquecida? E no pior caso, se toda busca falhar?</li>
-<li>Enquanto uma rotina nova é gravada na flash, a cache não consegue buscar nada nela. Onde deve morar a rotina de
-interrupção do botão, e por quê?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> AMAT = tempo de acerto + taxa de falta × penalidade = 1 + 0,06 × 40 = <b>3,4 ciclos</b>.</p>
-<p><b>2.</b> AMAT = 1 + 0,005 × 40 = <b>1,2 ciclo</b>. <b>Localidade temporal</b>: o laço do interpretador repete as
-mesmas instruções o tempo todo (e a espacial ajuda: cada linha trazida da flash contém as instruções vizinhas).</p>
-<p><b>3.</b> Ciclo = 1 / 125 MHz = 8 ns. Fria: 120 × 3,4 = 408 ciclos = <b>3,26 µs</b>. Aquecida: 120 × 1,2 = 144 ciclos =
-<b>1,15 µs</b>. Pior caso: 120 × (1 + 40) = 4920 ciclos = <b>39,36 µs</b>.</p>
-<p><b>4.</b> Na <b>SRAM</b> (no SDK do RP2040, com <code>__not_in_flash_func</code>). Lá o tempo de resposta é previsível
-(nunca espera a flash) e a rotina roda mesmo com a flash ocupada pela gravação. O AMAT é uma média; num dispositivo de
-apoio à pessoa, o que importa é o <b>pior caso</b>, e colocar a interrupção na SRAM limita esse pior caso.</p>`,
+      enunciado: `<p>Na cache XIP, um acerto custa <b>1 ciclo</b> e uma falta custa <b>40 ciclos a mais</b>. A rotina de interrupção
+do botão faz <b>100 buscas</b> de instrução. Com a cache aquecida, a taxa de falta é <b>0,5%</b>. Gravar uma rotina nova na
+flash leva cerca de <b>50 ms</b>, e nesse tempo a cache não consegue buscar nada na flash. Um colega diz que, como o AMAT
+fica perto de 1 ciclo, a rotina de interrupção do botão pode continuar na flash. Você concorda? Justifique calculando o
+tempo médio e o tempo do pior caso das 100 buscas e considerando o que acontece durante a gravação.</p>`,
+      esperado: `<p><b>Tempo médio:</b> AMAT = acerto + taxa de falta × penalidade = 1 + 0,005 × 40 = <b>1,2 ciclo</b>. 100 buscas
+× 1,2 = 120 ciclos × 8 ns = <b>0,96 µs</b>.</p>
+<p><b>Pior caso</b> (todas as buscas falham, por exemplo depois de outro código ter ocupado a cache): 100 × (1 + 40) =
+4100 ciclos × 8 ns = <b>32,8 µs</b>, cerca de 34 vezes a média.</p>
+<p><b>Durante a gravação</b> a flash fica indisponível: se o botão for apertado nesse momento, a rotina de interrupção não
+consegue nem começar e espera até <b>50 ms</b>.</p>
+<p><b>Conclusão: discordo.</b> O AMAT é uma média; o aperto do botão precisa de resposta garantida no pior caso. A rotina de
+interrupção deve ficar na <b>SRAM</b> (no SDK do RP2040, com <code>__not_in_flash_func</code>), onde o tempo não depende da
+cache e ela roda mesmo com a flash ocupada pela gravação.</p>`,
       rubrica: [
-        { criterio: 'AMAT = 1 + 0,06 × 40 = 3,4 ciclos e 1 + 0,005 × 40 = 1,2 ciclo, somando o tempo de acerto.', pontos: 1 },
-        { criterio: 'Atribui a queda à localidade temporal do laço (e à espacial das linhas).', pontos: 0.5 },
-        { criterio: 'Calcula 3,26 µs (fria), 1,15 µs (aquecida) e 39,36 µs no pior caso, com ciclo de 8 ns.', pontos: 0.75 },
-        { criterio: 'Põe a ISR na SRAM porque a flash fica indisponível na gravação e porque o pior caso importa mais que a média.', pontos: 0.75 }
+        { criterio: 'AMAT = 1 + 0,005 × 40 = 1,2 ciclo e 100 buscas ≈ 0,96 µs, usando ciclo de 8 ns.', pontos: 1 },
+        { criterio: 'Pior caso: 100 × 41 = 4100 ciclos = 32,8 µs.', pontos: 0.75 },
+        { criterio: 'Aponta que durante a gravação a interrupção na flash fica bloqueada (até 50 ms).', pontos: 0.75 },
+        { criterio: 'Discorda e põe a rotina na SRAM, justificando que o que importa é o pior caso e não a média.', pontos: 1 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Na apresentação do TAPI, um avaliador diz: "isso é só um sistema embarcado: um microcontrolador que acende
-luzes".</p>
-<ol>
-<li>Diferencie sistema embarcado de sistema ciberfísico (CPS). Você concorda com o avaliador? Justifique com o TAPI.</li>
-<li>Classifique como sensor ou atuador: o botão de cada dispositivo de peça, a luz, o som, e um sensor de força resistivo (FSR)
-que a equipe quer pôr sob a peça para saber se ela foi tirada do lugar.</li>
-<li>Para cada particularidade de um CPS (o tempo de resposta importa; os itens ficam distribuídos e expostos; a rede sofre
-interferência do ambiente), dê um exemplo no TAPI e uma medida.</li>
-<li>Escolha um par de requisitos contraditórios (alto desempenho × baixa energia, ou alta conectividade × segurança e
-privacidade), mostre onde ele aparece no TAPI e que decisão você tomaria.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Um <b>sistema embarcado</b> é um sistema computacional (CPU, memória, interfaces) ligado a um sistema
-físico por <b>sensores</b> (do físico para a entrada) e <b>atuadores</b> (da saída para o físico). Um <b>CPS</b> junta vários
-módulos desses, cada um com seus sensores e atuadores, ligados por uma rede, e depende da integração contínua entre a parte
-computacional e a parte física (CPS = sistema embarcado + ambiente físico). <b>Discordo</b> do avaliador: o módulo RP2040
-sozinho é um sistema embarcado, mas o TAPI tem os dispositivos espalhados nas peças, o app do cuidador por rádio, e o seu
-funcionamento depende do mundo físico: a pessoa pega a peça, aperta o botão, e só então a rotina avança.</p>
-<p><b>2.</b> Botão: <b>sensor</b>. Luz: <b>atuador</b>. Som (buzzer): <b>atuador</b>. FSR: <b>sensor</b> (lê a pressão da peça
-e vira um sinal de entrada).</p>
-<p><b>3.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>particularidade</th><th>no TAPI</th><th>medida</th></tr>
-<tr><td>tempo importa</td><td>a escalada precisa acontecer aos 60 s e aos 120 s, e um aperto curto do botão não pode ser perdido</td><td>firmware não bloqueante (tarefas curtas no laço, sem <code>delay()</code>) e conferir o tempo com o relógio da placa</td></tr>
-<tr><td>distribuído e exposto</td><td>dispositivos espalhados pelo quarto; alguém pode mandar ao módulo uma rotina ou um comando de cancelar que não veio da terapeuta</td><td>aceitar comandos só de quem foi autorizado e verificar a rotina antes de rodar</td></tr>
-<tr><td>interferência</td><td>o rádio de 2,4 GHz divide o ar com o Wi-Fi da casa e o micro-ondas</td><td>confirmar as mensagens importantes (o aviso) e repetir se a confirmação não vier; a rotina continua no módulo mesmo se o app cair</td></tr>
-</table></div>
-<p><b>4.</b> Exemplo: <b>alta conectividade × segurança e privacidade</b>. Mandar tudo ao app (horários, demoras, cada aperto)
-ajuda o cuidador, mas expõe dado de saúde da pessoa. Decisão: enviar só o necessário (passo atual e aviso), sem nome. Outro
-exemplo: <b>alto desempenho × baixa energia</b> nos dispositivos de peça a bateria: o rádio ligado o tempo todo responde mais
-rápido e gasta a bateria; decisão: rádio ligado só para eventos.</p>`,
+      enunciado: `<p>A equipe quer pôr um <b>sensor de força resistivo (FSR)</b> sob cada peça, para saber se ela foi tirada do
+lugar. Na apresentação, um avaliador diz: "isso é só um sistema embarcado: um microcontrolador que acende luzes". Você
+concorda? Justifique diferenciando sistema embarcado de sistema ciberfísico (CPS), classificando o botão, a luz com som e o
+FSR como sensor ou atuador, e apontando uma particularidade de CPS que o TAPI precisa tratar.</p>`,
+      esperado: `<p><b>Definições:</b> um <b>sistema embarcado</b> é um sistema computacional (CPU, memória, interfaces) ligado a um
+sistema físico por <b>sensores</b> (do físico para a entrada) e <b>atuadores</b> (da saída para o físico). Um <b>CPS</b> junta
+vários módulos desses, ligados por uma rede, e depende da integração contínua entre a parte computacional e a física.</p>
+<p><b>Discordo.</b> O módulo RP2040 sozinho é um sistema embarcado, mas o TAPI tem dispositivos espalhados nas peças, o app do
+cuidador por rádio, e só avança quando a pessoa pega a peça e aperta o botão: a parte física faz parte do funcionamento.</p>
+<p><b>Classificação:</b> botão = <b>sensor</b>; luz e som = <b>atuadores</b>; FSR = <b>sensor</b> (transforma a pressão da
+peça num sinal de entrada).</p>
+<p><b>Particularidade</b> (uma basta): o <b>tempo importa</b> (a escalada aos 60 s e 120 s não pode atrasar e um aperto curto
+não pode ser perdido: firmware sem <code>delay()</code>); os itens ficam <b>distribuídos e expostos</b> (aceitar rotinas e
+comandos só de quem é autorizado); a rede sofre <b>interferência</b> (o BLE em 2,4 GHz divide o ar com o Wi-Fi: confirmar o
+aviso ao cuidador e repetir se não houver confirmação).</p>`,
       rubrica: [
-        { criterio: 'Diferencia sistema embarcado (computador + sensores e atuadores) de CPS (vários módulos em rede + integração com o físico) e discorda do avaliador com elementos do TAPI.', pontos: 0.75 },
-        { criterio: 'Botão e FSR = sensores; luz e som = atuadores, justificando pelo sentido (do físico para a entrada × da saída para o físico).', pontos: 0.75 },
-        { criterio: 'Aplica as três particularidades (tempo, distribuído e exposto, interferência) com exemplo e medida coerentes (0,5 cada).', pontos: 1.5 },
-        { criterio: 'Mostra um par de requisitos contraditórios no TAPI e toma uma decisão justificada.', pontos: 0.5 }
+        { criterio: 'Diferencia sistema embarcado (computador + sensores e atuadores) de CPS (vários módulos em rede integrados ao físico) e discorda com elementos do TAPI.', pontos: 1.25 },
+        { criterio: 'Botão e FSR = sensores; luz e som = atuadores.', pontos: 1 },
+        { criterio: 'Aponta uma particularidade de CPS (tempo, distribuído e exposto, ou interferência) com exemplo no TAPI.', pontos: 0.75 }
       ]
     }
   ]
-}
-);
-
-// ---------------------------------------------------------------------------
-// disc-07 a disc-12: outros domínios (saúde, transporte, agro, indústria, casa, educação)
-// ---------------------------------------------------------------------------
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-07',
   titulo: 'Saúde: a bomba de infusão que recusa a prescrição errada',
-  temas: ['erro léxico × sintático × semântico', 'tabela de símbolos', 'polling × interrupção × DMA', 'monitor serial com Web Serial', 'linhas em pedaços'],
-  contexto: `<p>Num hospital, a enfermagem programa as bombas de infusão a partir de um terminal, numa pequena linguagem de
-comandos. O terminal compila cada linha e só envia à bomba o que passar por todas as análises. (Os limites de vazão abaixo
+  temas: ['erro léxico × sintático × semântico', 'tabela de símbolos', 'E/S programada × interrupção × DMA', 'Web Serial', 'linhas em pedaços e buffer'],
+  contexto: `<p>Num hospital, a enfermagem programa as bombas de infusão a partir de uma página web, numa pequena linguagem de
+comandos. A página compila cada linha e só envia à bomba o que passar por todas as análises. (Os limites de vazão abaixo
 são <b>valores fictícios do exercício</b>, não referência clínica.)</p>
 <pre><code>infunde soro_fisiologico 500 mL em 4 h;</code></pre>
 <p>Tokens: INFUNDE, EM, ML (<code>mL</code>), H (<code>h</code>), MIN (<code>min</code>), PV (<code>;</code>),
 <b>NUM</b> = <code>[0-9]+</code> (só inteiros) e <b>ID</b> = <code>[a-z][a-z0-9_]*</code>. As palavras <code>infunde</code>,
-<code>em</code>, <code>h</code> e <code>min</code> são reservadas (reconhecidas como ID e trocadas pela tabela de palavras
-reservadas). Qualquer outro caractere (fora espaço) é inválido.</p>
-<p>Gramática: <code>cmd → INFUNDE ID NUM ML EM NUM unid PV</code> e <code>unid → H | MIN</code>.</p>
-<p>Cadastro da farmácia (carregado na tabela de símbolos antes da compilação), com a vazão máxima de cada droga:
-<code>soro_fisiologico</code> 500 mL/h, <code>dipirona</code> 200 mL/h, <code>heparina</code> 25 mL/h.</p>
-<p>Dentro da bomba, um microcontrolador a 48 MHz move o motor da seringa, vigia um <b>sensor de bolha de ar</b> (um pino
-digital que muda quando passa ar pela linha), lê um <b>sensor de pressão</b> (oclusão) por um ADC externo de 12 bits ligado por
-<b>SPI</b> e, de hora em hora, manda à central de enfermagem um log de 4 KiB por UART a 115200 bps (8N1).</p>`,
+<code>em</code>, <code>h</code> e <code>min</code> são reservadas. Qualquer outro caractere (fora espaço) é inválido.
+Gramática: <code>cmd → INFUNDE ID NUM ML EM NUM unid PV</code> e <code>unid → H | MIN</code>. Cadastro da farmácia, carregado
+na tabela de símbolos: <code>soro_fisiologico</code> até 500 mL/h, <code>dipirona</code> até 200 mL/h, <code>heparina</code>
+até 25 mL/h.</p>
+<p>Dentro da bomba, um microcontrolador move o motor da seringa, vigia um <b>sensor de bolha de ar</b> (um pino digital que
+muda quando passa ar pela linha) e, de hora em hora, manda à central de enfermagem um log por UART a <b>115200 bps (8N1)</b>.
+A bomba fala com a página pelo cabo USB (Web Serial) e responde com <code>Serial.println</code>: <code>OK ...</code>,
+<code>ERR ...</code> ou eventos como <code>EVT BOLHA</code>.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<p>Para cada linha abaixo (compiladas uma de cada vez), diga se ela é aceita ou qual o <b>primeiro</b> erro: léxico,
-sintático ou semântico. Justifique dizendo que etapa do compilador detecta e por quê.</p>
-<pre><code>L1  infunde soro_fisiologico 500 mL em 4 h;
-L2  infunde heparina 50 mL em 1 h;
-L3  infunde dipirona 100 mL 30 min;
-L4  infunde dipirona 100 mL em 30 mim;
-L5  infunde soro# 250 mL em 2 h;
-L6  infunde amoxicilina 100 mL em 1 h;
-L7  infunde soro_fisiologico 2,5 mL em 1 h;</code></pre>
-<ol>
-<li>Classifique as sete linhas.</li>
-<li>Para as linhas que chegam à análise semântica, mostre a conta da vazão (volume ÷ tempo, em mL/h) e compare com o cadastro.</li>
-<li>Que regra semântica, além das do cadastro, o compilador deveria checar para a linha <code>infunde dipirona 100 mL em 0 min;</code>?</li>
-<li>A L4 tem um "erro de digitação". Por que ele não é um erro léxico?</li>
-</ol>`,
-      esperado: `<p><b>1 e 2.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>linha</th><th>resultado</th><th>justificativa</th></tr>
-<tr><td>L1</td><td>aceita</td><td>tokens e estrutura corretos; vazão 500 ÷ 4 = <b>125 mL/h</b> ≤ 500 mL/h.</td></tr>
-<tr><td>L2</td><td><b>semântico</b></td><td>léxico e sintaxe corretos, mas a vazão é 50 ÷ 1 = <b>50 mL/h</b> &gt; 25 mL/h da heparina. Só a análise semântica, que consulta a tabela de símbolos e calcula com os valores, percebe.</td></tr>
-<tr><td>L3</td><td><b>sintático</b></td><td>os tokens são válidos, mas depois de ML a gramática exige EM e vem NUM: "esperava EM, obtive NUM".</td></tr>
-<tr><td>L4</td><td><b>sintático</b></td><td><code>mim</code> casa com a expressão de ID (não é reservada), então vira ⟨ID, "mim"⟩. A regra <code>unid</code> esperava H ou MIN e recebeu ID.</td></tr>
-<tr><td>L5</td><td><b>léxico</b></td><td><code>#</code> não pertence a nenhum padrão de token: o analisador léxico para ali (ou lê <code>soro</code> como ID e falha no <code>#</code>).</td></tr>
-<tr><td>L6</td><td><b>semântico</b></td><td><code>amoxicilina</code> é um ID válido e a forma está certa, mas a droga não está na tabela de símbolos (não cadastrada).</td></tr>
-<tr><td>L7</td><td><b>léxico</b></td><td>NUM só aceita dígitos: lê <code>2</code> como NUM e encontra <code>,</code>, caractere inválido. (Se a vírgula fosse um token da linguagem, o erro viraria sintático.)</td></tr>
-</table></div>
-<p><b>3.</b> Tempo maior que zero: <code>100 mL em 0 min</code> é léxica e sintaticamente perfeito, mas a vazão seria 100 ÷ 0
-(indefinida). A semântica deve rejeitar tempo 0 antes de dividir. Também convém converter <code>min</code> para horas (÷ 60)
-antes de comparar com o cadastro, que está em mL/h.</p>
-<p><b>4.</b> O analisador léxico só reconhece <b>padrões</b>, não significado: <code>mim</code> é uma letra minúscula seguida de
-letras, exatamente o padrão de ID. Ele não sabe que ali deveria vir uma unidade; quem sabe a <b>posição</b> esperada é a
-gramática, então o erro aparece no analisador sintático. Erro léxico só existe quando nenhum padrão de token casa com o
-texto.</p>`,
+      enunciado: `<p>A enfermagem digitou as linhas <code>infunde heparina 100 mL em 2 h;</code>,
+<code>infunde dipirona 100 mL em 30 mim;</code> e <code>infunde soro_fisiologico 2,5 mL em 1 h;</code> e diz que as três
+"têm o mesmo tipo de erro: digitação". Você concorda? Classifique o primeiro erro de cada linha pela etapa do compilador que o
+detecta e justifique, mostrando a conta da vazão quando ela for necessária.</p>`,
+      esperado: `<p><b>Discordo:</b> cada linha para numa etapa diferente.</p>
+<p><b>Soro com <code>2,5</code>: erro léxico.</b> NUM só aceita dígitos: o analisador lê <code>2</code> como NUM e encontra a
+<code>,</code>, que não pertence a nenhum padrão de token.</p>
+<p><b>Dipirona com <code>mim</code>: erro sintático.</b> <code>mim</code> casa com a expressão de ID e não é reservada, então
+vira ⟨ID, "mim"⟩: para o léxico, está tudo certo. Quem sabe que naquela posição deveria vir uma unidade é a gramática: a
+regra <code>unid</code> esperava H ou MIN e recebeu ID.</p>
+<p><b>Heparina: erro semântico.</b> Os tokens e a ordem estão corretos. A vazão é 100 mL ÷ 2 h = <b>50 mL/h</b>, acima dos
+<b>25 mL/h</b> da heparina. Só a análise semântica, que consulta a tabela de símbolos e calcula com os valores, percebe.</p>`,
       rubrica: [
-        { criterio: 'Classifica as 7 linhas: L1 aceita; L2 semântico; L3 sintático; L4 sintático; L5 léxico; L6 semântico; L7 léxico (0,25 cada, exceto L1 que vale junto com a conta).', pontos: 1.5 },
-        { criterio: 'Calcula 125 mL/h (L1) e 50 mL/h acima de 25 mL/h (L2) comparando com o cadastro.', pontos: 0.5 },
-        { criterio: 'Justifica cada etapa: léxico = nenhum padrão casa; sintático = token fora da posição da gramática; semântico = depende da tabela de símbolos ou de valores.', pontos: 0.75 },
-        { criterio: 'Aponta a regra tempo maior que zero (divisão por zero) e a conversão de min para h.', pontos: 0.25 },
-        { criterio: 'Explica que "mim" casa com ID, por isso o erro é sintático e não léxico.', pontos: 0.5 }
+        { criterio: 'Classifica "2,5" como erro léxico, porque a vírgula não forma nenhum token.', pontos: 1 },
+        { criterio: 'Classifica "mim" como erro sintático, explicando que ele casa com ID e só a gramática sabe que ali vem H ou MIN.', pontos: 1.25 },
+        { criterio: 'Classifica a heparina como erro semântico, com a conta 100 ÷ 2 = 50 mL/h > 25 mL/h e a consulta à tabela de símbolos.', pontos: 1.25 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>O firmware atual faz tudo num laço: testa o pino do sensor de bolha a cada volta e manda o log byte a byte,
-esperando o registrador de transmissão da UART esvaziar antes de escrever o próximo (E/S programada).</p>
-<ol>
-<li>Quanto tempo o processador fica preso mandando o log de 4 KiB (4096 bytes) desse jeito? Que risco isso cria para a
-detecção de bolha?</li>
-<li>Compare o custo de processador do envio do log com E/S por <b>interrupção</b> (uma interrupção por byte, 4 µs cada) e com
-<b>DMA</b> (programar o DMA e tratar uma interrupção no fim, cerca de 10 µs ao todo). O tempo de transmissão na linha muda?</li>
-<li>Escolha a técnica para cada fonte (bolha de ar, log, sensor de pressão lido 1000 vezes por segundo) e justifique.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Cada byte leva 10 bits na linha (8N1): 4096 × 10 ÷ 115200 = <b>0,356 s</b>. Com E/S programada o processador
-fica esse tempo todo testando o registrador da UART. Como o teste do sensor de bolha está no mesmo laço, ele fica
-<b>até 356 ms sem ser lido</b>: uma bolha pode passar sem alarme. O pior caso da detecção passou a depender do log.</p>
-<p><b>2.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>técnica</th><th>processador gasto</th></tr>
-<tr><td>E/S programada</td><td>≈ 356 ms (o tempo todo da transmissão)</td></tr>
-<tr><td>interrupção por byte</td><td>4096 × 4 µs = <b>16,4 ms</b>, espalhados ao longo dos 356 ms</td></tr>
-<tr><td>DMA</td><td>≈ <b>10 µs</b> (programar + 1 interrupção no fim)</td></tr>
-</table></div>
-<p>A transmissão continua levando 0,356 s nos três casos: o limite é o baud rate. O que muda é quanto <b>processador</b> ela
-consome; com DMA o controlador copia os bytes da memória para a UART sozinho e o processador fica livre.</p>
-<p><b>3.</b></p>
-<ul>
-<li><b>Bolha de ar → interrupção</b> no pino: evento raro, imprevisível e urgente. A interrupção responde em microssegundos,
-qualquer que seja o resto do laço, e não gasta nada enquanto não há bolha. A rotina de interrupção deve ser curta (parar o
-motor, marcar o alarme) e deixar o resto para o laço.</li>
-<li><b>Log → DMA</b>: bloco grande e contínuo, caso clássico.</li>
-<li><b>Pressão a 1000 Hz →</b> um temporizador dispara a leitura e uma interrupção por amostra custa 1000 × 4 µs = 4 ms/s
-(<b>0,4%</b> do processador), aceitável; ou DMA juntando amostras em blocos pequenos (ex.: 10 amostras = 10 ms), trocando
-um pouco de latência por menos interrupções. Polling puro não serve, pelo mesmo motivo do item 1.</li>
-</ul>`,
+      enunciado: `<p>Hoje o firmware faz tudo num laço: testa o pino de bolha a cada volta e manda o log de <b>5760 bytes</b> por
+<b>E/S programada</b>, esperando a UART esvaziar antes de escrever cada byte. Um colega propõe enviar o log por
+<b>interrupção</b> (uma por byte, <b>4 µs</b> cada); outro propõe <b>DMA</b> (cerca de <b>10 µs</b> de processador no total).
+Escolha uma das propostas, justificando com quanto tempo de processador o envio do log consome hoje e em cada proposta e com o
+risco que o firmware atual cria para a detecção de bolha.</p>`,
+      esperado: `<p><b>Hoje:</b> 8N1 = 10 bits por byte. 5760 × 10 ÷ 115200 = <b>0,5 s</b>. Com E/S programada o processador fica
+esse tempo todo esperando a UART, e o teste do pino de bolha, que está no mesmo laço, fica <b>até 0,5 s sem ser feito</b>: uma
+bolha pode passar sem alarme.</p>
+<p><b>Interrupção:</b> 5760 × 4 µs ≈ <b>23 ms</b> de processador, espalhados nos 0,5 s; entre um byte e outro o laço volta a
+testar a bolha. <b>DMA:</b> ≈ <b>10 µs</b>; o controlador de DMA copia os bytes para a UART sozinho. Nos três casos a
+transmissão na linha continua levando 0,5 s: o limite é o baud rate; muda só o processador ocupado.</p>
+<p><b>Escolha:</b> o esperado é o <b>DMA</b>, por ser um bloco grande e contínuo e liberar o processador quase todo. A
+interrupção também é aceita se a justificativa mostrar que ela já elimina o risco da bolha (o laço volta a rodar entre os
+bytes) com custo de cerca de 4,6% do tempo do envio.</p>`,
       rubrica: [
-        { criterio: 'Calcula 4096 × 10 / 115200 ≈ 0,356 s de processador preso e aponta que a bolha fica sem leitura nesse intervalo.', pontos: 1 },
-        { criterio: 'Compara o custo de CPU: ≈ 356 ms (programada), 16,4 ms (interrupção), ≈ 10 µs (DMA).', pontos: 1 },
-        { criterio: 'Reconhece que o tempo na linha (baud rate) não muda; muda só o processador ocupado.', pontos: 0.5 },
-        { criterio: 'Associa bolha → interrupção, log → DMA e pressão → temporizador com interrupção ou DMA, com justificativa (raridade/urgência, bloco grande, periodicidade).', pontos: 1 }
+        { criterio: 'Calcula 5760 × 10 ÷ 115200 = 0,5 s de processador preso com E/S programada.', pontos: 1 },
+        { criterio: 'Aponta que a bolha fica sem ser testada durante o envio.', pontos: 0.75 },
+        { criterio: 'Compara ≈ 23 ms (interrupção) e ≈ 10 µs (DMA), notando que o tempo na linha não muda.', pontos: 1 },
+        { criterio: 'Escolhe uma proposta com justificativa coerente com as contas e com o risco da bolha.', pontos: 0.75 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O terminal de enfermagem é uma página web que fala com a bomba pelo cabo USB (Web Serial). A bomba responde
-<code>OK ...</code> ou <code>ERR ...</code> e manda eventos como <code>EVT BOLHA</code>, sempre com <code>Serial.println</code>.
-Laço de leitura da página:</p>
-<pre><code>async function readLoop() {
-  const decoder = new TextDecoder();
-  let buffer = '';
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split(/\\r?\\n/);
-    buffer = lines.pop();
-    for (const linha of lines) trataLinha(linha);
-  }
-  reader.releaseLock();
-}</code></pre>
-<ol>
-<li>Três leituras seguidas devolvem os pedaços <code>"OK INF"</code>, <code>"UNDE\\r\\nEVT BO"</code> e <code>"LHA\\r\\n"</code>.
-Mostre <code>lines</code> e <code>buffer</code> depois de cada leitura e quais linhas vão para <code>trataLinha</code>.</li>
-<li>Para que serve <code>buffer = lines.pop()</code>? Por que separar por <code>/\\r?\\n/</code>?</li>
-<li>Um colega quer trocar o laço por um <code>setInterval</code> que, a cada 1 s, pega o que chegou e trata como uma mensagem
-inteira. Você concorda ou discorda?</li>
-<li>O cabo USB da bomba é desconectado com a página aberta. O que a página deve fazer?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>leitura</th><th>buffer antes do split</th><th>lines (depois do pop)</th><th>buffer guardado</th><th>vai para trataLinha</th></tr>
-<tr><td>"OK INF"</td><td>"OK INF"</td><td>[ ]</td><td>"OK INF"</td><td>nada</td></tr>
-<tr><td>"UNDE\\r\\nEVT BO"</td><td>"OK INFUNDE\\r\\nEVT BO"</td><td>["OK INFUNDE"]</td><td>"EVT BO"</td><td>OK INFUNDE</td></tr>
-<tr><td>"LHA\\r\\n"</td><td>"EVT BOLHA\\r\\n"</td><td>["EVT BOLHA"]</td><td>"" (vazio)</td><td>EVT BOLHA</td></tr>
+      enunciado: `<p>A página lê a serial com o laço abaixo. Um colega quer trocá-lo por um <code>setInterval</code> que, a cada
+1 s, pega o que chegou e trata como uma mensagem inteira. Você concorda? Justifique mostrando o que o laço atual faz com três
+leituras seguidas que devolvem <code>"OK INF"</code>, <code>"UNDE\\r\\nEVT BO"</code> e <code>"LHA\\r\\n"</code>: o que vai
+para <code>trataLinha</code> e o que fica no <code>buffer</code> depois de cada uma.</p>
+<pre><code>while (true) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  buffer += decoder.decode(value, { stream: true });
+  const lines = buffer.split(/\\r?\\n/);
+  buffer = lines.pop();
+  for (const linha of lines) trataLinha(linha);
+}</code></pre>`,
+      esperado: `<div class="tabela-rolavel"><table>
+<tr><th>leitura</th><th>buffer antes do split</th><th>vai para trataLinha</th><th>buffer guardado</th></tr>
+<tr><td>"OK INF"</td><td>"OK INF"</td><td>nada</td><td>"OK INF"</td></tr>
+<tr><td>"UNDE\\r\\nEVT BO"</td><td>"OK INFUNDE\\r\\nEVT BO"</td><td>OK INFUNDE</td><td>"EVT BO"</td></tr>
+<tr><td>"LHA\\r\\n"</td><td>"EVT BOLHA\\r\\n"</td><td>EVT BOLHA</td><td>"" (vazio)</td></tr>
 </table></div>
-<p><b>2.</b> O último pedaço do <code>split</code> é o que veio depois do último fim de linha: uma linha <b>incompleta</b>
-(ou vazia). O <code>pop()</code> tira esse pedaço da lista e o guarda no buffer, para ser completado na próxima leitura. A
-separação usa <code>\\r?\\n</code> porque o <code>println</code> termina cada linha com <code>\\r\\n</code>; separando só por
-<code>\\n</code>, cada linha ficaria com um <code>\\r</code> no fim e <code>"OK INFUNDE\\r"</code> não seria igual a
-<code>"OK INFUNDE"</code>.</p>
-<p><b>3.</b> <b>Discordo.</b> A serial entrega bytes em pedaços que não respeitam as mensagens. A cada 1 s a página pegaria, por
-exemplo, <code>"UNDE\\r\\nEVT BO"</code>: metade de uma mensagem e o começo de outra. O <code>EVT BOLHA</code> chegaria partido
-e não seria reconhecido, justamente o alarme mais importante. Só o delimitador <code>\\n</code> diz onde a mensagem termina. Além
-disso, o evento esperaria até 1 s para ser tratado.</p>
-<p><b>4.</b> Tratar o evento <code>disconnect</code> de <code>navigator.serial</code>: mostrar o status "Dispositivo
-removido", encerrar a leitura e não mostrar a bomba como conectada ou como programada, pois a página não recebe mais respostas
-nem eventos de bolha dela. Para fechar a porta de propósito, o botão Desconectar faz <code>reader.cancel()</code>, espera o
-<code>readLoop</code> terminar e chama <code>port.close()</code>.</p>`,
+<p>O <code>pop()</code> tira o último pedaço do <code>split</code>, que é a linha ainda <b>incompleta</b>, e o guarda no buffer
+para ser completado na próxima leitura. Separar por <code>\\r?\\n</code> tira o <code>\\r\\n</code> que o
+<code>println</code> põe no fim de cada linha.</p>
+<p><b>Discordo do colega.</b> A serial entrega bytes em pedaços que não respeitam as mensagens. A cada 1 s a página poderia
+pegar <code>"UNDE\\r\\nEVT BO"</code>: o fim de uma mensagem e o começo de outra. O <code>EVT BOLHA</code> chegaria partido e
+não seria reconhecido, justamente o alarme mais importante, e ainda esperaria até 1 s. Só o fim de linha diz onde a mensagem
+termina.</p>`,
       rubrica: [
-        { criterio: 'Simula as três leituras: buffer "OK INF", depois linha OK INFUNDE com buffer "EVT BO", depois linha EVT BOLHA com buffer vazio.', pontos: 1 },
-        { criterio: 'Explica que o pop guarda a linha incompleta e que o split por \\r?\\n é por causa do \\r\\n do println.', pontos: 0.75 },
-        { criterio: 'Discorda do setInterval: os pedaços não respeitam as mensagens e só o \\n delimita a linha.', pontos: 0.75 },
-        { criterio: 'Trata o evento disconnect (status "Dispositivo removido") e não mostra a bomba como conectada.', pontos: 0.5 }
+        { criterio: 'Simula as três leituras: nada e buffer "OK INF"; depois OK INFUNDE e buffer "EVT BO"; depois EVT BOLHA e buffer vazio.', pontos: 1.5 },
+        { criterio: 'Explica que o pop guarda a linha incompleta no buffer.', pontos: 0.5 },
+        { criterio: 'Discorda do setInterval: os pedaços não respeitam as mensagens, o alarme pode chegar partido e só o fim de linha delimita a mensagem.', pontos: 1 }
       ]
     }
   ]
-});
-
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-08',
   titulo: 'Transporte: o ônibus que percebe o passageiro na porta fechada',
-  temas: ['AFN → AFD', 'construção de subconjuntos', 'minimização', 'paginação', 'TLB', 'gateway nRF24L01 e IDs de módulo'],
+  temas: ['AFN → AFD', 'construção de subconjuntos', 'TLB e tempo efetivo de acesso', 'page fault e thrashing', 'total acumulado × incremento no rádio', 'taxa da serial 8N1'],
   contexto: `<p>Uma empresa de ônibus urbano instalou um sistema de segurança nas portas, pensando principalmente em idosos e
 pessoas com mobilidade reduzida, que demoram mais para subir. Cada uma das 3 portas tem um sensor que gera eventos:
 <b>a</b> (porta abriu), <b>f</b> (porta fechou) e <b>p</b> (alguém cruzou o vão). O evento perigoso é alguém cruzar o vão
-<b>logo depois</b> de a porta fechar (a pessoa ficou presa ou forçou a porta).</p>
-<p>Cada porta tem um contador com Arduino Uno e um rádio <b>nRF24L01</b>, que manda os dados ao computador de bordo (Linux
-embarcado, páginas de 4 KiB, endereços virtuais de 32 bits). O computador de bordo registra as viagens e mostra um mapa
-para o motorista.</p>`,
-  itens: [
-    {
-      letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<p>Considere Σ = {a, f, p} e a linguagem L das sequências de eventos de uma viagem que contêm um <b>p imediatamente
-depois de um f</b>. Quando a sequência entra em L, o computador de bordo registra o incidente.</p>
-<ol>
-<li>Dê uma expressão regular para L.</li>
-<li>Desenhe (ou dê por tabela) um AFN com 3 estados para L.</li>
-<li>Converta o AFN em AFD pela construção de subconjuntos, mostrando só os estados alcançáveis e os estados finais.</li>
-<li>Minimize o AFD obtido. Quantos estados sobram e por quê?</li>
-<li>Simule o AFD mínimo em <code>apfpa</code> e em <code>fap</code>.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> <code>(a|f|p)* f p (a|f|p)*</code>, ou seja, Σ* fp Σ*.</p>
-<p><b>2.</b> AFN N = ({q0, q1, q2}, Σ, δ, q0, {q2}):</p>
+<b>logo depois</b> de a porta fechar: a sequência de eventos contém <b>fp</b>. O fornecedor entregou este AFN para detectar o
+incidente (q0 inicial, q2 final):</p>
 <div class="tabela-rolavel"><table>
 <tr><th>estado</th><th>a</th><th>f</th><th>p</th></tr>
 <tr><td>→ q0</td><td>{q0}</td><td>{q0, q1}</td><td>{q0}</td></tr>
 <tr><td>q1</td><td>∅</td><td>∅</td><td>{q2}</td></tr>
 <tr><td>* q2</td><td>{q2}</td><td>{q2}</td><td>{q2}</td></tr>
 </table></div>
-<p>q0 "chuta" que o f lido é o do incidente (vai também para q1); q1 exige o p logo a seguir; q2 aceita o resto.</p>
-<p><b>3.</b> Cada estado do AFD é um <b>conjunto</b> de estados do AFN; começa em {q0} e só se criam os alcançáveis:</p>
+<p>Cada porta tem um contador (Arduino Uno + rádio <b>nRF24L01</b>, ligado por SPI) que fala por rádio de 2,4 GHz com um
+Arduino <b>gateway</b>. O gateway passa os dados ao <b>computador de bordo</b> pela USB serial. O computador de bordo roda
+Linux embarcado com memória virtual paginada, registra as viagens e mostra um mapa para o motorista.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>Um colega quer gravar o AFN do fornecedor direto no Arduino do contador, dizendo que "o programa escolhe a
+transição certa quando lê f". Você concorda? Justifique, converta o AFN em AFD pela construção de subconjuntos (só os estados
+alcançáveis a partir de {q0}, indicando os finais) e simule o AFD na sequência <code>apfpa</code>.</p>`,
+      esperado: `<p><b>Discordo.</b> Ao ler um f, o programa não sabe se aquele f é o do incidente (o próximo evento pode ser p)
+ou não (o próximo pode ser a). Um programa que lê um evento por vez e não volta atrás precisa acompanhar <b>todas</b> as
+possibilidades ao mesmo tempo, isto é, o conjunto de estados do AFN. Isso é exatamente o AFD obtido pela construção de
+subconjuntos.</p>
 <div class="tabela-rolavel"><table>
 <tr><th>estado do AFD</th><th>a</th><th>f</th><th>p</th><th>final?</th></tr>
 <tr><td>→ A = {q0}</td><td>A</td><td>B</td><td>A</td><td>não</td></tr>
@@ -1152,111 +732,70 @@ depois de um f</b>. Quando a sequência entra em L, o computador de bordo regist
 <tr><td>C = {q0, q2}</td><td>C</td><td>D</td><td>C</td><td>sim</td></tr>
 <tr><td>D = {q0, q1, q2}</td><td>C</td><td>D</td><td>C</td><td>sim</td></tr>
 </table></div>
-<p>Finais são os conjuntos que contêm q2. Dos 2<sup>3</sup> = 8 subconjuntos possíveis, só 4 são alcançáveis.</p>
-<p><b>4.</b> C e D são finais e, para cada símbolo, vão para estados equivalentes (a → C, f → C ou D, p → C): depois de entrar
-em L, nada tira a sequência de L. Então C ≡ D. A e B não são equivalentes (com p, A fica fora e B entra em L), e nenhum
-final é equivalente a não final. AFD mínimo com <b>3 estados</b>: A (nada suspeito), B (último evento foi f) e C (incidente,
-estado absorvente).</p>
-<p><b>5.</b> <code>apfpa</code>: A –a→ A –p→ A –f→ B –p→ C –a→ C: termina em C, <b>aceita</b> (incidente). <code>fap</code>: A
-–f→ B –a→ A –p→ A: termina em A, <b>rejeita</b> (a porta abriu de novo antes de a pessoa passar).</p>`,
+<p>Finais são os conjuntos que contêm q2. (C e D são equivalentes e podem ser juntados, deixando 3 estados; não é
+exigido.)</p>
+<p><b>Simulação de <code>apfpa</code>:</b> A –a→ A –p→ A –f→ B –p→ C –a→ C. Termina em C, final: <b>incidente
+registrado</b>.</p>`,
       rubrica: [
-        { criterio: 'Expressão regular Σ* f p Σ* (com Σ = a|f|p).', pontos: 0.5 },
-        { criterio: 'AFN de 3 estados correto, com o não determinismo em q0 ao ler f.', pontos: 0.75 },
-        { criterio: 'Construção de subconjuntos com os 4 estados alcançáveis {q0}, {q0,q1}, {q0,q2}, {q0,q1,q2}, transições corretas e finais = os que contêm q2.', pontos: 1.25 },
-        { criterio: 'Minimiza para 3 estados juntando {q0,q2} e {q0,q1,q2}, com justificativa.', pontos: 0.5 },
-        { criterio: 'Simula apfpa (aceita) e fap (rejeita) corretamente.', pontos: 0.5 }
+        { criterio: 'Discorda, explicando que o programa não sabe ao ler f qual caminho seguir e precisa acompanhar o conjunto de estados (AFD).', pontos: 0.75 },
+        { criterio: 'Construção de subconjuntos com os 4 estados alcançáveis {q0}, {q0,q1}, {q0,q2}, {q0,q1,q2} e transições corretas.', pontos: 1.75 },
+        { criterio: 'Marca como finais os conjuntos que contêm q2.', pontos: 0.25 },
+        { criterio: 'Simula apfpa terminando em estado final (incidente).', pontos: 0.75 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>No computador de bordo, as páginas têm 4 KiB e o endereço virtual tem 32 bits. Trecho da tabela de páginas do processo
-do mapa (valores em hexadecimal):</p>
-<div class="tabela-rolavel"><table>
-<tr><th>página</th><th>frame</th><th>válida</th></tr>
-<tr><td>0x403</td><td>0x1A2</td><td>1</td></tr>
-<tr><td>0x404</td><td>0x0B7</td><td>1</td></tr>
-<tr><td>0x405</td><td>–</td><td>0</td></tr>
-</table></div>
-<ol>
-<li>Quantos bits tem o deslocamento? Quantas páginas virtuais existem? Se a tabela fosse de um nível só, com entradas de 4
-bytes, quanto ocuparia por processo? Que solução os sistemas usam?</li>
-<li>Traduza os endereços virtuais <code>0x00403A10</code> e <code>0x00405F00</code>.</li>
-<li>Um acesso à RAM custa 100 ns e consultar a TLB custa 2 ns. Com tabela de um nível (um acesso à RAM para ler a entrada) e
-taxa de acerto da TLB de 95%, qual o tempo efetivo de acesso? E se, além disso, 1 em cada 100.000 acessos gerar page fault
-que custa 2 ms (leitura da memória flash)?</li>
-<li>Em horário de pico, o mapa, o registro de viagens e o rádio juntos passam a usar mais páginas do que a RAM comporta, e o
-sistema fica lentíssimo com o processador quase ocioso. Que fenômeno é esse e o que resolve?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> 4 KiB = 2<sup>12</sup> bytes → <b>12 bits</b> de deslocamento; sobram 32 − 12 = 20 bits de página →
-2<sup>20</sup> = <b>1.048.576 páginas</b>. Tabela de um nível: 2<sup>20</sup> × 4 B = <b>4 MiB por processo</b>, mesmo que
-o processo use poucas páginas. Solução: <b>tabela multinível</b> (uma árvore em que só os pedaços em uso existem) e a
-<b>TLB</b> para não pagar a consulta a cada acesso.</p>
-<p><b>2.</b> <code>0x00403A10</code>: página = 0x00403A10 &gt;&gt; 12 = <b>0x403</b>, deslocamento = 0xA10. Frame 0x1A2 →
-físico = 0x1A2 × 0x1000 + 0xA10 = <b>0x001A2A10</b> (o deslocamento não muda). <code>0x00405F00</code>: página
-<b>0x405</b>, bit de validade 0 → <b>page fault</b>: o SO arranja um frame (tirando outra página, se preciso), traz a página
-do armazenamento, atualiza a tabela e reexecuta a instrução.</p>
-<p><b>3.</b> Acerto na TLB: 2 + 100 = 102 ns. Falta na TLB: 2 + 100 (tabela) + 100 (dado) = 202 ns.</p>
-<div class="box-formula">EAT = 0,95 × 102 + 0,05 × 202 = 96,9 + 10,1 = 107 ns</div>
-<p>Com page fault: cada acesso paga, em média, 10<sup>−5</sup> × 2 ms = 10<sup>−5</sup> × 2.000.000 ns = 20 ns a mais →
-<b>≈ 127 ns</b>. Uma falta em cada cem mil acessos já piora o acesso médio em quase 20%: a falta é 20.000 vezes mais cara
-que um acesso.</p>
-<p><b>4.</b> <b>Thrashing</b>: o conjunto de trabalho (working set) dos processos não cabe na RAM, então páginas vão e voltam
-do armazenamento o tempo todo; os processos passam mais tempo esperando página do que executando (por isso o processador
-parece ocioso). Resolve diminuir a demanda ou aumentar a oferta: suspender ou adiar o que não é essencial (ex.: compactar o
-registro de viagens fora do pico), reduzir o uso de memória do mapa (carregar só o trecho da rota) ou pôr mais RAM. Trocar
-o algoritmo de substituição não resolve se o working set não cabe.</p>`,
+      enunciado: `<p>Em horário de pico o mapa fica lento. Medições no computador de bordo: acesso à RAM <b>100 ns</b>, consulta à
+TLB <b>2 ns</b>, tabela de páginas de um nível (um acesso à RAM para ler a entrada), acerto da TLB <b>95%</b> e
+<b>1 page fault a cada 10.000 acessos</b>, cada um custando <b>2 ms</b>. Um colega propõe trocar o processador por um com
+TLB maior, com acerto de <b>99%</b>. Você concorda? Justifique calculando o tempo efetivo de acesso hoje e com a TLB maior, e
+diga o que de fato deixa o mapa lento e o que você faria.</p>`,
+      esperado: `<p><b>Sem page fault:</b> acerto na TLB = 2 + 100 = 102 ns; falta na TLB = 2 + 100 (tabela) + 100 (dado) =
+202 ns.</p>
+<div class="box-formula">Hoje: 0,95 × 102 + 0,05 × 202 = 107 ns · TLB maior: 0,99 × 102 + 0,01 × 202 = 103 ns</div>
+<p><b>Page fault:</b> cada acesso paga, em média, 10<sup>−4</sup> × 2 ms = 10<sup>−4</sup> × 2.000.000 ns = <b>200 ns</b> a
+mais. Hoje ≈ <b>307 ns</b>; com a TLB maior ≈ <b>303 ns</b>: ganho de pouco mais de 1%.</p>
+<p><b>Conclusão: discordo.</b> O que pesa são os page faults: no pico, o mapa, o registro de viagens e o rádio juntos usam
+mais páginas do que a RAM comporta e as páginas vão e voltam da flash (<b>thrashing</b>). A solução é diminuir os page
+faults: pôr mais RAM, carregar só o trecho do mapa da rota ou adiar tarefas não essenciais para fora do pico. Com 1 falta a
+cada 1.000.000 de acessos, por exemplo, o custo cairia para 2 ns e o acesso médio para ≈ 109 ns.</p>`,
       rubrica: [
-        { criterio: '12 bits de deslocamento, 2²⁰ páginas, 4 MiB por processo e cita tabela multinível (e/ou TLB).', pontos: 0.75 },
-        { criterio: 'Traduz 0x00403A10 → 0x001A2A10 (deslocamento mantido) e identifica page fault em 0x00405F00, descrevendo o tratamento.', pontos: 1 },
-        { criterio: 'EAT = 0,95 × 102 + 0,05 × 202 = 107 ns.', pontos: 0.75 },
-        { criterio: 'Acrescenta 10⁻⁵ × 2 ms = 20 ns → ≈ 127 ns.', pontos: 0.5 },
-        { criterio: 'Identifica thrashing (working set maior que a RAM) e propõe reduzir a carga ou aumentar a memória.', pontos: 0.5 }
+        { criterio: 'Calcula 102 ns e 202 ns e o tempo efetivo 107 ns (hoje) e 103 ns (TLB maior).', pontos: 1.25 },
+        { criterio: 'Soma o custo médio do page fault: 10⁻⁴ × 2 ms = 200 ns (≈ 307 ns × 303 ns).', pontos: 1 },
+        { criterio: 'Discorda, identificando os page faults (thrashing) como causa e propondo reduzir a demanda de memória ou aumentar a RAM.', pontos: 1.25 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>A equipe vai usar a mesma arquitetura de um protótipo com rádio: o computador de bordo, pela USB serial,
-ligado a um Arduino com nRF24L01 que serve de <b>gateway</b>; os 3 contadores de porta (Arduino + nRF24L01) falam por rádio de
-2,4 GHz com o gateway.</p>
-<ol>
-<li>Em que trecho a comunicação é serial e em que trecho é rádio? Que interface liga o nRF24L01 ao Arduino em cada placa?</li>
-<li>Cada contador tem um número próprio (ID). Um técnico gravou o mesmo firmware, com ID 2, nas portas 2 e 3. O que acontece?
-Como evitar?</li>
-<li>O gateway passa ao computador de bordo uma linha por mensagem, por exemplo <code>[Porta 2] ENTRADAS 57 SAIDAS 41</code>,
-com até 32 bytes contando o <code>\\r\\n</code>, a 9600 baud (8N1). Quantas linhas por segundo cabem? Os 3 contadores mandando
-uma linha por segundo cada cabem?</li>
-<li>Por que o contador deve mandar o <b>total acumulado</b> de entradas, e não "entrou mais 1"? Relacione com uma
-particularidade de sistemas ciberfísicos.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> <b>Serial:</b> computador de bordo ⇄ gateway, pelo cabo USB. <b>Rádio:</b> gateway ⇄ contadores, pelo
-nRF24L01 em 2,4 GHz, nos dois sentidos. Em cada placa, o nRF24L01 é ligado ao Arduino por <b>SPI</b>.</p>
-<p><b>2.</b> Dois módulos com o mesmo número respondem juntos e atrapalham a comunicação: as mensagens das portas 2 e 3 chegam
-com o mesmo ID, o computador de bordo soma as duas portas como se fossem uma, e um comando para a porta 2 é atendido pelas duas.
-Para evitar: cada contador recebe um ID único na gravação (por exemplo, o número da porta), e a equipe confere a lista de IDs
-pedindo ao gateway que procure os módulos e liste os que responderem.</p>
-<p><b>3.</b> 8N1: 10 bits por byte, então 9600 baud = 960 bytes/s. 960 ÷ 32 = <b>30 linhas por segundo</b>. Os 3 contadores
-geram 3 linhas/s = 96 bytes/s, cerca de <b>10%</b> da capacidade: cabem com folga.</p>
-<p><b>4.</b> Num CPS a rede fica mais sujeita a <b>interferências do ambiente</b> (o ônibus anda por ruas cheias de Wi-Fi, a
-lataria atrapalha o sinal) e mensagens se perdem ou se repetem. Com o total acumulado, se uma mensagem se perde, a próxima traz o
-total certo; se chega repetida, gravar o mesmo total de novo não muda nada. Com "entrou mais 1", cada perda some com um
-passageiro da contagem e cada repetição conta alguém duas vezes.</p>`,
+      enunciado: `<p>Hoje cada contador manda pelo rádio uma mensagem "ENTROU +1" a cada passageiro. Um colega propõe que ele mande,
+uma vez por segundo, o <b>total acumulado</b>, numa linha como <code>[Porta 2] ENTRADAS 57 SAIDAS 41</code>, com até
+<b>32 bytes</b>, que o gateway repassa ao computador de bordo pela serial a <b>9600 baud (8N1)</b>. Você concorda? Justifique
+com o que acontece quando uma mensagem de rádio se perde ou chega repetida e mostre se as 3 portas cabem na serial.</p>`,
+      esperado: `<p><b>Concordo.</b> Num sistema ciberfísico a rede sofre <b>interferência do ambiente</b>: o ônibus anda por ruas cheias
+de Wi-Fi em 2,4 GHz e a lataria atrapalha o sinal, então mensagens se perdem ou chegam repetidas (reenvio).</p>
+<ul>
+<li>Com "ENTROU +1": cada mensagem perdida some com um passageiro da contagem e cada repetição conta alguém duas vezes.</li>
+<li>Com o total acumulado: se uma mensagem se perde, a do segundo seguinte traz o total certo; se chega repetida, gravar o
+mesmo total de novo não muda nada.</li>
+</ul>
+<p><b>Serial:</b> 8N1 = 10 bits por byte, então 9600 baud = 960 bytes/s, ou 960 ÷ 32 = 30 linhas por segundo. As 3 portas
+geram 3 linhas/s = 96 bytes/s, cerca de <b>10%</b> da capacidade: cabem com folga.</p>`,
       rubrica: [
-        { criterio: 'Serial entre computador e gateway (USB), rádio entre gateway e contadores, nRF24L01 ligado ao Arduino por SPI.', pontos: 0.75 },
-        { criterio: 'Explica que IDs repetidos fazem os dois módulos responderem juntos (portas misturadas) e propõe ID único por contador, conferido pela listagem do gateway.', pontos: 0.75 },
-        { criterio: 'Calcula 960 bytes/s, 30 linhas/s e 3 linhas/s ≈ 10% da capacidade.', pontos: 0.75 },
-        { criterio: 'Liga a interferência (perda e repetição de mensagens) ao uso do total acumulado.', pontos: 0.75 }
+        { criterio: 'Concorda, mostrando que com o total acumulado a perda é corrigida pela mensagem seguinte e a repetição não altera a contagem (e que com +1 ambas erram).', pontos: 1.25 },
+        { criterio: 'Liga perda e repetição à interferência do ambiente, particularidade de CPS.', pontos: 0.5 },
+        { criterio: 'Calcula 960 bytes/s (10 bits por byte) e 3 × 32 = 96 bytes/s ≈ 10%, concluindo que cabe.', pontos: 1.25 }
       ]
     }
   ]
-});
-
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-09',
   titulo: 'Agro: a regra de irrigação ambígua da cooperativa',
-  temas: ['gramática ambígua', 'precedência e associatividade', 'escalonamento por prioridade', 'starvation e aging', 'sensores × atuadores', 'requisitos contraditórios de CPS'],
-  contexto: `<p>Uma cooperativa de pequenos produtores de hortaliças divide um reservatório entre 20 estufas. Perder a água ou deixar
-uma estufa secar num dia quente compromete a renda de várias famílias. Cada estufa tem um controlador que lê sensores e abre a
-válvula de irrigação segundo regras escritas pelos técnicos numa pequena DSL:</p>
+  temas: ['gramática ambígua', 'precedência e associatividade', 'prioridade preemptiva × FIFO', 'starvation e aging', 'decisão local × central em CPS'],
+  contexto: `<p>Uma cooperativa de pequenos produtores de hortaliças divide um reservatório entre <b>20 estufas</b>. Perder a água
+ou deixar uma estufa secar num dia quente compromete a renda de várias famílias. Cada estufa tem um controlador que lê
+sensores (umidade do solo, temperatura, botão de alerta manual) e abre a válvula de irrigação segundo regras escritas pelos
+técnicos numa pequena DSL:</p>
 <pre><code>se solo_seco e calor ou alerta_manual entao irrigar 15 min;</code></pre>
 <p>A gramática das condições, escrita às pressas, é: <code>C → C e C | C ou C | nao C | ( C ) | ATOMO</code>.</p>
 <p>O controlador roda um pequeno sistema operacional com prioridades, e todos os controladores falam com um broker
@@ -1264,288 +803,186 @@ válvula de irrigação segundo regras escritas pelos técnicos numa pequena DSL
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Mostre que a gramática é ambígua usando a condição <code>solo_seco e calor ou alerta_manual</code>: dê as duas árvores
-sintáticas (ou duas derivações mais à esquerda).</li>
-<li>Dê valores para os três átomos em que as duas árvores levam a decisões de irrigação diferentes. Por que isso é grave num
-sistema como esse?</li>
-<li>Reescreva a gramática sem ambiguidade, com precedência <code>nao</code> &gt; <code>e</code> &gt; <code>ou</code> e
-associatividade à esquerda.</li>
-<li>Na gramática nova, qual das duas árvores do item 1 é gerada? E como o técnico escreve a outra interpretação?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Abreviando os átomos por s, c e m:</p>
+      enunciado: `<p>Um técnico diz que a condição <code>solo_seco e calor ou alerta_manual</code> "só pode ter um significado".
+Você concorda? Justifique com as duas árvores sintáticas que a gramática permite para essa condição, dando valores dos
+átomos em que elas levam a decisões de irrigação diferentes, e diga como a gramática deve ser corrigida para que
+<code>e</code> seja avaliado antes de <code>ou</code>.</p>`,
+      esperado: `<p><b>Discordo: a gramática é ambígua.</b> Abreviando os átomos por s, c e m, a mesma condição tem duas
+árvores:</p>
 <pre><code>Árvore 1: (s e c) ou m          Árvore 2: s e (c ou m)
         ou                              e
        /  \\                            / \\
       e    m                          s   ou
      / \\                                  /  \\
     s   c                                c    m</code></pre>
-<p>Derivações mais à esquerda distintas: árvore 1 começa por C ⇒ C ou C ⇒ C e C ou C ⇒ …; árvore 2 começa por C ⇒ C e C ⇒
-s e C ⇒ s e C ou C ⇒ …. Uma cadeia com duas árvores (ou duas derivações mais à esquerda) prova que a gramática é ambígua.</p>
-<p><b>2.</b> s = falso (solo úmido), c = verdadeiro, m = verdadeiro (o técnico acionou o alerta manual): árvore 1 dá
-(F e V) ou V = <b>verdadeiro</b> (irriga); árvore 2 dá F e (V ou V) = <b>falso</b> (não irriga). O significado do programa
-passa a depender de qual árvore o analisador montar: o mesmo texto pode irrigar numa versão do compilador e não em outra.
-Aqui o alerta manual existe justamente para forçar a irrigação; a leitura 2 o anula, e a estufa pode secar.</p>
-<p><b>3.</b> Um não terminal por nível de precedência; recursão à esquerda dá associatividade à esquerda:</p>
-<pre><code>C → C ou T | T          (ou: menor precedência)
-T → T e F  | F          (e)
-F → nao F | ( C ) | ATOMO   (nao e parênteses: maior precedência)</code></pre>
-<p><b>4.</b> Gera a <b>árvore 1</b>, (s e c) ou m: o <code>ou</code> só aparece no nível de C, então ele fica na raiz e o
-<code>e</code> fica mais fundo (é avaliado antes), como em Python, C e SQL. Para a outra leitura, parênteses:
-<code>solo_seco e (calor ou alerta_manual)</code>. (Para um analisador descendente recursivo, a recursão à esquerda ainda
-teria de ser trocada por repetição: <code>C → T (ou T)*</code>.)</p>`,
+<p><b>Valores:</b> s = falso (solo úmido), c = verdadeiro, m = verdadeiro (o técnico acionou o alerta). Árvore 1:
+(F e V) ou V = <b>verdadeiro</b>, irriga. Árvore 2: F e (V ou V) = <b>falso</b>, não irriga. O alerta manual existe para
+forçar a irrigação, e a leitura 2 o anula. (Outros valores com o mesmo efeito também valem.)</p>
+<p><b>Correção:</b> um não terminal por nível de precedência (nao &gt; e &gt; ou), com recursão à esquerda para associar à
+esquerda:</p>
+<pre><code>C → C ou T | T
+T → T e F  | F
+F → nao F | ( C ) | ATOMO</code></pre>
+<p>Ela só gera a árvore 1; para a outra leitura o técnico escreve <code>solo_seco e (calor ou alerta_manual)</code>.</p>`,
       rubrica: [
-        { criterio: 'Duas árvores (ou derivações mais à esquerda) distintas para a mesma condição, concluindo a ambiguidade.', pontos: 1 },
-        { criterio: 'Valores em que as árvores divergem (ex.: s = F, c = V, m = V) e explica o risco de o significado depender do analisador.', pontos: 0.75 },
-        { criterio: 'Gramática não ambígua com um nível por precedência (ou abaixo de e, e abaixo de nao/parênteses) e recursão à esquerda.', pontos: 1.25 },
-        { criterio: 'Identifica que a nova gramática gera (s e c) ou m e que a outra leitura exige parênteses.', pontos: 0.5 }
+        { criterio: 'Mostra as duas árvores sintáticas distintas e conclui que a gramática é ambígua.', pontos: 1.25 },
+        { criterio: 'Dá valores em que as árvores divergem (ex.: s = F, c = V, m = V) e mostra as duas decisões.', pontos: 1 },
+        { criterio: 'Propõe gramática com um nível por precedência (ou acima de e, e acima de nao/parênteses), sem ambiguidade.', pontos: 1.25 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>Três tarefas do controlador (tempos em ms; prioridade 1 é a mais alta):</p>
-<div class="tabela-rolavel"><table>
-<tr><th>tarefa</th><th>chegada</th><th>processador</th><th>prioridade</th></tr>
-<tr><td>Log (L): grava o histórico no cartão</td><td>0</td><td>6</td><td>3</td></tr>
-<tr><td>Sensores (S): lê umidade e temperatura</td><td>1</td><td>3</td><td>2</td></tr>
-<tr><td>Válvula (V): abre ou fecha a válvula</td><td>3</td><td>2</td><td>1</td></tr>
-</table></div>
-<ol>
-<li>Desenhe a linha do tempo com <b>prioridade preemptiva</b> e com <b>FIFO</b>.</li>
-<li>Para cada política, dê o término, o turnaround e a espera de cada tarefa, a espera média e o número de trocas de contexto.</li>
-<li>A válvula precisa terminar em até 3 ms depois de chegar. Qual política cumpre?</li>
-<li>Se a tarefa de sensores passasse a chegar a cada 3 ms, sempre com 3 ms de processador, o que aconteceria com o log na
-prioridade preemptiva? Como os slides propõem resolver?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Prioridade preemptiva: <code>L 0–1 · S 1–3 · V 3–5 · S 5–6 · L 6–11</code> (S toma o processador de L ao
-chegar; V toma de S). FIFO: <code>L 0–6 · S 6–9 · V 9–11</code>.</p>
-<p><b>2.</b> turnaround = término − chegada; espera = turnaround − processador.</p>
-<div class="tabela-rolavel"><table>
-<tr><th>política</th><th>término (L, S, V)</th><th>turnaround</th><th>espera</th><th>média</th><th>trocas</th></tr>
-<tr><td>prioridade</td><td>11, 6, 5</td><td>11, 5, 2</td><td>5, 2, 0</td><td><b>7/3 ≈ 2,33 ms</b></td><td><b>4</b> (L→S, S→V, V→S, S→L)</td></tr>
-<tr><td>FIFO</td><td>6, 9, 11</td><td>6, 8, 8</td><td>0, 5, 6</td><td><b>11/3 ≈ 3,67 ms</b></td><td><b>2</b></td></tr>
-</table></div>
-<p><b>3.</b> Prazo da válvula: 3 + 3 = t = 6. Prioridade: termina em <b>5</b>, cumpre. FIFO: termina em <b>11</b>, perde o prazo
-por 5 ms, porque espera o log inteiro. Para tarefa com prazo, os slides recomendam prioridade estática alta e preemptiva.</p>
-<p><b>4.</b> Sensores ocupariam 3 ms a cada 3 ms (100% do processador) e sempre teriam prioridade maior que o log: o log
-<b>nunca</b> executaria (<b>starvation</b>; na prática, só a válvula e os sensores rodariam). Solução dos slides: prioridade
-dinâmica com <b>envelhecimento (aging)</b>: a prioridade de quem espera sobe aos poucos até ele conseguir executar. (Aqui
-também vale reduzir a carga: 100% de utilização por uma tarefa só é sinal de que o período está mal dimensionado.)</p>`,
+      enunciado: `<p>Três tarefas do controlador (tempos em ms; prioridade 1 é a mais alta): <b>Log</b> chega em 0, usa 6 de
+processador, prioridade 3; <b>Sensores</b> chega em 1, usa 3, prioridade 2; <b>Válvula</b> chega em 3, usa 2, prioridade 1. A
+válvula precisa terminar em até <b>3 ms</b> depois de chegar. Escolha entre <b>FIFO</b> e <b>prioridade preemptiva</b>,
+justificando com a linha do tempo de cada política e o instante em que a válvula termina, e diga que risco a política
+escolhida traz para o log se a tarefa de sensores passar a chegar a cada 3 ms.</p>`,
+      esperado: `<p><b>Linhas do tempo:</b></p>
+<ul>
+<li>Prioridade preemptiva: <code>L 0–1 · S 1–3 · V 3–5 · S 5–6 · L 6–11</code> (S toma o processador do log ao chegar; V
+toma de S).</li>
+<li>FIFO: <code>L 0–6 · S 6–9 · V 9–11</code>.</li>
+</ul>
+<p><b>Escolha: prioridade preemptiva.</b> O prazo da válvula é 3 + 3 = 6 ms. Na preemptiva ela termina em <b>5</b> e cumpre;
+na FIFO termina em <b>11</b> e perde o prazo por 5 ms, porque espera o log inteiro.</p>
+<p><b>Risco:</b> se os sensores chegarem a cada 3 ms usando 3 ms, ocupam 100% do processador e sempre têm prioridade maior que
+o log: o log <b>nunca</b> executa (<b>starvation</b>). Solução: <b>envelhecimento (aging)</b>, em que a prioridade de quem
+espera sobe aos poucos até ele rodar (e rever o período dos sensores, que não deveria ocupar o processador todo).</p>`,
       rubrica: [
-        { criterio: 'Linha do tempo preemptiva correta (L 0–1, S 1–3, V 3–5, S 5–6, L 6–11) e FIFO (L 0–6, S 6–9, V 9–11).', pontos: 1 },
-        { criterio: 'Turnaround e espera corretos, com médias 2,33 ms (prioridade) e 3,67 ms (FIFO).', pontos: 1 },
-        { criterio: 'Conta 4 trocas na preemptiva e 2 na FIFO.', pontos: 0.25 },
-        { criterio: 'Conclui que só a prioridade cumpre o prazo da válvula (5 ≤ 6; FIFO termina em 11).', pontos: 0.5 },
-        { criterio: 'Identifica starvation do log e propõe aging (prioridade dinâmica).', pontos: 0.75 }
+        { criterio: 'Linha do tempo preemptiva (L 0–1, S 1–3, V 3–5, S 5–6, L 6–11) e FIFO (L 0–6, S 6–9, V 9–11) corretas.', pontos: 1.5 },
+        { criterio: 'Escolhe a prioridade preemptiva porque a válvula termina em 5 ≤ 6, contra 11 na FIFO.', pontos: 1 },
+        { criterio: 'Identifica starvation do log e propõe aging.', pontos: 1 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<ol>
-<li>Classifique como sensor ou atuador: umidade do solo, temperatura do ar, válvula de irrigação e o botão de alerta manual. Por
-que o conjunto das 20 estufas com a sede é um sistema ciberfísico, e não só 20 sistemas embarcados?</li>
-<li>A diretoria sugere tirar as regras dos controladores: cada estufa só mandaria as leituras à sede, e a sede decidiria e mandaria
-abrir ou fechar a válvula. Você concorda ou discorda? Use o par de requisitos contraditórios "economia de escala (decidir tudo num
-lugar central, na nuvem) × localização (decidir perto do físico)" e as particularidades de um CPS: o tempo de resposta importa,
-os itens ficam distribuídos e expostos, e a rede sofre interferência do ambiente.</li>
-<li>Aponte outro par de requisitos contraditórios que aparece no cenário e a decisão que você tomaria.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Umidade do solo e temperatura do ar: <b>sensores</b>. Válvula: <b>atuador</b>. Botão de alerta manual:
-<b>sensor</b> (entrada que vem do mundo físico, o técnico). Cada controlador sozinho é um sistema embarcado; o conjunto é um
-<b>CPS</b> porque vários módulos computacionais, cada um com sensores e atuadores, estão ligados por uma rede e agem juntos sobre
-um sistema físico comum: a água do reservatório e as plantas.</p>
-<p><b>2.</b> <b>Discordo</b> de tirar a decisão do controlador (ou concordo só em parte):</p>
+      enunciado: `<p>A diretoria sugere tirar as regras dos controladores: cada estufa só mandaria as leituras à sede pelo MQTT, e a
+sede decidiria e mandaria abrir ou fechar cada válvula. Você concorda? Justifique com o par de requisitos contraditórios
+"economia de escala (decidir tudo num lugar central) × localização (decidir perto do físico)" e com pelo menos duas
+particularidades de um sistema ciberfísico, e proponha onde cada decisão deve ficar.</p>`,
+      esperado: `<p><b>Discordo</b> de tirar a decisão do controlador (concordar em parte também é aceito, se a proposta mantiver o
+fechamento da válvula no local).</p>
 <ul>
-<li><b>Interferência e distribuição:</b> as estufas ficam espalhadas e a rede até a sede pode cair. Se a válvula depender de um
-"fecha" vindo da sede, uma queda da rede no meio da irrigação deixa a válvula aberta e gasta a água de todos.</li>
-<li><b>Tempo:</b> num dia quente a estufa não pode esperar a rede voltar para irrigar.</li>
-<li><b>Exposição:</b> com tudo comandado pela rede, quem invadir a sede abre ou fecha as 20 válvulas de uma vez.</li>
-<li><b>O que a sede faz bem (economia de escala):</b> ver as 20 estufas juntas e dividir a água do reservatório.</li>
+<li><b>Interferência e rede que cai:</b> as estufas ficam espalhadas. Se a válvula depender de um "fecha" vindo da sede, uma
+queda da rede no meio da irrigação deixa a válvula aberta e gasta a água de todos.</li>
+<li><b>Tempo de resposta:</b> num dia quente a estufa não pode esperar a rede voltar para irrigar.</li>
+<li><b>Itens distribuídos e expostos:</b> com tudo comandado pela rede, quem invadir a sede abre ou fecha as 20 válvulas de
+uma vez.</li>
 </ul>
-<p>Decisão: cada controlador decide localmente com suas regras e fecha a válvula sozinho quando o tempo de irrigação acaba; a sede
-recebe as leituras, mostra o painel e ajusta parâmetros das regras (por exemplo, limitar quantas estufas irrigam ao mesmo
-tempo).</p>
-<p><b>3.</b> Exemplos: <b>alta conectividade × segurança</b> (mais acesso remoto às válvulas, mais risco de comando indevido:
-decisão de exigir autorização para comandos remotos); <b>escalabilidade × confiabilidade</b> (passar de 20 para 100 estufas sem
-que um ponto central derrube todas: decisão de manter as regras locais); <b>alto desempenho × baixa energia</b> (controladores
-em estufas sem tomada: ler os sensores com menos frequência à noite).</p>`,
+<p><b>Proposta:</b> a <b>localização</b> fica com o controlador, que decide com suas regras e fecha a válvula sozinho quando
+o tempo acaba. A <b>economia de escala</b> fica com a sede, que vê as 20 estufas juntas, mostra o painel e ajusta parâmetros
+das regras (por exemplo, quantas estufas irrigam ao mesmo tempo para dividir o reservatório).</p>`,
       rubrica: [
-        { criterio: 'Classifica umidade, temperatura e botão como sensores e válvula como atuador, e justifica o CPS (vários módulos em rede agindo sobre o mesmo sistema físico).', pontos: 0.75 },
-        { criterio: 'Discorda (ou concorda em parte) usando o par central × local e pelo menos duas particularidades (rede que cai ou sofre interferência, tempo, exposição a ataques), com uma proposta que mantém a decisão perto da válvula.', pontos: 1.5 },
-        { criterio: 'Aponta outro par de requisitos contraditórios presente no cenário e uma decisão coerente.', pontos: 0.75 }
+        { criterio: 'Toma posição (discorda ou concorda em parte) usando o par economia de escala × localização.', pontos: 0.75 },
+        { criterio: 'Aplica pelo menos duas particularidades de CPS (rede que cai ou sofre interferência, tempo de resposta, exposição a ataques) ao cenário (0,75 cada).', pontos: 1.5 },
+        { criterio: 'Propõe a divisão: decisão e fechamento da válvula no controlador, visão geral e ajuste de parâmetros na sede.', pontos: 0.75 }
       ]
     }
   ]
-});
-
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-10',
   titulo: 'Indústria: o braço colaborativo que divide a bancada com o operador',
-  temas: ['recursão à esquerda', 'fatoração', 'FIRST e FOLLOW', 'tabela LL(1)', 'hazard de controle', 'previsão de desvio', 'juntar pedaços até o fim de linha', 'firmware não bloqueante'],
+  temas: ['recursão à esquerda', 'fatoração à esquerda', 'hazard de controle', 'previsão de desvio', 'pior caso × CPI médio', 'serial não bloqueante'],
   contexto: `<p>Numa fábrica de autopeças, um braço robótico colaborativo separa peças numa bancada onde também trabalham operadores.
 Os técnicos de processo programam o braço numa DSL de comandos, que o computador da célula compila e envia ao controlador do
 braço por uma linha serial. Exemplo:</p>
 <pre><code>move x 120; move z 40 ate sensor_peca; garra fecha; espera 200; move x 0</code></pre>
-<p>Gramática original (tokens em maiúsculas; <code>$</code> marca o fim da entrada):</p>
+<p>Gramática original (tokens em maiúsculas):</p>
 <pre><code>seq  → seq ; cmd | cmd
 cmd  → MOVE eixo NUM | MOVE eixo NUM ATE ID | ESPERA NUM | GARRA est
 eixo → X | Y | Z
 est  → ABRE | FECHA</code></pre>
-<p>O controlador do braço usa um processador com pipeline de 5 estágios a 200 MHz e precisa reagir à cortina de luz que
-detecta a mão do operador.</p>`,
+<p>O controlador do braço usa um processador com <b>pipeline de 5 estágios a 200 MHz</b> e precisa reagir à <b>cortina de
+luz</b> que detecta a mão do operador: se a mão entra na área do braço, o movimento tem de parar.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<p>A equipe quer um analisador descendente recursivo (LL(1)) para essa gramática.</p>
-<ol>
-<li>Aponte os dois problemas da gramática para um analisador LL(1) e explique o que aconteceria com cada um.</li>
-<li>Reescreva a gramática eliminando a recursão à esquerda e fatorando à esquerda.</li>
-<li>Calcule FIRST e FOLLOW dos não terminais da gramática nova.</li>
-<li>Monte as linhas da tabela LL(1) para <code>seq'</code> (o novo não terminal da lista) e para o não terminal criado na
-fatoração. A gramática nova é LL(1)? Justifique.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> (i) <b>Recursão à esquerda</b> em <code>seq → seq ; cmd</code>: a função <code>seq()</code> chamaria
-<code>seq()</code> antes de consumir qualquer token, recursão infinita (estouro de pilha). (ii) <b>Prefixo comum</b> nas duas
-regras de <code>cmd</code> que começam com <code>MOVE eixo NUM</code>: olhando um token (MOVE), o analisador não sabe qual
-regra escolher; precisaria voltar atrás.</p>
-<p><b>2.</b></p>
+      enunciado: `<p>Um colega quer implementar a gramática original direto num analisador descendente recursivo (uma função por
+não terminal, escolhendo a regra pelo próximo token). Você concorda? Justifique explicando o que acontece com a função
+<code>seq()</code> e com as duas regras de <code>cmd</code> que começam com <code>MOVE eixo NUM</code>, e mostre como
+reescrever essas regras para que o analisador funcione.</p>`,
+      esperado: `<p><b>Discordo.</b> A gramática tem dois problemas para um analisador descendente com um token de previsão:</p>
+<ul>
+<li><b>Recursão à esquerda</b> em <code>seq → seq ; cmd</code>: a função <code>seq()</code> começa chamando
+<code>seq()</code> antes de consumir qualquer token. A chamada se repete sem fim (recursão infinita, estouro de pilha).</li>
+<li><b>Prefixo comum</b> em <code>cmd</code>: as regras <code>MOVE eixo NUM</code> e <code>MOVE eixo NUM ATE ID</code> começam
+iguais. Olhando só o token MOVE, a função <code>cmd()</code> não sabe qual regra escolher; precisaria voltar atrás.</li>
+</ul>
+<p><b>Reescrita</b> (eliminar a recursão à esquerda e fatorar à esquerda):</p>
 <pre><code>seq   → cmd seq'
 seq'  → ; cmd seq' | ε
 cmd   → MOVE eixo NUM resto | ESPERA NUM | GARRA est
-resto → ATE ID | ε
-eixo  → X | Y | Z
-est   → ABRE | FECHA</code></pre>
-<p><b>3.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>não terminal</th><th>FIRST</th><th>FOLLOW</th></tr>
-<tr><td>seq</td><td>{MOVE, ESPERA, GARRA}</td><td>{$}</td></tr>
-<tr><td>seq'</td><td>{;, ε}</td><td>{$}</td></tr>
-<tr><td>cmd</td><td>{MOVE, ESPERA, GARRA}</td><td>{;, $}</td></tr>
-<tr><td>resto</td><td>{ATE, ε}</td><td>{;, $}</td></tr>
-<tr><td>eixo</td><td>{X, Y, Z}</td><td>{NUM}</td></tr>
-<tr><td>est</td><td>{ABRE, FECHA}</td><td>{;, $}</td></tr>
-</table></div>
-<p>FOLLOW(cmd) = (FIRST(seq') sem ε) ∪ FOLLOW(seq') = {;} ∪ {$}, porque seq' pode sumir. FOLLOW(resto) e FOLLOW(est) herdam
-FOLLOW(cmd), pois aparecem no fim de regras de cmd.</p>
-<p><b>4.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th></th><th>;</th><th>ATE</th><th>$</th></tr>
-<tr><td>seq'</td><td>seq' → ; cmd seq'</td><td>–</td><td>seq' → ε</td></tr>
-<tr><td>resto</td><td>resto → ε</td><td>resto → ATE ID</td><td>resto → ε</td></tr>
-</table></div>
-<p>As produções ε entram nas colunas do FOLLOW. É LL(1): em cada não terminal, as alternativas têm FIRST disjuntos (MOVE,
-ESPERA, GARRA; X, Y, Z; ABRE, FECHA; ; e ATE), e quando uma alternativa é ε o FOLLOW não cruza com o FIRST da outra
-({$} × {;} em seq'; {;, $} × {ATE} em resto). Nenhuma célula da tabela tem duas produções.</p>`,
+resto → ATE ID | ε</code></pre>
+<p>Agora <code>seq()</code> consome um comando antes de repetir, e <code>cmd()</code> escolhe pelo primeiro token (MOVE, ESPERA
+ou GARRA). A decisão entre <code>ATE ID</code> e ε fica para <code>resto()</code>, que olha se o próximo token é ATE.</p>`,
       rubrica: [
-        { criterio: 'Identifica a recursão à esquerda (recursão infinita) e o prefixo comum MOVE eixo NUM (escolha impossível com 1 token).', pontos: 0.75 },
-        { criterio: 'Gramática transformada com seq → cmd seq\', seq\' → ; cmd seq\' | ε e cmd → MOVE eixo NUM resto, resto → ATE ID | ε.', pontos: 1 },
-        { criterio: 'FIRST e FOLLOW corretos, em especial FOLLOW(cmd) = FOLLOW(resto) = {;, $}.', pontos: 1 },
-        { criterio: 'Tabela LL(1) de seq\' e resto com as produções ε nas colunas do FOLLOW e justificativa de que não há conflito.', pontos: 0.75 }
+        { criterio: 'Discorda e explica que a recursão à esquerda faz seq() chamar a si mesma sem consumir token (recursão infinita).', pontos: 1.25 },
+        { criterio: 'Explica que o prefixo comum MOVE eixo NUM impede escolher a regra de cmd olhando um token.', pontos: 1 },
+        { criterio: 'Reescreve com seq → cmd seq\', seq\' → ; cmd seq\' | ε e cmd → MOVE eixo NUM resto, resto → ATE ID | ε.', pontos: 1.25 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>No controlador do braço, o perfil do programa é: 20% de loads, metade deles seguida de uma instrução que usa o valor
-(1 bolha mesmo com adiantamento); 15% de desvios, resolvidos no estágio EX, com <b>2 ciclos</b> de penalidade a cada desvio
-que faça o pipeline descartar instruções; 60% dos desvios são tomados.</p>
-<ol>
-<li>Classifique em estrutural, de dados ou de controle: (i) a bolha do load seguido de uso; (ii) a penalidade do desvio;
-(iii) uma memória única para buscar instruções e ler dados no mesmo ciclo.</li>
-<li>Calcule o CPI e o tempo para 10<sup>6</sup> instruções em três casos: congelar o pipeline em todo desvio; prever sempre
-"não tomado"; preditor dinâmico com 90% de acerto.</li>
-<li>O desvio do laço que varre os 10 sensores é tomado 9 vezes e não tomado 1 vez (na saída), e o laço roda de novo a cada
-ciclo de controle. Quantos erros por execução do laço comete um preditor de 1 bit e um de 2 bits (contador saturado)?</li>
-<li>O tempo de reação à cortina de luz é requisito de segurança. Dá para usar o CPI médio do item 2 para garantir esse
-tempo? Explique.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> (i) <b>de dados</b> (RAW: o valor só existe no fim do MEM); (ii) <b>de controle</b> (a próxima instrução
-só é conhecida quando o desvio é resolvido); (iii) <b>estrutural</b> (dois usos do mesmo recurso no mesmo ciclo; resolve-se
-com caches L1 separadas de instruções e de dados).</p>
-<p><b>2.</b> Bolhas de load: 0,20 × 0,5 × 1 = 0,10 por instrução. Período = 1 / 200 MHz = 5 ns.</p>
-<div class="tabela-rolavel"><table>
-<tr><th>estratégia</th><th>bolhas de desvio por instrução</th><th>CPI</th><th>tempo de 10<sup>6</sup> instruções</th></tr>
-<tr><td>congelar sempre</td><td>0,15 × 2 = 0,30</td><td><b>1,40</b></td><td>1,40 × 10<sup>6</sup> × 5 ns = <b>7,00 ms</b></td></tr>
-<tr><td>prever não tomado</td><td>0,15 × 0,6 × 2 = 0,18</td><td><b>1,28</b></td><td><b>6,40 ms</b></td></tr>
-<tr><td>preditor 90%</td><td>0,15 × 0,1 × 2 = 0,03</td><td><b>1,13</b></td><td><b>5,65 ms</b></td></tr>
-</table></div>
-<p>Speedup do preditor sobre congelar: 1,40 / 1,13 ≈ <b>1,24</b>. Na fórmula entra a taxa de <b>erro</b> (0,1), não a de acerto.</p>
-<p><b>3.</b> <b>1 bit</b> (guarda só o último resultado): erra na saída (previu tomado, foi não tomado) e erra de novo na
-primeira volta da execução seguinte (agora prevê não tomado): <b>2 erros</b> em 10, 80% de acerto. <b>2 bits</b>: na saída
-cai de "fortemente tomado" para "fracamente tomado", mas continua prevendo tomado; na volta seguinte acerta e volta a
-"fortemente": <b>1 erro</b> em 10, 90%.</p>
-<p><b>4.</b> Não. O CPI é uma <b>média</b>; segurança exige o <b>pior caso</b>: todos os desvios mal previstos, faltas na
-cache, interrupções no meio. O tempo de reação deve ser calculado (ou medido) no pior caso, e o caminho da cortina de luz
-deve ser o mais curto e previsível possível: interrupção de alta prioridade, código em memória de acesso previsível e, em
-geral, um circuito de segurança em hardware que corta o motor independentemente do software.</p>`,
+      enunciado: `<p>No controlador do braço, sem contar os desvios, o CPI é <b>1,1</b>. <b>15%</b> das instruções são desvios,
+resolvidos no estágio EX, com <b>2 ciclos</b> de penalidade a cada desvio mal previsto; <b>60%</b> dos desvios são tomados. A
+equipe precisa escolher entre <b>prever sempre "não tomado"</b> e um <b>preditor dinâmico com 90% de acerto</b>, que ocupa
+mais área no chip. Escolha uma das opções, justificando com o CPI e o tempo de 10<sup>6</sup> instruções em cada caso, e diga se
+o CPI médio basta para garantir o tempo de reação à cortina de luz.</p>`,
+      esperado: `<p>Período = 1 / 200 MHz = <b>5 ns</b>. A penalidade entra só nos desvios <b>mal previstos</b>.</p>
+<ul>
+<li><b>Prever não tomado:</b> erra os 60% tomados. CPI = 1,1 + 0,15 × 0,6 × 2 = 1,1 + 0,18 = <b>1,28</b>.
+Tempo = 1,28 × 10<sup>6</sup> × 5 ns = <b>6,40 ms</b>.</li>
+<li><b>Preditor 90%:</b> erra 10%. CPI = 1,1 + 0,15 × 0,1 × 2 = 1,1 + 0,03 = <b>1,13</b>.
+Tempo = 1,13 × 10<sup>6</sup> × 5 ns = <b>5,65 ms</b>.</li>
+</ul>
+<p><b>Escolha:</b> o preditor deixa o programa cerca de 1,28 / 1,13 ≈ <b>1,13 vez</b> mais rápido, porque reduz as bolhas do
+hazard de controle. Também se aceita "prever não tomado" se a justificativa for o custo de área e a diferença pequena
+(0,75 ms por milhão de instruções).</p>
+<p><b>Cortina de luz:</b> o CPI médio <b>não basta</b>. Ele é uma média; um requisito de segurança exige o <b>pior caso</b>
+(todos os desvios mal previstos, faltas na cache, interrupções no meio). O tempo de reação deve ser calculado ou medido no pior
+caso, e a cortina deve usar um caminho curto e previsível: interrupção de alta prioridade e, em geral, um circuito de segurança
+em hardware que corta o motor sem depender do software.</p>`,
       rubrica: [
-        { criterio: 'Classifica (i) dados, (ii) controle, (iii) estrutural.', pontos: 0.5 },
-        { criterio: 'CPIs 1,40, 1,28 e 1,13 (com 0,10 de bolhas de load e taxa de erro, não de acerto).', pontos: 1.25 },
-        { criterio: 'Converte para tempo com 5 ns: 7,00 ms, 6,40 ms e 5,65 ms.', pontos: 0.5 },
-        { criterio: 'Preditor de 1 bit: 2 erros por execução; de 2 bits: 1 erro, explicando a histerese.', pontos: 0.75 },
-        { criterio: 'Explica que segurança exige pior caso, não CPI médio, e cita como garantir.', pontos: 0.5 }
+        { criterio: 'Calcula CPI 1,28 (não tomado) e 1,13 (preditor), usando a taxa de erro e não a de acerto.', pontos: 1.25 },
+        { criterio: 'Converte para tempo com período de 5 ns: 6,40 ms e 5,65 ms.', pontos: 0.75 },
+        { criterio: 'Escolhe uma opção com justificativa coerente com os números (ganho ≈ 1,13 ou custo de área).', pontos: 0.5 },
+        { criterio: 'Diz que o CPI médio não garante o tempo de reação: segurança exige pior caso (e cita como garantir).', pontos: 1 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O controlador do braço recebe os comandos compilados como linhas de texto pela serial, uma por linha
-terminada em <code>\\n</code> (por exemplo <code>MOVE X 120</code>), e responde <code>OK ...</code> ou <code>ERR ...</code>.
-Ao mesmo tempo, o <code>loop()</code> do firmware precisa verificar a cortina de luz.</p>
-<ol>
-<li>Três voltas seguidas do <code>loop()</code> encontram no buffer de entrada os pedaços <code>MOVE X 1</code>,
-<code>20\\nGARRA FE</code> e <code>CHA\\n</code>. Que comandos o firmware executa e em que volta?</li>
-<li>Escreva a função <code>recebeSerial()</code>, chamada a cada volta do <code>loop()</code>, usando
-<code>Serial.available()</code> e <code>Serial.read()</code>, sem <code>delay()</code> e sem laço que espere a linha chegar.</li>
-<li>A primeira versão do firmware usava <code>String cmd = esperaComando();</code>, que só retorna quando chega o
-<code>\\n</code>. Por que isso é perigoso nesse cenário?</li>
-<li>Que resposta o firmware deve dar a <code>MOVE W 10</code> (eixo que não existe) e a <code>PULA</code>? Por que responder a
-toda linha?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Volta 1: guarda <code>"MOVE X 1"</code>, nenhum comando completo. Volta 2: completa
-<code>MOVE X 120</code> ao ler o <code>\\n</code> e o <b>executa</b>; guarda <code>"GARRA FE"</code>. Volta 3: completa
-<code>GARRA FECHA</code> e o <b>executa</b>. Os pedaços não respeitam as mensagens; quem separa os comandos é o delimitador.</p>
-<p><b>2.</b></p>
-<pre><code>String linha = "";
-
-void recebeSerial() {
-  while (Serial.available() > 0) {   // só os bytes que já chegaram
-    char c = Serial.read();
-    if (c == '\\n') {                  // fim da mensagem
-      trataComando(linha);            // executa e responde OK ou ERR
-      linha = "";
-    } else if (c != '\\r') {
-      linha += c;                     // linha incompleta fica guardada
-    }
-  }
-}
-
-void loop() {
-  recebeSerial();
-  verificaCortina();   // a cada volta, sem esperar a serial
-  moveEixos();
+      enunciado: `<p>O controlador recebe os comandos compilados como linhas de texto pela serial, cada uma terminada em
+<code>\\n</code>. A primeira versão do firmware fazia <code>String cmd = esperaComando();</code> no <code>loop()</code>, uma
+função que só retorna quando chega o <code>\\n</code>; depois vinha <code>verificaCortina()</code>. Um colega diz que isso
+está bom, "porque os comandos são curtos". Os bytes chegam em pedaços: três voltas do <code>loop()</code> encontram
+<code>MOVE X 1</code>, <code>20\\nGARRA FE</code> e <code>CHA\\n</code>. Você concorda com o colega? Justifique e descreva como
+a função de recepção deve tratar esses pedaços sem travar o <code>loop()</code>.</p>`,
+      esperado: `<p><b>Discordo.</b> <code>esperaComando()</code> é <b>bloqueante</b>: enquanto o <code>\\n</code> não chega, o programa
+fica parado dentro dela e <code>verificaCortina()</code> não roda. O tamanho do comando não importa; importa quanto tempo a
+linha demora para chegar. Se o computador da célula atrasa o próximo comando, ou uma linha chega cortada, o braço segue em
+movimento sem ninguém olhar a cortina de luz, com o operador ao lado.</p>
+<p><b>Recepção não bloqueante:</b> a cada volta, ler só os bytes que já chegaram e guardar a linha incompleta:</p>
+<pre><code>while (Serial.available() > 0) {
+  char c = Serial.read();
+  if (c == '\\n') { trataComando(linha); linha = ""; }
+  else linha += c;              // pedaço guardado para a próxima volta
 }</code></pre>
-<p>O <code>while</code> só consome o que já está no buffer de entrada e termina; ele não fica esperando bytes novos. A linha
-incompleta continua guardada em <code>linha</code> até a próxima volta.</p>
-<p><b>3.</b> É a versão <b>bloqueante</b>: enquanto o <code>\\n</code> não chega, o programa fica parado dentro de
-<code>esperaComando()</code> e <code>verificaCortina()</code> não roda. Se o computador da célula demora para mandar o próximo
-comando, ou uma linha chega cortada, o braço continua se movendo sem ninguém olhar a cortina de luz, com o operador ao lado.</p>
-<p><b>4.</b> <code>MOVE W 10</code>: <code>ERR VALOR_INVALIDO</code>. <code>PULA</code>: <code>ERR COMANDO_DESCONHECIDO</code>.
-Com uma resposta para cada linha, o computador da célula sabe se o comando foi executado (<code>OK</code>) ou recusado
-(<code>ERR</code>) e só manda o próximo depois disso; se a resposta não vier dentro de um tempo limite, ele para a sequência
-e avisa o operador, em vez de seguir mandando movimentos sem saber o que o braço fez.</p>`,
+<p>Com os pedaços: volta 1 guarda <code>"MOVE X 1"</code> e não executa nada; volta 2 completa e <b>executa MOVE X 120</b> e
+guarda <code>"GARRA FE"</code>; volta 3 completa e <b>executa GARRA FECHA</b>. Em todas as voltas o <code>loop()</code> chega a
+<code>verificaCortina()</code>.</p>`,
       rubrica: [
-        { criterio: 'Executa MOVE X 120 na 2ª volta e GARRA FECHA na 3ª, guardando o pedaço incompleto entre as voltas.', pontos: 0.75 },
-        { criterio: 'recebeSerial() com available()/read(), acumula até o \\n, trata o \\r, sem delay() e sem laço que espere bytes novos; loop() chama a cortina a cada volta.', pontos: 1 },
-        { criterio: 'Explica que a versão bloqueante deixa a cortina de luz sem verificação enquanto espera a linha.', pontos: 0.75 },
-        { criterio: 'Responde ERR VALOR_INVALIDO e ERR COMANDO_DESCONHECIDO e explica que a resposta a cada linha permite ao computador saber o que foi feito.', pontos: 0.5 }
+        { criterio: 'Discorda: a espera pelo \\n é bloqueante e deixa a cortina de luz sem verificação enquanto a linha não chega.', pontos: 1 },
+        { criterio: 'Descreve a recepção com available()/read() que acumula a linha e só trata o comando no \\n, sem laço que espere bytes novos.', pontos: 1.25 },
+        { criterio: 'Mostra que MOVE X 120 executa na 2ª volta e GARRA FECHA na 3ª.', pontos: 0.75 }
       ]
     }
   ]
-});
-
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-11',
   titulo: 'Casa: o lembrete de remédio de quem mora sozinha',
-  temas: ['código de 3 endereços com desvios', 'blocos básicos', 'produtor-consumidor', 'condição de corrida', 'Promise com tempo limite', 'async/await'],
+  temas: ['código de 3 endereços', 'otimização de laço e volatile', 'produtor-consumidor', 'deadlock', 'event loop', 'async/await'],
   contexto: `<p>Dona Lúcia, 82 anos, mora sozinha. A filha instalou em casa um <b>hub</b> (um computador pequeno com Linux) que controla um
 porta-comprimidos com sensor na tampa e recebe, por BLE, os sinais de um <b>pingente detector de queda</b> que ela usa no
 pescoço. As regras do hub são escritas numa pequena linguagem e compiladas para um código intermediário. A regra do remédio
@@ -1558,270 +995,165 @@ enquanto (tomou == 0 e tentativas &lt; 3) {
 }
 se (tomou == 0) { avisar(filha); }</code></pre>
 <p>A variável <code>tomou</code> é posta em 1 por <b>outra thread</b> do hub, quando o sensor da tampa detecta a abertura. No hub,
-uma thread de rádio recebe os eventos BLE e os coloca numa fila de 8 posições, de onde uma thread de regras os retira.</p>`,
+uma thread de rádio recebe os eventos BLE e os coloca numa <b>fila de 8 posições</b>, de onde uma thread de regras os retira.</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<ol>
-<li>Gere o código de 3 endereços da regra, com temporários <code>_TEMP</code>, rótulos e desvios no formato
-<code>if x goto L</code>, <code>ifFalse x goto L</code> e <code>goto L</code>. Traduza o <code>e</code> em curto-circuito.</li>
-<li>Divida o código em blocos básicos (diga quais instruções são líderes) e dê as arestas do grafo de fluxo de controle.</li>
-<li>Simule: Dona Lúcia abre a tampa durante a segunda espera. Quantos lembretes tocam e a filha é avisada? E se ela nunca abrir?</li>
-<li>Um otimizador percebe que nenhuma instrução do laço escreve em <code>tomou</code> e lê a variável uma vez só, antes do laço.
-O que muda no comportamento? O que o compilador precisa saber sobre <code>tomou</code>?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> (Nos slides, o gerador transpila o <code>if</code> para um <code>if</code> de Python; aqui, como num bytecode,
-o controle de fluxo vira desvios para rótulos.)</p>
-<pre><code>        tentativas = 0
-L1:     _TEMP1 = tomou == 0
-        ifFalse _TEMP1 goto L2       # curto-circuito: se o 1º falha, nem testa o 2º
-        _TEMP2 = tentativas &lt; 3
-        ifFalse _TEMP2 goto L2
-        call tocar, lembrete
-        call esperar, 300
-        _TEMP3 = tentativas + 1
-        tentativas = _TEMP3
-        goto L1
-L2:     _TEMP4 = tomou == 0
-        ifFalse _TEMP4 goto L3
-        call avisar, filha
-L3:     (fim)</code></pre>
-<p><b>2.</b> Líderes: a 1ª instrução; todo alvo de desvio (L1, L2, L3); toda instrução logo depois de um desvio
-(<code>_TEMP2 = …</code>, <code>call tocar</code>, <code>call avisar</code>).</p>
-<div class="tabela-rolavel"><table>
-<tr><th>bloco</th><th>conteúdo</th><th>sucessores</th></tr>
-<tr><td>B1</td><td>tentativas = 0</td><td>B2</td></tr>
-<tr><td>B2</td><td>L1: _TEMP1 = tomou == 0; ifFalse _TEMP1 goto L2</td><td>B3, B5</td></tr>
-<tr><td>B3</td><td>_TEMP2 = tentativas &lt; 3; ifFalse _TEMP2 goto L2</td><td>B4, B5</td></tr>
-<tr><td>B4</td><td>tocar; esperar; _TEMP3 = tentativas + 1; tentativas = _TEMP3; goto L1</td><td>B2 (aresta de volta: o laço)</td></tr>
-<tr><td>B5</td><td>L2: _TEMP4 = tomou == 0; ifFalse _TEMP4 goto L3</td><td>B6, B7</td></tr>
-<tr><td>B6</td><td>call avisar, filha</td><td>B7</td></tr>
-<tr><td>B7</td><td>L3: fim</td><td>–</td></tr>
-</table></div>
-<p><b>3.</b> 1ª volta: tomou = 0, tentativas = 0 → toca, espera, tentativas = 1. 2ª volta: toca, e durante a espera tomou vira 1;
-tentativas = 2. Em L1, <code>tomou == 0</code> é falso → L2; lá, falso de novo → L3. <b>2 lembretes</b>, filha <b>não</b> é
-avisada. Se ela nunca abrir: 3 lembretes (tentativas 0, 1, 2), o teste <code>tentativas &lt; 3</code> falha com 3 e a filha é
-avisada depois de 3 × 300 s = <b>15 min</b>.</p>
-<p><b>4.</b> Lendo <code>tomou</code> uma vez só, o laço nunca vê a tampa aberta: tocaria os 3 lembretes e <b>avisaria a filha
-mesmo com o remédio tomado</b> (alarme falso). A otimização seria correta num programa de uma thread só, mas aqui
-<code>tomou</code> é escrita por outra thread. O compilador precisa saber que a variável é compartilhada (em C,
-<code>volatile</code> ou, melhor, acesso atômico/sincronizado) para reler a memória a cada teste.</p>`,
+      enunciado: `<p>No código de 3 endereços da regra, o teste do laço começa com <code>L1: _T1 = tomou == 0</code> e
+<code>ifFalse _T1 goto L2</code>. Um otimizador percebeu que nenhuma instrução do laço escreve em <code>tomou</code>, moveu
+<code>_T1 = tomou == 0</code> para antes de <code>L1</code> e reaproveitou <code>_T1</code> também no teste final
+<code>se (tomou == 0)</code>. Você manteria essa otimização? Justifique simulando o caso em que Dona Lúcia abre a tampa durante
+a <b>segunda espera</b>, com e sem a otimização, e diga o que o compilador precisa saber sobre <code>tomou</code>.</p>`,
+      esperado: `<p><b>Sem a otimização:</b> 1ª volta: <code>tomou</code> = 0, toca, espera, tentativas = 1. 2ª volta: toca e, durante a
+espera, <code>tomou</code> vira 1; tentativas = 2. Em L1 o teste relê <code>tomou</code>: <code>tomou == 0</code> é falso, sai
+do laço; o teste final também é falso. <b>2 lembretes, filha não é avisada.</b></p>
+<p><b>Com a otimização:</b> <code>_T1</code> é calculado uma vez, com <code>tomou</code> = 0, e fica verdadeiro para sempre. O
+laço não vê a tampa aberta e para só quando <code>tentativas</code> chega a 3: <b>3 lembretes</b>, e o teste final usa o mesmo
+<code>_T1</code>, então <b>a filha é avisada com o remédio já tomado</b> (alarme falso, depois de 3 × 300 s = 15 min).</p>
+<p><b>Não manteria</b> a otimização como está. Ela só é correta num programa de uma thread; aqui <code>tomou</code> é escrita
+por outra thread. O compilador precisa saber que a variável é <b>compartilhada</b> e pode mudar fora do código que ele vê (em C,
+<code>volatile</code> ou, melhor, acesso atômico ou sincronizado), para reler a memória a cada teste. Também se aceita "manteria
+a otimização para as outras variáveis, marcando <code>tomou</code> como volatile/atômica".</p>`,
       rubrica: [
-        { criterio: 'Código de 3 endereços com rótulos, teste no topo do laço, curto-circuito do "e" (dois ifFalse para L2), incremento via _TEMP e goto de volta.', pontos: 1.25 },
-        { criterio: 'Líderes e blocos básicos corretos, com as arestas do grafo (incluindo a aresta de volta B4 → B2).', pontos: 1 },
-        { criterio: 'Simulação: 2 lembretes e sem aviso; sem abrir, 3 lembretes e aviso após 15 min.', pontos: 0.5 },
-        { criterio: 'Explica que a otimização faz o laço ignorar a outra thread (alarme falso) e que a variável precisa ser marcada como compartilhada (volatile/atômica).', pontos: 0.75 }
+        { criterio: 'Simula sem a otimização: 2 lembretes e a filha não é avisada.', pontos: 1 },
+        { criterio: 'Simula com a otimização: o laço não vê a tampa, 3 lembretes e aviso à filha (alarme falso).', pontos: 1.25 },
+        { criterio: 'Conclui que a otimização é errada porque tomou é escrita por outra thread e diz que a variável deve ser marcada como compartilhada (volatile/atômica).', pontos: 1.25 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>A thread de rádio (produtora) põe eventos na fila circular de 8 posições; a thread de regras (consumidora) os tira.</p>
-<ol>
-<li>Escreva o pseudocódigo das duas threads com três semáforos, dando o valor inicial e o papel de cada um.</li>
-<li>Um colega inverte, na produtora, a ordem dos dois DOWN (pega o mutex primeiro). Mostre a situação em que o sistema trava.</li>
-<li>O hub também conta os eventos recebidos com <code>total++</code>, feito pelas duas threads de rádio (uma para o pingente e
-outra para o porta-comprimidos), sem proteção. Mostre, com LOAD, ADD e STORE, como dois eventos podem virar um só no total.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> <code>vazias = 8</code> (posições livres, semáforo contador), <code>cheias = 0</code> (eventos à espera, contador),
-<code>mutex = 1</code> (exclusão mútua nos índices e na fila).</p>
-<pre><code>Produtora (rádio)                 Consumidora (regras)
-loop:                             loop:
-  e = recebe_evento()               DOWN(cheias)     # dorme se a fila está vazia
-  DOWN(vazias)  # dorme se cheia    DOWN(mutex)
-  DOWN(mutex)                         e = fila[saida]; saida = (saida + 1) % 8
-    fila[entrada] = e               UP(mutex)
-    entrada = (entrada + 1) % 8     UP(vazias)
-  UP(mutex)                         trata(e)
-  UP(cheias)</code></pre>
-<p><b>2.</b> Fila cheia (vazias = 0). A produtora faz DOWN(mutex) (consegue) e DOWN(vazias) (dorme, <b>segurando o mutex</b>).
-A consumidora faz DOWN(cheias) (consegue) e DOWN(mutex) (dorme, porque o mutex está com a produtora). Cada uma espera algo
-que só a outra libera: <b>deadlock</b>. Regra: primeiro o semáforo de condição (vazias/cheias), depois o mutex, e nunca
-dormir segurando o mutex.</p>
-<p><b>3.</b> Com total = 41:</p>
-<pre><code>T1 (pingente)          T2 (porta-comprimidos)
-LOAD r, total   (41)
-                       LOAD r, total   (41)
-ADD  r, 1       (42)
-                       ADD  r, 1       (42)
-STORE total     (42)
-                       STORE total     (42)   # um evento sumiu: devia ser 43</code></pre>
-<p>É uma <b>condição de corrida</b>: o resultado depende da intercalação. Correção: tornar o incremento uma região crítica
-(DOWN/UP de um mutex em volta) ou usar uma instrução atômica de incremento.</p>`,
+      enunciado: `<p>A fila entre a thread de rádio (produtora) e a de regras (consumidora) usa três semáforos:
+<code>vazias = 8</code>, <code>cheias = 0</code> e <code>mutex = 1</code>. Um colega escreveu a produtora pegando o mutex
+primeiro e diz que "a ordem dos dois DOWN não importa, porque os dois vêm antes de mexer na fila":</p>
+<pre><code>Produtora                      Consumidora
+DOWN(mutex); DOWN(vazias)      DOWN(cheias); DOWN(mutex)
+  põe evento na fila             tira evento da fila
+UP(mutex); UP(cheias)          UP(mutex); UP(vazias)</code></pre>
+<p>Você concorda? Justifique mostrando uma sequência de passos com a fila cheia e diga qual deve ser a ordem na produtora.</p>`,
+      esperado: `<p><b>Discordo.</b> Com a fila cheia (<code>vazias</code> = 0, <code>cheias</code> = 8):</p>
+<ul>
+<li>A produtora faz DOWN(mutex): consegue (mutex vai a 0).</li>
+<li>A produtora faz DOWN(vazias): vazias = 0, então ela <b>dorme segurando o mutex</b>.</li>
+<li>A consumidora faz DOWN(cheias): consegue.</li>
+<li>A consumidora faz DOWN(mutex): o mutex está com a produtora, então ela também dorme.</li>
+</ul>
+<p>A produtora espera uma posição vazia, que só a consumidora libera; a consumidora espera o mutex, que só a produtora libera:
+<b>deadlock</b>. O hub para de tratar os eventos, inclusive os do pingente de queda.</p>
+<p><b>Ordem correta:</b> primeiro o semáforo de condição, depois o mutex: <code>DOWN(vazias); DOWN(mutex)</code>. Assim a
+produtora só pega o mutex quando já tem uma posição garantida e nunca dorme segurando o mutex.</p>`,
       rubrica: [
-        { criterio: 'vazias = 8, cheias = 0, mutex = 1, com o papel de cada um.', pontos: 0.75 },
-        { criterio: 'Pseudocódigo com DOWN(vazias)/DOWN(cheias) antes do DOWN(mutex), UPs corretos e índices circulares % 8.', pontos: 1 },
-        { criterio: 'Mostra o deadlock da ordem invertida com a fila cheia (produtora dorme com o mutex, consumidora espera o mutex).', pontos: 1 },
-        { criterio: 'Intercalação LOAD/ADD/STORE que perde um incremento (41 → 42 em vez de 43) e correção com mutex ou atômico.', pontos: 0.75 }
+        { criterio: 'Mostra a sequência com a fila cheia: produtora pega o mutex e dorme em vazias; consumidora dorme no mutex.', pontos: 1.5 },
+        { criterio: 'Nomeia a situação como deadlock, explicando que cada thread espera algo que só a outra libera.', pontos: 1 },
+        { criterio: 'Dá a ordem correta DOWN(vazias) antes de DOWN(mutex), com a regra de não dormir segurando o mutex.', pontos: 1 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>Na versão nova, o hub roda as regras em JavaScript. O porta-comprimidos é um Arduino ligado ao hub pela USB
-serial: ele manda a linha <code>EVT TAMPA ABERTA</code> quando a tampa abre e toca o lembrete quando recebe <code>BIPE</code>.
-Cada linha recebida chega à função <code>receberLinha(linha)</code>, e <code>enviarLinha(texto)</code> manda uma linha ao
-Arduino.</p>
-<ol>
-<li>Escreva <code>aguardarTampa(duracao)</code>, que devolve uma <b>Promise</b>: resolve com <code>'ABERTA'</code> se a tampa
-abrir antes de <code>duracao</code> milissegundos, ou com <code>null</code> se o tempo acabar. Escreva também o trecho de
-<code>receberLinha</code> que a resolve.</li>
-<li>Reescreva a regra do remédio da manhã como uma função <code>async</code> que usa <code>await aguardarTampa(...)</code>.</li>
-<li>Por que <code>clearTimeout</code> quando a tampa abre? E por que o <code>await</code> de 5 minutos não trava o hub?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<pre><code>let esperando = null;   // resolve de quem espera a tampa
-let timer = null;
-
-function aguardarTampa(duracao) {
-  return new Promise((resolve) => {
-    esperando = resolve;
-    timer = setTimeout(() => {         // o tempo acabou
-      esperando = null;
-      resolve(null);
-    }, duracao);
-  });
-}
-
-function receberLinha(linha) {
-  if (linha.trim() === 'EVT TAMPA ABERTA' &amp;&amp; esperando) {
-    clearTimeout(timer);               // cancela o tempo limite
-    const r = esperando;
-    esperando = null;
-    r('ABERTA');
-  }
-}</code></pre>
-<p><b>2.</b></p>
+      enunciado: `<p>Na versão nova, o hub roda as regras em JavaScript (Node.js). O porta-comprimidos é um Arduino ligado ao hub pela
+USB serial: manda a linha <code>EVT TAMPA ABERTA</code> quando a tampa abre e toca o lembrete quando recebe <code>BIPE</code>.
+Já existe <code>aguardarTampa(ms)</code>, que devolve uma Promise: resolve com <code>'ABERTA'</code> se a linha da tampa chegar
+antes de <code>ms</code> milissegundos, ou com <code>null</code> se o tempo acabar. Para a espera de 5 minutos, um colega
+propõe um laço que confere o relógio até passar 300 s; outro propõe <code>await aguardarTampa(300000)</code>. Escolha uma das
+propostas, justificando com o que acontece com a linha <code>EVT TAMPA ABERTA</code> durante a espera, e escreva a regra do
+remédio da manhã com a proposta escolhida.</p>`,
+      esperado: `<p><b>Escolha: <code>await aguardarTampa(300000)</code>.</b> O Node.js tem uma thread só para o código JavaScript.
+O laço que confere o relógio é uma <b>espera ocupada</b>: enquanto ele gira, o event loop não roda nenhum outro código, então a
+linha <code>EVT TAMPA ABERTA</code> fica parada na fila de eventos e só seria tratada depois dos 5 minutos. A regra nunca veria
+a tampa aberta a tempo, e o hub também deixaria de tratar o pingente de queda. Com <code>await</code>, só a função da regra fica
+suspensa; o event loop continua livre, recebe a linha da tampa e resolve a Promise.</p>
 <pre><code>async function remedioManha() {
   for (let tentativas = 0; tentativas &lt; 3; tentativas++) {
     enviarLinha('BIPE');                      // tocar(lembrete)
-    const r = await aguardarTampa(300000);    // até 300 s = 5 min
+    const r = await aguardarTampa(300000);    // até 5 min
     if (r === 'ABERTA') return;               // tomou: fim da regra
   }
   avisar('filha');                            // 3 lembretes sem abrir
 }</code></pre>
-<p>A variável <code>tomou</code>, escrita por outra thread, deixa de existir: a abertura da tampa chega como evento e resolve a
-Promise. Se ela nunca abrir, são 3 lembretes e o aviso sai depois de 3 × 5 = 15 min.</p>
-<p><b>3.</b> Quando a tampa abre, a espera acabou; o <code>clearTimeout</code> cancela o timer que não é mais necessário. Sem
-ele, o timer ainda dispararia minutos depois e, neste código, apagaria <code>esperando</code>, que talvez já pertença à espera
-seguinte: a próxima abertura da tampa seria ignorada. O <code>await</code> não trava porque só a função
-<code>remedioManha</code> fica suspensa até a Promise resolver; enquanto isso o hub continua recebendo linhas (inclusive a da
-tampa) e rodando as outras regras.</p>`,
+<p>A variável <code>tomou</code>, escrita por outra thread, deixa de existir: a abertura da tampa chega como evento.</p>`,
       rubrica: [
-        { criterio: 'aguardarTampa devolve uma Promise com setTimeout que resolve null; receberLinha reconhece EVT TAMPA ABERTA, faz clearTimeout e resolve com ABERTA.', pontos: 1.25 },
-        { criterio: 'Regra async com até 3 lembretes, await aguardarTampa(300000), saída ao abrir e aviso à filha depois de 3 tentativas.', pontos: 0.75 },
-        { criterio: 'Explica o clearTimeout (timer esquecido dispara depois e atrapalha a espera seguinte) e que o await suspende só a função, sem travar o hub.', pontos: 1 }
+        { criterio: 'Escolhe o await e explica que o laço de espera ocupa a única thread do JavaScript e impede o tratamento da linha da tampa.', pontos: 1.25 },
+        { criterio: 'Explica que o await suspende só a função da regra, deixando o event loop livre.', pontos: 0.5 },
+        { criterio: 'Regra async com até 3 BIPEs, await aguardarTampa(300000), saída ao receber ABERTA e aviso à filha depois de 3 tentativas.', pontos: 1.25 }
       ]
     }
   ]
-});
-
-window.DATA.discursivas.push({
+},
+{
   id: 'disc-12',
   titulo: 'Educação: o monitor de CO₂ da sala de aula',
-  temas: ['hierarquia de Chomsky', 'lema do bombeamento', 'autômato de pilha', 'cache de mapeamento direto', 'falta por conflito', 'bloqueante × não bloqueante', 'sensores × atuadores'],
+  temas: ['hierarquia de Chomsky', 'expressão regular × autômato de pilha', 'cache de mapeamento direto', 'falta por conflito', 'AMAT', 'bloqueante × não bloqueante'],
   contexto: `<p>Uma escola pública instalou em cada sala um monitor de CO₂: com 35 alunos (alguns com asma) e janelas fechadas, o CO₂ sobe
 e indica ar mal renovado. O monitor mostra um semáforo para a professora (nesta escola: verde abaixo de 1000 ppm, amarelo de
 1000 a 1500 ppm, vermelho acima de 1500 ppm; são os limiares adotados no exercício) e manda pacotes ao servidor da secretaria,
 que gera relatórios por sala.</p>
-<p>O monitor usa um microcontrolador com uma pequena cache de dados e lê um sensor de CO₂ por <b>I2C</b>. Cada pacote enviado
-ao servidor tem a identificação da sala seguida de leituras, codificadas como símbolos: <b>c</b> (uma leitura de CO₂),
-<b>t</b> (temperatura) e <b>u</b> (umidade).</p>`,
+<p>O monitor usa um microcontrolador com uma pequena <b>cache de dados</b>. Cada pacote enviado ao servidor tem o <b>código da
+sala</b> (uma letra maiúscula seguida de exatamente 3 dígitos, ex.: <code>B204</code>) seguido das leituras, codificadas como
+símbolos: <b>c</b> (uma leitura de CO₂) e <b>t</b> (a temperatura correspondente). Um pacote válido tem n leituras de CO₂
+seguidas das n temperaturas, sem espaços, no formato c<sup>n</sup>t<sup>n</sup> com n ≥ 1 (ex.: <code>B204cccttt</code>,
+com n = 3).</p>`,
   itens: [
     {
       letra: 'a', area: 'Linguagens formais e compiladores',
-      enunciado: `<p>Considere as linguagens:</p>
+      enunciado: `<p>Um colega propôs validar o pacote inteiro no servidor com uma única expressão regular,
+<code>[A-Z][0-9][0-9][0-9]c+t+</code>, "porque o formato é simples". Você concorda? Justifique classificando na hierarquia de
+Chomsky as duas partes do pacote (o código da sala e as leituras c<sup>n</sup>t<sup>n</sup>), dizendo que máquina reconhece
+cada uma, e indique como o validador deve conferir as leituras.</p>`,
+      esperado: `<p><b>Discordo</b> (a expressão serve para o código da sala, mas não para as leituras).</p>
 <ul>
-<li>L1: códigos de sala, uma letra maiúscula seguida de exatamente 3 dígitos (ex.: <code>B204</code>).</li>
-<li>L2 = { c<sup>n</sup> t<sup>n</sup> | n ≥ 1 }: n leituras de CO₂ seguidas das n temperaturas correspondentes.</li>
-<li>L3 = { c<sup>n</sup> t<sup>n</sup> u<sup>n</sup> | n ≥ 1 }: o mesmo, com as n umidades no fim.</li>
+<li><b>Código da sala:</b> linguagem <b>regular</b> (é até finita: 26 × 1000 = 26.000 cadeias). Basta um <b>AFD</b>, e
+<code>[A-Z][0-9][0-9][0-9]</code> está correta.</li>
+<li><b>Leituras c<sup>n</sup>t<sup>n</sup>:</b> linguagem <b>livre de contexto, não regular</b> (é a a<sup>n</sup>b<sup>n</sup>).
+É preciso contar quantos c vieram para comparar com os t, e n não tem limite; um AFD tem número finito de estados e não consegue
+contar sem limite. A expressão <code>c+t+</code> aceita pacotes errados, como <code>B204ccct</code> (3 leituras, 1 temperatura).</li>
 </ul>
-<ol>
-<li>Classifique cada uma na menor classe da hierarquia de Chomsky a que ela pertence e diga que máquina a reconhece.</li>
-<li>Prove, pelo lema do bombeamento, que L2 não é regular.</li>
-<li>Construa um autômato de pilha para L2 (transições no formato "lido, desempilhado → empilhado") e mostre a execução em
-<code>cctt</code>.</li>
-<li>O servidor precisa aceitar pacotes como os de L3. Na prática, como um compilador/validador lida com esse tipo de restrição,
-sem construir uma máquina mais poderosa?</li>
-</ol>`,
-      esperado: `<p><b>1.</b></p>
-<div class="tabela-rolavel"><table>
-<tr><th>linguagem</th><th>classe</th><th>máquina</th><th>por quê</th></tr>
-<tr><td>L1</td><td><b>regular</b> (é até finita: 26 × 10<sup>3</sup> = 26.000 cadeias)</td><td>AFD</td><td>expressão regular <code>[A-Z][0-9][0-9][0-9]</code>; nada a contar além de uma posição fixa.</td></tr>
-<tr><td>L2</td><td><b>livre de contexto</b>, não regular</td><td>autômato de pilha</td><td>é a a<sup>n</sup>b<sup>n</sup> dos slides: precisa contar os c, e a pilha conta.</td></tr>
-<tr><td>L3</td><td><b>sensível ao contexto</b>, não livre de contexto</td><td>autômato linearmente limitado</td><td>é a a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>: depois de casar c com t, a pilha esvaziou e não sobra o n para comparar com os u.</td></tr>
-</table></div>
-<p><b>2.</b> Suponha L2 regular, com comprimento de bombeamento p. Escolha s = c<sup>p</sup>t<sup>p</sup> ∈ L2, com |s| = 2p ≥ p.
-Qualquer divisão s = xyz com |xy| ≤ p e |y| ≥ 1 tem x e y só com c: y = c<sup>k</sup>, k ≥ 1. Bombeando com i = 2:
-xy<sup>2</sup>z = c<sup>p+k</sup>t<sup>p</sup>, com mais c do que t, logo ∉ L2. Contradição com o lema: <b>L2 não é regular</b>.</p>
-<p><b>3.</b> M = ({q0, q1, q2, q3}, {c, t}, {C, $}, δ, q0, {q3}):</p>
-<pre><code>q0 --ε, ε → $--> q1     marca o fundo da pilha
-q1 --c, ε → C--> q1     empilha um C por leitura de CO₂
-q1 --t, C → ε--> q2     primeira temperatura: desempilha um C
-q2 --t, C → ε--> q2     cada temperatura desempilha um C
-q2 --ε, $ → ε--> q3     fundo à vista: aceita (q3 final)</code></pre>
-<div class="tabela-rolavel"><table>
-<tr><th>passo</th><th>estado</th><th>resta na fita</th><th>pilha (topo à direita)</th><th>transição</th></tr>
-<tr><td>0</td><td>q0</td><td>cctt</td><td>(vazia)</td><td>—</td></tr>
-<tr><td>1</td><td>q1</td><td>cctt</td><td>$</td><td>ε, ε → $</td></tr>
-<tr><td>2</td><td>q1</td><td>ctt</td><td>$ C</td><td>c, ε → C</td></tr>
-<tr><td>3</td><td>q1</td><td>tt</td><td>$ C C</td><td>c, ε → C</td></tr>
-<tr><td>4</td><td>q2</td><td>t</td><td>$ C</td><td>t, C → ε</td></tr>
-<tr><td>5</td><td>q2</td><td>(nada)</td><td>$</td><td>t, C → ε</td></tr>
-<tr><td>6</td><td>q3</td><td>(nada)</td><td>(vazia)</td><td>ε, $ → ε: fita lida, estado final, <b>aceita</b></td></tr>
-</table></div>
-<p><b>4.</b> Separando forma de contagem: o pacote passa a ter um cabeçalho com n (ex.: <code>B204 n=3 ccc ttt uuu</code>), a
-gramática aceita qualquer quantidade de c, t e u em blocos (forma regular/livre de contexto) e a <b>análise semântica</b>
-confere que os três blocos têm o tamanho declarado, contando com variáveis comuns. É o mesmo que acontece com "declarar antes de
-usar": os aspectos sensíveis ao contexto ficam para a semântica, com estruturas auxiliares, e não para a gramática.</p>`,
+<p><b>Como conferir:</b> com um <b>autômato de pilha</b> (empilha um símbolo a cada c, desempilha um a cada t, aceita se a pilha
+esvazia no fim) ou com um analisador sintático baseado numa gramática livre de contexto, como <code>L → c L t | c t</code>.
+Também se aceita: a expressão regular confere só a forma (c+t+) e a <b>análise semântica</b> confere, com dois contadores, que
+o número de c é igual ao de t.</p>`,
       rubrica: [
-        { criterio: 'Classifica L1 regular (AFD), L2 livre de contexto não regular (AP) e L3 sensível ao contexto não LLC, com justificativa.', pontos: 1 },
-        { criterio: 'Prova pelo lema: s = cᵖtᵖ, y só com c por |xy| ≤ p, xy²z com mais c que t ∉ L2.', pontos: 1 },
-        { criterio: 'AP correto (marcador $, empilha por c, desempilha por t, aceita ao ver $) e execução em cctt até o estado final.', pontos: 1 },
-        { criterio: 'Propõe cabeçalho com n e checagem das contagens na análise semântica.', pontos: 0.5 }
+        { criterio: 'Classifica o código da sala como regular, reconhecido por AFD (a expressão serve para ele).', pontos: 0.75 },
+        { criterio: 'Classifica cⁿtⁿ como livre de contexto e não regular, justificando que é preciso contar sem limite e o AFD tem estados finitos.', pontos: 1.25 },
+        { criterio: 'Mostra que c+t+ aceita pacote errado (número de c diferente do de t), com exemplo.', pontos: 0.5 },
+        { criterio: 'Indica autômato de pilha / analisador com gramática livre de contexto, ou contagem na análise semântica.', pontos: 1 }
       ]
     },
     {
       letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
-      enunciado: `<p>A cache de dados do microcontrolador tem 256 B, mapeamento direto, blocos de 16 B; endereços de 32 bits. O firmware
-calcula médias com o laço abaixo, em que <code>co2</code> começa em <code>0x20000000</code> e <code>temp</code> em
-<code>0x20000100</code> (inteiros de 4 bytes, 64 elementos cada):</p>
+      enunciado: `<p>A cache de dados tem <b>256 B</b>, mapeamento direto, blocos de <b>16 B</b>. O firmware calcula as médias com
+o laço abaixo; <code>co2</code> começa em <code>0x20000000</code> e <code>temp</code> em <code>0x20000100</code> (inteiros de
+4 bytes, 64 elementos cada). Acerto custa 1 ciclo e falta custa 20 ciclos a mais.</p>
 <pre><code>for (i = 0; i &lt; 64; i++) {
     soma_c += co2[i];
     soma_t += temp[i];
 }</code></pre>
-<ol>
-<li>Divida o endereço em tag, índice e deslocamento (quantos bits cada). Dê os três campos de <code>co2[1]</code> e de
-<code>temp[1]</code>.</li>
-<li>Quantas faltas o laço gera, e de que tipo (3 Cs)? Qual o AMAT dos acessos aos vetores, com acerto de 1 ciclo e penalidade
-de 20 ciclos?</li>
-<li>Proponha duas correções e calcule as faltas e o AMAT com elas.</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Deslocamento = log₂ 16 = <b>4 bits</b>; linhas = 256 / 16 = 16 → índice de <b>4 bits</b>; tag = 32 − 4 − 4 =
-<b>24 bits</b>.</p>
+<p>Há duas propostas: trocar o microcontrolador por um com cache de <b>512 B</b> (mesmo mapeamento e bloco, mais caro) ou
+manter o chip e começar <code>temp</code> <b>16 B depois</b> (<code>0x20000110</code>). Explique por que o laço tem tantas faltas
+hoje e escolha uma das propostas, justificando com o número de faltas e o AMAT antes e depois.</p>`,
+      esperado: `<p><b>Hoje:</b> a cache tem 256 / 16 = 16 linhas. Índice = (endereço / 16) mod 16. <code>co2[0]</code>: 0x20000000 →
+índice 0; <code>temp[0]</code>: 0x20000100 → bloco 0x2000010, índice 0. Os vetores estão a 256 B de distância, o tamanho
+exato da cache, então <code>co2[i]</code> e <code>temp[i]</code> caem sempre na <b>mesma linha</b> e um expulsa o outro a cada
+acesso. Resultado: <b>128 faltas em 128 acessos</b> (96 delas são <b>faltas por conflito</b>; só 32 são compulsórias).
+AMAT = 1 + 1,0 × 20 = <b>21 ciclos</b>.</p>
+<p><b>Depois (as duas propostas dão o mesmo resultado):</b></p>
 <ul>
-<li><code>co2[1]</code> = 0x20000004: deslocamento 4, índice 0, tag 0x200000.</li>
-<li><code>temp[1]</code> = 0x20000104: deslocamento 4, índice (0x104 &gt;&gt; 4) mod 16 = 0x10 mod 16 = <b>0</b>, tag 0x200001.</li>
+<li>Cache de 512 B: 32 linhas; <code>temp[0]</code> cai no índice 0x2000010 mod 32 = 16, longe de <code>co2</code> (índices 0 a 15).</li>
+<li><code>temp</code> em 0x20000110: <code>temp[i]</code> cai na linha seguinte à de <code>co2[i]</code>.</li>
 </ul>
-<p>Mesmo índice, tags diferentes: os dois vetores estão a 256 B de distância, exatamente o tamanho da cache.</p>
-<p><b>2.</b> A cada volta, <code>co2[i]</code> e <code>temp[i]</code> caem na mesma linha e um expulsa o outro: <b>todos os 128
-acessos faltam</b>. Só 32 delas seriam inevitáveis (<b>compulsórias</b>: o primeiro acesso a cada um dos 16 + 16 blocos);
-as outras 96 são <b>faltas por conflito</b>, apesar de a cache ter 15 linhas sem uso. AMAT = 1 + 1,0 × 20 =
-<b>21 ciclos</b>.</p>
-<p><b>3.</b> (i) <b>Deslocar</b> <code>temp</code> em 16 B (começar em 0x20000110, com um enchimento): o bloco de
-<code>temp[i]</code> cai na linha seguinte à de <code>co2[i]</code>. (ii) Cache <b>associativa de 2 vias</b>: 8 conjuntos de 2
-linhas, e os dois blocos convivem. Nos dois casos sobram só as <b>faltas compulsórias</b>: cada bloco de 16 B guarda 4
-inteiros, então 64 / 4 = 16 blocos por vetor → <b>32 faltas em 128 acessos (25%)</b>. AMAT = 1 + 0,25 × 20 = <b>6 ciclos</b>,
-3,5 vezes melhor. (Também resolveria intercalar os dados num vetor de estruturas {co2, temp}.)</p>`,
+<p>Sobram só as faltas compulsórias: cada bloco guarda 4 inteiros, 64 / 4 = 16 blocos por vetor → <b>32 faltas em 128
+acessos (25%)</b>. AMAT = 1 + 0,25 × 20 = <b>6 ciclos</b>, 3,5 vezes melhor.</p>
+<p><b>Escolha:</b> deslocar <code>temp</code> em 16 B, porque dá o mesmo ganho sem custo de hardware. Também se aceita a cache
+maior se a justificativa for proteger outros vetores do firmware contra conflitos parecidos.</p>`,
       rubrica: [
-        { criterio: 'Divide em 24 bits de tag, 4 de índice e 4 de deslocamento.', pontos: 0.5 },
-        { criterio: 'Campos de co2[1] (desl. 4, índice 0, tag 0x200000) e temp[1] (desl. 4, índice 0, tag 0x200001), notando o mesmo índice.', pontos: 0.75 },
-        { criterio: '128 faltas em 128 acessos, classificadas como conflito (além das compulsórias), e AMAT = 21 ciclos.', pontos: 1 },
-        { criterio: 'Propõe deslocar o vetor (padding) e/ou associatividade (ou vetor de estruturas) e calcula 32 faltas (25%) e AMAT = 6 ciclos.', pontos: 1.25 }
+        { criterio: 'Mostra que co2[i] e temp[i] caem no mesmo índice (0) e classifica as faltas como conflito.', pontos: 1 },
+        { criterio: 'Hoje: 128 faltas em 128 acessos e AMAT = 21 ciclos.', pontos: 0.75 },
+        { criterio: 'Depois: 32 faltas (25%) e AMAT = 6 ciclos, para a proposta escolhida.', pontos: 1 },
+        { criterio: 'Escolha coerente: mesmo resultado, deslocar é de graça (ou cache maior com justificativa).', pontos: 0.75 }
       ]
     },
     {
       letra: 'c', area: 'Sistemas embarcados e comunicação',
-      enunciado: `<p>O firmware atual do monitor de CO₂ é este (o botão "silenciar" vai do pino 2 ao GND, com
-<code>INPUT_PULLUP</code>):</p>
+      enunciado: `<p>O firmware atual do monitor é este (o botão "silenciar" vai do pino 2 ao GND, com <code>INPUT_PULLUP</code>).
+A professora reclama que o botão quase nunca funciona, e a equipe nota que o LED de vida só muda a cada 10 s.</p>
 <pre><code>void loop() {
   int ppm = leCO2();                 // lê o sensor
   atualizaSemaforo(ppm);             // acende verde, amarelo ou vermelho
@@ -1830,48 +1162,308 @@ inteiros, então 64 / 4 = 16 blocos por vetor → <b>32 faltas em 128 acessos (2
   if (digitalRead(2) == LOW) silenciaBipe();
   delay(10000);                      // espera 10 s
 }</code></pre>
-<p>A professora reclama que o botão "silenciar" quase nunca funciona, e a equipe nota que o LED de vida só muda a cada 10 s.</p>
-<ol>
-<li>Classifique como sensor ou atuador: o sensor de CO₂, os LEDs do semáforo, o bipe e o botão silenciar.</li>
-<li>Explique a causa dos dois sintomas.</li>
-<li>Reescreva o <code>loop()</code> de forma não bloqueante: leitura a cada 10 s, LED de vida a cada 1 s e botão a cada volta.
-Que regra as tarefas seguem?</li>
-<li>Um colega propõe só trocar <code>delay(10000)</code> por <code>delay(100)</code>. Você concorda ou discorda?</li>
-</ol>`,
-      esperado: `<p><b>1.</b> Sensor de CO₂: <b>sensor</b>. LEDs do semáforo: <b>atuadores</b>. Bipe: <b>atuador</b>. Botão silenciar:
-<b>sensor</b> (entrada).</p>
-<p><b>2.</b> O <code>delay(10000)</code> deixa o programa parado 10 s em cada volta. O botão só é lido no instante entre um delay
-e outro, uma vez a cada 10 s: só funciona se a professora estiver apertando exatamente nesse instante. O LED de vida também só
-muda quando a volta acontece, a cada 10 s. É a versão <b>bloqueante</b>: enquanto espera, nenhuma outra tarefa roda.</p>
-<p><b>3.</b></p>
-<pre><code>unsigned long ultimaLeitura = 0, ultimoPisca = 0;
-
-void loop() {
-  unsigned long agora = millis();
-  if (agora - ultimaLeitura >= 10000) {     // a cada 10 s
-    ultimaLeitura = agora;
-    int ppm = leCO2();
-    atualizaSemaforo(ppm);
-    enviaLeitura(ppm);
-  }
-  if (agora - ultimoPisca >= 1000) {        // a cada 1 s
-    ultimoPisca = agora;
-    inverteLedVida();
-  }
-  if (digitalRead(2) == LOW) silenciaBipe();   // a cada volta
-}</code></pre>
-<p>Regra: nenhum <code>delay()</code> e nenhum laço que espere algo acontecer. Cada tarefa confere com <code>millis()</code> se
-já deu o seu tempo, faz um pouco e devolve o controle ao <code>loop()</code>, que roda muitas vezes por segundo.</p>
-<p><b>4.</b> <b>Discordo.</b> O programa continuaria bloqueante: o botão seria lido a cada 100 ms (melhora, mas um aperto curto
-ainda pode cair dentro do delay), e o LED de vida passaria a mudar a cada 100 ms, não a cada 1 s. Pior: o sensor seria lido e a
-leitura enviada ao servidor 10 vezes por segundo, 100 vezes mais do que o necessário. Cada tarefa precisa do seu próprio
-intervalo, o que o <code>millis()</code> resolve.</p>`,
+<p>Um colega propõe só trocar <code>delay(10000)</code> por <code>delay(100)</code>. Você concorda? Justifique explicando a
+causa dos dois sintomas e diga como o <code>loop()</code> deve ser reescrito.</p>`,
+      esperado: `<p><b>Causa:</b> o <code>delay(10000)</code> é <b>bloqueante</b>: o programa fica parado 10 s em cada volta. O botão
+só é lido no instante entre um delay e outro, uma vez a cada 10 s, então só funciona se a professora estiver apertando nesse
+instante. O LED de vida também só muda quando a volta acontece, a cada 10 s.</p>
+<p><b>Discordo do colega.</b> Com <code>delay(100)</code> o programa continua bloqueante e todas as tarefas passam a ter o mesmo
+ritmo: o LED muda a cada 100 ms (não a cada 1 s), e o sensor é lido e a leitura enviada ao servidor 10 vezes por segundo, 100
+vezes mais do que o necessário. O botão melhora, mas um aperto curto ainda pode cair dentro do delay.</p>
+<p><b>Reescrita:</b> sem <code>delay()</code>; cada tarefa confere com <code>millis()</code> se já passou o seu intervalo:</p>
+<pre><code>unsigned long agora = millis();
+if (agora - ultimaLeitura >= 10000) { ultimaLeitura = agora; /* lê, semáforo, envia */ }
+if (agora - ultimoPisca >= 1000)    { ultimoPisca = agora; inverteLedVida(); }
+if (digitalRead(2) == LOW) silenciaBipe();      // a cada volta</code></pre>`,
       rubrica: [
-        { criterio: 'Sensor de CO₂ e botão = sensores; LEDs e bipe = atuadores.', pontos: 0.5 },
-        { criterio: 'Atribui os dois sintomas ao delay(10000) bloqueante (botão lido uma vez a cada 10 s, LED só muda a cada volta).', pontos: 0.75 },
-        { criterio: 'loop() não bloqueante com millis(): leitura a cada 10 s, LED a cada 1 s, botão a cada volta, enunciando a regra (sem delay, sem laço de espera).', pontos: 1.25 },
-        { criterio: 'Discorda do delay(100): continua bloqueante e muda o ritmo de todas as tarefas juntas (leituras e envios demais).', pontos: 0.5 }
+        { criterio: 'Atribui os dois sintomas ao delay(10000) bloqueante (botão lido uma vez a cada 10 s, LED só muda a cada volta).', pontos: 1 },
+        { criterio: 'Discorda do delay(100): continua bloqueante e muda o ritmo de todas as tarefas (leituras e envios demais, LED errado).', pontos: 0.75 },
+        { criterio: 'Reescreve com millis(): leitura a cada 10 s, LED a cada 1 s e botão a cada volta, sem delay().', pontos: 1.25 }
       ]
     }
   ]
-});
+},
+{
+  id: 'disc-13',
+  titulo: 'Agro: as estufas da cooperativa',
+  temas: ['linguagem não regular', 'analisador sintático', 'IC × CPI × T', 'Lei de Amdahl', 'delay × millis'],
+  contexto: `<p>Uma cooperativa agrícola tem <b>40 estufas</b>, cada uma com um controlador Arduino que liga a bomba de irrigação.
+O agrônomo escreve as regras de irrigação numa pequena linguagem, dentro de um app, que compila a regra e a envia ao
+controlador. Exemplo de regra:</p>
+<pre><code>se (umidade &lt; 30 e (hora &gt; 6 ou chuva == 0)) entao liga bomba 10min;</code></pre>
+<p>Nas últimas semanas apareceram três problemas: algumas regras com <b>parênteses faltando</b> chegaram aos controladores e
+foram ignoradas sem aviso; o servidor central, que simula as regras de todas as estufas antes de enviar, está <b>lento demais</b>
+na época de plantio; e numa estufa o operador apertou o <b>botão de emergência</b> com a bomba ligada e <b>ela só desligou
+minutos depois</b>, alagando os canteiros.</p>
+<p>Você é a pessoa responsável pela parte técnica do projeto. Em todos os itens, a justificativa das decisões vale mais do que
+a simples citação de técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>Um colega propôs validar as regras no app usando <b>apenas uma expressão regular</b>, sem escrever um analisador
+sintático, "porque é mais simples". Você concorda ou discorda? Justifique considerando os parênteses aninhados das regras e
+indique qual etapa do compilador deve detectar uma regra com parêntese faltando.</p>`,
+      esperado: `<p><b>Discordo.</b> Validar os parênteses exige garantir que cada <code>(</code> aberto tenha o seu <code>)</code>, em
+qualquer profundidade. Essa estrutura é do tipo a<sup>n</sup>b<sup>n</sup>, que <b>não é regular</b>: uma expressão regular
+equivale a um AFD, que tem um número finito de estados e por isso não consegue contar uma profundidade sem limite.</p>
+<p>É preciso uma <b>gramática livre de contexto</b>, reconhecida por um analisador com pilha (autômato de pilha ou analisador
+descendente recursivo). O parêntese faltando é um <b>erro sintático</b>, detectado pelo <b>analisador sintático</b>; o léxico só
+separa os tokens.</p>`,
+      rubrica: [
+        { criterio: 'Discorda, explicando que o aninhamento de parênteses (aⁿbⁿ) não é regular e que um AFD/expressão regular tem memória finita.', pontos: 1.75 },
+        { criterio: 'Diz que é preciso uma gramática livre de contexto, reconhecida com pilha (autômato de pilha ou descendente recursivo).', pontos: 1 },
+        { criterio: 'Atribui a detecção do parêntese faltando ao analisador sintático (erro sintático).', pontos: 0.75 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>Para acelerar o servidor de simulação, a equipe tem dois planos e só pode pagar um.
+<b>Plano 1:</b> trocar o processador por um com <b>clock 2 vezes maior</b>; neste programa, o CPI sobe de <b>1,0 para 1,5</b>.
+<b>Plano 2:</b> manter o processador e paralelizar em <b>4 núcleos</b> a avaliação das regras, que é <b>80% do tempo</b> de
+execução; o restante continua sequencial. Escolha um dos planos, justifique com o cálculo do ganho de cada um e explique o
+que limita o ganho do plano escolhido.</p>`,
+      esperado: `<p><b>Plano 1:</b> Tempo = IC × CPI × T. T cai pela metade, mas o CPI sobe 1,5 vez: speedup = 2 / 1,5 ≈ <b>1,33</b>.</p>
+<p><b>Plano 2 (Amdahl):</b></p>
+<div class="box-formula">S = 1 / ((1 − 0,8) + 0,8 / 4) = 1 / (0,2 + 0,2) = 2,5</div>
+<p><b>Escolho o Plano 2</b>, que dá 2,5 contra 1,33. O que limita o ganho são os <b>20% sequenciais</b>: mesmo com infinitos
+núcleos, o máximo é 1 / 0,2 = <b>5</b>.</p>`,
+      rubrica: [
+        { criterio: 'Calcula o Plano 1 com IC × CPI × T: speedup 2 / 1,5 ≈ 1,33.', pontos: 1.25 },
+        { criterio: 'Calcula o Plano 2 com Amdahl: 1 / (0,2 + 0,2) = 2,5.', pontos: 1.25 },
+        { criterio: 'Escolhe o Plano 2 e aponta a parte sequencial (20%) como limite, com máximo 5.', pontos: 1 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>O trecho abaixo é o firmware do controlador da estufa que alagou. Explique por que a bomba demorou a desligar
+quando o botão foi apertado e descreva como o código deve ser reescrito para que o botão funcione a qualquer momento.</p>
+<pre><code>void loop() {
+  if (lerUmidade() &lt; 30) {
+    digitalWrite(BOMBA, HIGH);
+    delay(600000);              // 10 minutos
+    digitalWrite(BOMBA, LOW);
+  }
+  if (digitalRead(EMERGENCIA) == LOW) digitalWrite(BOMBA, LOW);
+}</code></pre>`,
+      esperado: `<p><b>Causa:</b> <code>delay(600000)</code> <b>bloqueia</b> o processador por 10 minutos. Durante esse tempo o
+<code>loop()</code> não volta ao início, e o botão só é lido depois que o delay termina.</p>
+<p><b>Correção (não bloqueante):</b> ao ligar a bomba, guardar <code>inicio = millis()</code> e marcar que ela está ligada. A
+cada passada do <code>loop()</code>: ler o botão primeiro e, se estiver apertado (LOW, por causa do pull-up), desligar a bomba
+na hora; depois, desligar a bomba se <code>millis() - inicio &gt;= 600000</code>. Como o <code>loop()</code> roda milhares de vezes
+por segundo, o botão é lido o tempo todo.</p>`,
+      rubrica: [
+        { criterio: 'Identifica o delay como bloqueante: o botão não é lido durante os 10 minutos.', pontos: 1 },
+        { criterio: 'Reescreve com millis(), guardando o instante de início e comparando millis() − início com 600000.', pontos: 1.25 },
+        { criterio: 'Lê o botão a cada passada do loop e desliga a bomba na hora.', pontos: 0.75 }
+      ]
+    }
+  ]
+},
+{
+  id: 'disc-14',
+  titulo: 'Saúde: as bombas de infusão do hospital',
+  temas: ['erro léxico × sintático × semântico', 'condição de corrida', 'mutex', 'Web Serial', 'linhas em pedaços', 'UART 8N1'],
+  contexto: `<p>Um hospital usa <b>bombas de infusão</b> que recebem a prescrição numa linguagem simples, digitada pela enfermagem num
+painel web, por exemplo <code>infundir soro 500 ml em 4h;</code>. O painel se comunica com cada bomba por <b>Web Serial</b>, a
+<b>9600 baud</b>. A bomba devolve uma linha de texto por leitura, com cerca de <b>25 bytes</b>, <b>20 vezes por segundo</b>.</p>
+<p>Três problemas foram relatados: prescrições com erro chegaram a ser enviadas; o <b>contador de alertas</b> do painel às vezes
+mostra menos alertas do que ocorreram; e na tela as leituras aparecem <b>cortadas ao meio</b>, por exemplo <code>VAZAO 12</code>
+numa linha e <code>5 ml/h</code> na seguinte.</p>
+<p>Você é a pessoa responsável pelo software do painel. Em todos os itens, a justificativa vale mais do que a citação de
+técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>A enfermagem digitou três prescrições com erro: (1) <code>infundir soro 5OO ml em 4h;</code>, com a letra O no lugar
+do zero; (2) <code>infundir soro ml 500 em 4h;</code>; (3) <code>infundir insulina 500 ml em 1h;</code>, sendo que a insulina tem
+limite cadastrado de 10 ml/h. Classifique cada erro pela etapa do compilador que deve detectá-lo e justifique por que o erro 3
+não pode ser pego pelas etapas anteriores.</p>`,
+      esperado: `<ol>
+<li><b>Léxico:</b> <code>5OO</code> não forma nenhum token válido (começa com dígito e depois vem letra).</li>
+<li><b>Sintático:</b> os tokens são válidos, mas a ordem não segue a gramática (falta o número antes de <code>ml</code>).</li>
+<li><b>Semântico:</b> tokens certos e frase dentro da gramática. Para achar o erro é preciso consultar a <b>tabela de
+símbolos</b> ou o cadastro (limite da insulina) e comparar valores: 500 ml em 1 h = 500 ml/h, acima de 10 ml/h.</li>
+</ol>
+<p>As etapas léxica e sintática só olham a <b>forma</b> do texto; o erro 3 está no <b>significado</b>, que só a análise semântica
+verifica.</p>`,
+      rubrica: [
+        { criterio: 'Classifica o erro 1 como léxico, justificando que "5OO" não forma token.', pontos: 0.75 },
+        { criterio: 'Classifica o erro 2 como sintático, justificando pela ordem dos tokens na gramática.', pontos: 0.75 },
+        { criterio: 'Classifica o erro 3 como semântico, citando a consulta à tabela de símbolos/cadastro e o cálculo 500 ml/h > 10 ml/h.', pontos: 1.25 },
+        { criterio: 'Explica que léxico e sintático verificam só a forma, não o significado.', pontos: 0.75 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>O painel tem duas threads, uma que lê a serial e outra que grava no banco, e <b>as duas</b> fazem
+<code>alertas = alertas + 1</code>. Um colega sugeriu <b>aumentar a prioridade</b> de uma das threads para resolver o contador
+errado. Você concorda ou discorda? Justifique explicando por que o contador perde alertas e proponha a correção.</p>`,
+      esperado: `<p><b>Discordo.</b> <code>alertas = alertas + 1</code> são três passos: ler, somar e gravar. Se as duas threads leem o
+mesmo valor antes de qualquer uma gravar, as duas gravam o mesmo resultado e um incremento se perde: é uma <b>condição de
+corrida</b>.</p>
+<p>Mudar a prioridade só muda quem roda mais; a troca de thread ainda pode acontecer no meio dos três passos. A correção é
+tornar a seção crítica exclusiva: <b>mutex</b> (ou semáforo com valor inicial 1, DOWN antes e UP depois) em volta do incremento,
+ou uma operação atômica.</p>`,
+      rubrica: [
+        { criterio: 'Explica a perda pelo ler-somar-gravar intercalado entre as duas threads (condição de corrida).', pontos: 1.5 },
+        { criterio: 'Discorda, explicando que prioridade não impede a troca de thread no meio da seção crítica.', pontos: 1 },
+        { criterio: 'Propõe exclusão mútua (mutex, semáforo iniciado em 1 ou operação atômica) em volta do incremento.', pontos: 1 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>O código abaixo mostra as leituras na tela. Explique por que as linhas aparecem cortadas e descreva a correção.
+Diga também se 9600 baud dá conta das 20 leituras por segundo, mostrando a conta no formato 8N1.</p>
+<pre><code>while (true) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  mostrarLinha(value);      // value já é texto
+}</code></pre>`,
+      esperado: `<p><b>Causa:</b> <code>reader.read()</code> devolve <b>pedaços</b> de tamanho qualquer, do jeito que chegam, e não linhas
+inteiras.</p>
+<p><b>Correção:</b> acumular o texto num <code>buffer</code>, separar com <code>buffer.split(/\\r?\\n/)</code>, guardar de volta o
+último pedaço, que pode estar incompleto (<code>buffer = linhas.pop()</code>), e mostrar só as linhas completas.</p>
+<p><b>Taxa:</b> 20 × 25 = 500 bytes/s. No 8N1 são 10 bits por byte: 500 × 10 = 5000 bits/s, cerca de 52% de 9600. <b>Dá
+conta.</b></p>`,
+      rubrica: [
+        { criterio: 'Explica que read() devolve pedaços e não linhas.', pontos: 1 },
+        { criterio: 'Corrige com buffer, divisão por fim de linha e guarda do último pedaço incompleto.', pontos: 1 },
+        { criterio: 'Calcula 5000 bits/s com 10 bits por byte e conclui que 9600 baud dá conta.', pontos: 1 }
+      ]
+    }
+  ]
+},
+{
+  id: 'disc-15',
+  titulo: 'Transporte: o computador de bordo dos ônibus',
+  temas: ['gramática ambígua', 'precedência', 'cache e AMAT', 'I2C × SPI'],
+  contexto: `<p>A prefeitura instalou, em <b>200 ônibus</b>, um computador de bordo que calcula a tarifa e lê sensores de ocupação nos
+bancos. A fórmula da tarifa é escrita pela secretaria numa linguagem de configuração (por exemplo
+<code>tarifa = base + km * 2;</code>), que o computador de bordo interpreta.</p>
+<p>Três problemas foram relatados: passageiros reclamaram de <b>tarifas erradas</b> (a fórmula <code>5 + 2 * 3</code> está dando
+<b>21</b>, e não 11); o processamento de cada viagem ficou <b>lento</b> depois que o mapa da cidade passou a ser consultado a cada
+parada; e a equipe precisa ligar <b>6 sensores de ocupação</b> ao controlador, que tem <b>poucos pinos livres</b>.</p>
+<p>Você é a pessoa responsável pelo sistema de bordo. A justificativa vale mais do que a citação de técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>A gramática atual das fórmulas é <code>E → E + E | E * E | num | id</code>. Explique, usando as <b>árvores
+sintáticas</b> de <code>5 + 2 * 3</code>, por que a tarifa sai 21, e proponha uma gramática que faça a multiplicação ser calculada
+antes da soma.</p>`,
+      esperado: `<p>A gramática é <b>ambígua</b>: a mesma frase tem duas árvores. Com <code>+</code> na raiz, 5 + (2 × 3) = <b>11</b>; com
+<code>*</code> na raiz, (5 + 2) × 3 = <b>21</b>. O interpretador montou a segunda.</p>
+<p>Correção, com um nível de regra por precedência:</p>
+<pre><code>E → E + T | T
+T → T * F | F
+F → num | id | ( E )</code></pre>
+<p>O <code>*</code> fica mais perto das folhas e é calculado primeiro; a recursão à esquerda deixa as operações associativas à
+esquerda. Agora só existe uma árvore para <code>5 + 2 * 3</code>, que dá 11.</p>`,
+      rubrica: [
+        { criterio: 'Mostra as duas árvores de 5 + 2 * 3 com os resultados 11 e 21.', pontos: 1.25 },
+        { criterio: 'Identifica a gramática como ambígua.', pontos: 0.75 },
+        { criterio: 'Propõe gramática com níveis (E com +, T com *, F com num/id/parênteses), deixando o * mais perto das folhas.', pontos: 1.5 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>Hoje a cache do computador de bordo tem tempo de acerto de <b>1 ciclo</b>, taxa de falta de <b>10%</b> e penalidade de
+falta de <b>100 ciclos</b>. A equipe tem verba para um único plano. <b>Plano A:</b> cache maior, com taxa de falta de <b>5%</b>, mas
+tempo de acerto de <b>2 ciclos</b>. <b>Plano B:</b> acrescentar uma cache L2, que baixa a penalidade de falta para <b>40 ciclos</b>,
+com o resto igual. Escolha um plano, justificando com o tempo médio de acesso (AMAT) de cada opção.</p>`,
+      esperado: `<p>AMAT = tempo de acerto + taxa de falta × penalidade.</p>
+<div class="tabela-rolavel"><table>
+<tr><th>opção</th><th>conta</th><th>AMAT</th></tr>
+<tr><td>atual</td><td>1 + 0,10 × 100</td><td>11 ciclos</td></tr>
+<tr><td>Plano A</td><td>2 + 0,05 × 100</td><td>7 ciclos</td></tr>
+<tr><td>Plano B</td><td>1 + 0,10 × 40</td><td>5 ciclos</td></tr>
+</table></div>
+<p><b>Escolho o Plano B</b>, que tem o menor tempo médio. No Plano A o acerto mais lento pesa em todo acesso, inclusive nos
+90% que já acertavam.</p>`,
+      rubrica: [
+        { criterio: 'Usa AMAT = acerto + taxa de falta × penalidade.', pontos: 0.75 },
+        { criterio: 'Calcula 11, 7 e 5 ciclos.', pontos: 1.75 },
+        { criterio: 'Escolhe o Plano B de forma coerente com as contas.', pontos: 1 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>Escolha o barramento para ligar os 6 sensores ao controlador, entre <b>I2C</b> e <b>SPI</b>. Justifique pelo número de
+fios e pinos que cada opção exige e diga o que precisa ser diferente entre os sensores no barramento escolhido.</p>`,
+      esperado: `<p><b>Escolho I2C.</b> O I2C usa <b>2 fios</b> (SDA e SCL) compartilhados por todos os sensores; cada sensor é identificado
+por um <b>endereço</b>, e cada um precisa ter um <b>endereço diferente</b>.</p>
+<p>O SPI usa MOSI, MISO e SCK compartilhados mais <b>um pino CS por sensor</b>: 3 + 6 = 9 pinos, e o controlador tem poucos
+livres. O SPI é mais rápido, mas sensor de ocupação manda pouco dado, então a velocidade não é o critério aqui.</p>`,
+      rubrica: [
+        { criterio: 'Compara os pinos: I2C com 2 fios compartilhados; SPI com 3 compartilhados + 1 CS por sensor (9 no total).', pontos: 1.25 },
+        { criterio: 'Escolhe I2C ligando a decisão aos poucos pinos livres (e à pouca quantidade de dados).', pontos: 1 },
+        { criterio: 'Diz que no I2C cada sensor precisa de um endereço diferente.', pontos: 0.75 }
+      ]
+    }
+  ]
+},
+{
+  id: 'disc-16',
+  titulo: 'Educação: os robôs da escola',
+  temas: ['código de três endereços', 'código intermediário', 'deadlock', 'condições de Coffman', 'BLE notify'],
+  contexto: `<p>Uma escola usa <b>30 robôs educativos</b>. As crianças programam numa linguagem de blocos, que é convertida em texto,
+compilada e enviada ao robô. Cada robô tem duas tarefas que rodam ao mesmo tempo: a <b>tarefa de movimento</b> e a <b>tarefa
+de sensores</b>. Um tablet acompanha a bateria e a posição de cada robô por <b>Bluetooth Low Energy (BLE)</b>.</p>
+<p>Três problemas foram relatados: a empresa quer usar a mesma linguagem num <b>robô novo, com outro processador</b>; alguns
+robôs <b>travam de vez</b> no meio da aula; e as baterias <b>acabam antes do fim da aula</b>.</p>
+<p>Você é a pessoa responsável pela plataforma. A justificativa vale mais do que a citação de técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>Mostre o código de três endereços que o compilador gera para <code>distancia = (vel + 2) * tempo - freio;</code> e
+explique por que gerar esse código intermediário, em vez de ir direto para a linguagem de máquina, facilita levar a linguagem
+para o robô novo.</p>`,
+      esperado: `<pre><code>t1 = vel + 2
+t2 = t1 * tempo
+t3 = t2 - freio
+distancia = t3</code></pre>
+<p>Cada instrução tem no máximo um operador, na ordem da árvore (o parêntese primeiro, depois a multiplicação, por fim a
+subtração). O código intermediário <b>não depende do processador</b>: toda a parte de frente do compilador (léxico, sintático,
+semântico e geração do intermediário) é reaproveitada, e só a parte final, que traduz o intermediário para a máquina, precisa ser
+escrita para o processador novo.</p>`,
+      rubrica: [
+        { criterio: 'Gera as instruções com no máximo um operador cada e temporários, na ordem certa (soma, multiplicação, subtração).', pontos: 1.75 },
+        { criterio: 'Explica que o intermediário independe do processador e que só a parte final do compilador muda.', pontos: 1.75 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>A tarefa de movimento <b>pega o motor e depois o sensor</b>; a tarefa de sensores <b>pega o sensor e depois o
+motor</b>, os dois protegidos por mutex. Um colega propôs instalar um <b>watchdog que reinicia o robô quando ele trava</b>. Você
+concorda que isso resolve o problema? Justifique explicando a causa do travamento pelas condições de Coffman e proponha uma
+correção que impeça o travamento.</p>`,
+      esperado: `<p><b>Discordo:</b> o watchdog só trata o sintoma; o robô reinicia, perde a aula e pode travar de novo.</p>
+<p><b>Causa: deadlock.</b> As quatro condições de Coffman estão presentes: exclusão mútua (mutex), posse e espera (cada tarefa
+segura um recurso e espera o outro), não preempção e <b>espera circular</b> (movimento espera o sensor, sensores espera o
+motor).</p>
+<p><b>Correção:</b> quebrar uma condição. A mais simples é uma <b>ordem global de aquisição</b>: as duas tarefas pegam sempre o
+motor primeiro e depois o sensor, e a espera circular não acontece mais.</p>`,
+      rubrica: [
+        { criterio: 'Identifica deadlock e a espera circular entre as duas tarefas.', pontos: 1.25 },
+        { criterio: 'Discorda do watchdog, explicando que reiniciar não remove a causa.', pontos: 1 },
+        { criterio: 'Propõe a ordem global de aquisição (ou outra forma de quebrar uma condição de Coffman), explicando qual condição deixa de existir.', pontos: 1.25 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>Hoje o app do tablet <b>pergunta</b> a bateria e a posição a cada robô <b>a cada 100 ms</b>, por leitura BLE. A posição muda
+poucas vezes por segundo e a bateria, poucas vezes por minuto. Proponha como o robô deve passar a enviar esses dados e justifique
+considerando o consumo de bateria e o atraso com que o tablet fica sabendo das mudanças.</p>`,
+      esperado: `<p><b>Usar notify do BLE:</b> o tablet se inscreve nas características e o robô manda o dado <b>só quando ele muda</b>.</p>
+<p><b>Bateria:</b> o rádio é o que mais gasta. Hoje ele responde 10 vezes por segundo, mesmo sem mudança; com notify, transmite
+só quando há novidade (a bateria, por exemplo, só quando variar 1%).</p>
+<p><b>Atraso:</b> com leitura periódica, uma mudança pode esperar até 100 ms para ser vista; com notify, ela chega logo depois de
+acontecer.</p>`,
+      rubrica: [
+        { criterio: 'Propõe trocar a leitura periódica por notify (o robô envia quando o dado muda).', pontos: 1 },
+        { criterio: 'Justifica pela bateria: menos transmissões de rádio.', pontos: 1 },
+        { criterio: 'Justifica pelo atraso: a mudança chega logo, sem esperar a próxima leitura.', pontos: 1 }
+      ]
+    }
+  ]
+}
+);
