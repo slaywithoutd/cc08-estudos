@@ -617,5 +617,204 @@ x = t2</pre>`
       `Errada. Aqui a soma e a subtração foram associadas à direita: a + ((b * c) − d). O valor coincide neste caso, mas a AST é (a + b*c) − d, e a pós-ordem emite a soma antes da subtração.`,
       `Correta. A AST é −(+(a, *(b, c)), d). Em pós-ordem: primeiro b * c, depois a soma, depois a subtração. Três operadores binários, três temporários.`,
       `Errada. A segunda instrução tem dois operadores e quatro operandos; código de três endereços admite só um operador por instrução.`
+    ] },
+
+  { id: 'prog-p34', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Os técnicos de uma fábrica usam uma calculadora de bancada que só aceita <b>notação polonesa reversa</b>, para não
+precisar digitar parênteses. Um técnico precisa calcular <code>a * (b + c) / d</code>, com <code>*</code> e <code>/</code> avaliados da
+esquerda para a direita.</p>
+<p>Qual sequência ele deve digitar?</p>`,
+    alternativas: [
+      `<code>a b + c * d /</code>, pois os operandos são digitados na ordem em que aparecem e cada operador vai logo depois do seu par.`,
+      `<code>a b c + * d /</code>, pois a soma fica entre os operandos b e c, e cada operador vem logo depois dos dois valores que usa.`,
+      `<code>* a + b c / d</code>, pois na notação polonesa o operador é escrito antes dos seus operandos, o que dispensa os parênteses.`,
+      `<code>a * b c + d /</code>, pois só a parte entre parênteses precisa ser reescrita, e o resto da expressão continua infixo.`
+    ],
+    correta: 1,
+    comentarios: [
+      `Errada. Essa sequência calcula (a + b) * c / d: a soma pegou a e b, e não b e c.`,
+      `Correta. A AST é /(*(a, +(b, c)), d). Em pós-ordem: a, b, c, +, *, d, /. Na pilha, o + soma b e c, o * multiplica a pelo resultado e o / divide por d.`,
+      `Errada. Operador antes dos operandos é a notação prefixa (polonesa), obtida pela pré-ordem. A reversa põe o operador depois.`,
+      `Errada. Misturar infixo e pós-fixo não é uma notação válida: a pilha não saberia o que fazer com o * antes do segundo operando.`
+    ] },
+
+  { id: 'prog-p35', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>O interpretador de uma planilha guarda cada fórmula em <b>notação polonesa reversa</b> e a avalia com uma pilha: um
+número é empilhado; um operador desempilha dois valores (o topo é o operando da direita), aplica a operação e empilha o resultado.</p>
+<pre>6 2 4 + * 3 /</pre>
+<p>Qual é o valor da fórmula e quantos elementos a pilha chega a ter ao mesmo tempo?</p>`,
+    alternativas: [
+      `Cerca de 0,083, com no máximo 2 elementos, pois na divisão o valor do topo é o dividendo: 3 ÷ 36.`,
+      `Cerca de 5,33, com no máximo 2 elementos, pois o * é aplicado assim que existem dois números: (6 × 2 + 4) ÷ 3.`,
+      `12, com no máximo 3 elementos, pois 6, 2 e 4 ficam empilhados até o + aparecer.`,
+      `12, com no máximo 2 elementos, pois cada operador consome dois valores e a pilha nunca guarda mais que um par.`
+    ],
+    correta: 2,
+    comentarios: [
+      `Errada. O topo é o operando da direita: quando o / aparece, a pilha é [36, 3] e a conta é 36 ÷ 3.`,
+      `Errada. Os operadores são aplicados na ordem em que aparecem na sequência. O primeiro é o +, que soma 2 e 4.`,
+      `Correta. Pilha: [6] → [6, 2] → [6, 2, 4] → + → [6, 6] → * → [36] → [36, 3] → / → [12]. O máximo é 3, antes do +.`,
+      `Errada. O valor está certo, mas a pilha chega a [6, 2, 4]: os números ficam empilhados até aparecer um operador.`
+    ] },
+
+  { id: 'prog-p36', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>No interpretador de uma DSL de automação, as expressões chegam ao avaliador como texto infixo, por exemplo
+<code>t + 2 * (n - 1)</code>. Hoje o avaliador lê o texto da esquerda para a direita e erra várias contas. A equipe propõe que o parser
+monte a AST, gere a <b>notação polonesa reversa</b> pela pós-ordem e só então avalie.</p>
+<p>Qual justificativa sustenta essa proposta?</p>`,
+    alternativas: [
+      `Na polonesa reversa a ordem das operações já vem fixada pela árvore, e o avaliador só precisa de uma pilha.`,
+      `A polonesa reversa é avaliada da direita para a esquerda, o que garante que a multiplicação seja sempre calculada antes da soma.`,
+      `A polonesa reversa dispensa a pilha na avaliação, pois cada operador aparece logo ao lado dos operandos que usa.`,
+      `A polonesa reversa elimina a necessidade de análise sintática, pois o texto infixo pode ser convertido nela caractere por caractere.`
+    ],
+    correta: 0,
+    comentarios: [
+      `Correta. A precedência e os parênteses são resolvidos uma vez, quando o parser monta a AST. A pós-ordem já sai na ordem de cálculo, e o avaliador só empilha e desempilha.`,
+      `Errada. A sequência é lida da esquerda para a direita. A multiplicação vem primeiro porque a árvore a colocou mais funda, não pela direção da leitura.`,
+      `Errada. A pilha é justamente o que a avaliação usa: ela guarda os valores até aparecer o operador.`,
+      `Errada. Para gerar a polonesa reversa é preciso a AST, e a AST vem do analisador sintático. Precedência e parênteses não se resolvem caractere por caractere.`
+    ] },
+
+  { id: 'prog-p37', semana: 6, topico: 'Notação polonesa reversa', dificuldade: 'difícil', formato: 'codigo',
+    enunciado: `<p>Ao depurar um compilador, uma desenvolvedora encontrou no log a pós-ordem da AST de uma expressão, sem a expressão
+original:</p>
+<pre>x 2 y * - 4 +</pre>
+<p>Qual expressão infixa gerou essa árvore, considerando a precedência usual e operadores associativos à esquerda?</p>`,
+    alternativas: [
+      `<code>x - (2 * y + 4)</code>, pois o + é o último operador da sequência e por isso soma 4 ao produto antes da subtração.`,
+      `<code>(x - 2) * y + 4</code>, pois x e 2 são os dois primeiros operandos e por isso são subtraídos primeiro.`,
+      `<code>x - 2 * y + 4</code>, pois o * usa 2 e y, o − usa x e esse produto, e o + soma 4 ao resultado.`,
+      `<code>x - 2 * (y + 4)</code>, pois os operadores aparecem na ordem inversa e o + é calculado antes do *.`
+    ],
+    correta: 2,
+    comentarios: [
+      `Errada. x − (2 * y + 4) gera <code>x 2 y * 4 + -</code>: o − seria o último. Na sequência dada, o último é o +, que é a raiz.`,
+      `Errada. (x − 2) * y + 4 gera <code>x 2 - y * 4 +</code>: o − viria logo depois de x e 2.`,
+      `Correta. Avaliando com a pilha: 2 * y, depois x − (2y), depois + 4. A raiz é o +, e a expressão é (x − 2 * y) + 4, escrita sem parênteses.`,
+      `Errada. x − 2 * (y + 4) gera <code>x 2 y 4 + * -</code>. A sequência é lida na ordem em que está, não invertida.`
+    ] },
+
+  { id: 'prog-p38', semana: 8, topico: 'Código de três endereços', dificuldade: 'fácil', formato: 'multipla',
+    enunciado: `<p>Uma empresa tem um compilador para a sua DSL de controle de máquinas que gera <b>código de três endereços</b> e só no
+fim traduz esse código para o Assembly do microcontrolador atual. Agora a empresa vai trocar de microcontrolador, com outro conjunto de
+instruções.</p>
+<p>Qual decisão aproveita melhor a estrutura desse compilador?</p>`,
+    alternativas: [
+      `Reescrever o analisador léxico e o sintático, pois o código de três endereços é gerado a partir dos tokens do processador de destino.`,
+      `Reescrever só a etapa que traduz o código de três endereços para o Assembly novo, pois esse código intermediário não depende do processador.`,
+      `Gravar o código de três endereços direto no microcontrolador novo, pois ele já é a linguagem de máquina de qualquer processador.`,
+      `Refazer o compilador inteiro, pois cada etapa usa os registradores do processador e nenhuma parte pode ser aproveitada.`
+    ],
+    correta: 1,
+    comentarios: [
+      `Errada. Léxico e sintático dependem da DSL, não do processador. Eles continuam iguais.`,
+      `Correta. O código de três endereços é independente de arquitetura. Léxico, sintático, semântico e a geração do intermediário são reaproveitados; muda só o fim.`,
+      `Errada. Código de três endereços é uma representação intermediária. Ele fica perto do Assembly, mas nenhum processador o executa diretamente.`,
+      `Errada. Usar um intermediário independente de arquitetura serve justamente para não refazer tudo ao trocar de processador.`
+    ] },
+
+  { id: 'prog-p39', semana: 8, topico: 'Código de três endereços', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>O gerador de código de um compilador percorre a AST em pós-ordem e emite <b>código de três endereços</b>, com um
+temporário novo para cada operador. Os operadores <code>*</code> e <code>/</code> têm a mesma precedência e são associativos à
+esquerda, e a divisão é <b>inteira</b>. A instrução a traduzir é:</p>
+<pre>y = (a - b) * (c + d) / e</pre>
+<p>Qual sequência o gerador produz?</p>`,
+    alternativas: [
+      `<pre>t1 = a - b
+t2 = t1 * c
+t3 = t2 + d
+t4 = t3 / e
+y = t4</pre>`,
+      `<pre>t1 = a - b
+t2 = c + d
+t3 = t2 / e
+t4 = t1 * t3
+y = t4</pre>`,
+      `<pre>t1 = (a - b) * (c + d)
+t2 = t1 / e
+y = t2</pre>`,
+      `<pre>t1 = a - b
+t2 = c + d
+t3 = t1 * t2
+t4 = t3 / e
+y = t4</pre>`
+    ],
+    correta: 3,
+    comentarios: [
+      `Errada. Ignora os parênteses de (c + d): calcula ((a − b) * c + d) / e.`,
+      `Errada. Associa à direita: (a − b) * ((c + d) / e). Com divisão inteira o valor muda; por exemplo, com a − b = 3, c + d = 5 e e = 2 dá 3 × 2 = 6, e não 15 / 2 = 7.`,
+      `Errada. A primeira instrução tem dois operadores e parênteses. No código de três endereços, cada instrução tem no máximo um operador.`,
+      `Correta. A AST é /(*(−(a, b), +(c, d)), e). Em pós-ordem: a subtração, a soma, a multiplicação dos dois e, por último, a divisão por e.`
+    ] },
+
+  { id: 'prog-p40', semana: 8, topico: 'Código de três endereços', dificuldade: 'média', formato: 'multipla',
+    enunciado: `<p>Na revisão do gerador de código intermediário de um compilador, um estagiário disse que o <b>código de três endereços</b>
+"só serve para contas aritméticas com exatamente três operandos". A equipe precisa corrigir a afirmação antes de documentar o formato.</p>
+<p>Qual descrição do código de três endereços está correta?</p>`,
+    alternativas: [
+      `Aceita também comparações, como <code>t5 = t1 &gt; t4</code>, e o menos unário, como <code>t2 = - t1</code>, que usa só dois endereços.`,
+      `Aceita só operações aritméticas binárias; comparações e o menos unário precisam ficar no código de máquina gerado depois.`,
+      `Depende do processador de destino, por isso cada processador tem um formato próprio de três endereços.`,
+      `Permite vários operadores por instrução, desde que cada instrução use no máximo três variáveis.`
+    ],
+    correta: 0,
+    comentarios: [
+      `Correta. "Três endereços" é o máximo (x = y op z). Comparações guardam o resultado lógico num temporário, e o menos unário usa dois endereços.`,
+      `Errada. Operações relacionais e o menos unário também são representadas no código de três endereços.`,
+      `Errada. O código de três endereços é independente de arquitetura; só a tradução final depende do processador.`,
+      `Errada. O limite é um operador por instrução, e não o número de variáveis.`
+    ] },
+
+  { id: 'prog-p41', semana: 8, topico: 'Código de três endereços', dificuldade: 'média', formato: 'codigo',
+    enunciado: `<p>Um transpilador traduz uma DSL para Python, passando por código de três endereços com temporários
+<code>_TEMP1</code>, <code>_TEMP2</code>… A precedência é a usual: aritméticos antes de relacionais. O trecho da DSL é:</p>
+<pre>se (x * 2 &gt; y + 1) { mostre(x); }</pre>
+<p>Qual tradução está correta?</p>`,
+    alternativas: [
+      `<pre>_TEMP1 = x * 2
+_TEMP2 = _TEMP1 &gt; y
+_TEMP3 = _TEMP2 + 1
+if _TEMP3:
+    print(x)</pre>`,
+      `<pre>_TEMP1 = x * 2 &gt; y + 1
+if _TEMP1:
+    print(x)</pre>`,
+      `<pre>_TEMP1 = x * 2
+_TEMP2 = y + 1
+_TEMP3 = _TEMP1 &gt; _TEMP2
+if _TEMP3:
+    print(x)</pre>`,
+      `<pre>_TEMP1 = x * 2
+_TEMP2 = y + 1
+if _TEMP1:
+    print(x)</pre>`
+    ],
+    correta: 2,
+    comentarios: [
+      `Errada. Aplica o &gt; antes do + 1, como se fosse (x * 2 &gt; y) + 1. O relacional tem precedência menor e fica na raiz da condição.`,
+      `Errada. Uma instrução com três operadores não é código de três endereços.`,
+      `Correta. Os dois lados aritméticos viram temporários, a comparação vira um terceiro temporário lógico, e o if testa esse temporário.`,
+      `Errada. A comparação sumiu: o if testa só x * 2, e o _TEMP2 nunca é usado.`
+    ] },
+
+  { id: 'prog-p42', semana: 8, topico: 'Código de três endereços', dificuldade: 'difícil', formato: 'codigo',
+    enunciado: `<p>Um gerador de código lê a <b>notação polonesa reversa</b> de uma expressão e emite código de três endereços com uma
+pilha: um operando é empilhado; um operador desempilha dois itens (o topo é o operando da direita), emite <code>tN = esq op dir</code>
+com um temporário novo e empilha <code>tN</code>. A entrada é:</p>
+<pre>a b c * + d -</pre>
+<p>Que instrução o gerador emite ao ler o último símbolo, o <code>-</code>?</p>`,
+    alternativas: [
+      `<code>t3 = d - t2</code>, pois d foi o último operando empilhado e por isso é o primeiro a sair da pilha.`,
+      `<code>t3 = t1 - d</code>, pois o resultado do * ainda está na pilha e é usado pelo próximo operador.`,
+      `<code>t2 = a + t1 - d</code>, pois a soma e a subtração têm a mesma precedência e saem na mesma instrução.`,
+      `<code>t3 = t2 - d</code>, pois a pilha contém o resultado da soma e d, e o topo é o operando da direita.`
+    ],
+    correta: 3,
+    comentarios: [
+      `Errada. d sai primeiro, mas como operando da direita. Inverter a ordem calcula d − (a + b * c).`,
+      `Errada. O + já consumiu t1 e empilhou t2 = a + t1. Quando chega o −, a pilha é [t2, d].`,
+      `Errada. Cada operador emite uma instrução com um operador só. A soma já gerou t2 antes.`,
+      `Correta. Emissões: t1 = b * c, t2 = a + t1 e, ao ler o −, a pilha é [t2, d]: t3 = t2 − d.`
     ] }
 );

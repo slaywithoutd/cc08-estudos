@@ -1465,5 +1465,161 @@ acontecer.</p>`,
       ]
     }
   ]
+},
+{
+  id: 'disc-17',
+  titulo: 'Logística: a balança de caminhões do pedágio',
+  temas: ['notação polonesa reversa', 'avaliação com pilha', 'pipeline', 'vazão × latência', 'MQTT e QoS'],
+  contexto: `<p>Uma concessionária de rodovias instalou <b>balanças de caminhões</b> nas praças de pedágio. A tarifa extra é configurada pela
+agência reguladora numa pequena linguagem de fórmulas, por exemplo:</p>
+<pre><code>extra = (eixos - 2) * 5 + peso / 1000;</code></pre>
+<p>O computador da balança interpreta a fórmula a cada pesagem e envia o resultado para a central de cobrança por <b>MQTT</b>.</p>
+<p>Três problemas foram relatados: alguns caminhões receberam <b>cobranças absurdas</b>; a equipe discute se vale trocar o processador da
+balança por um <b>com pipeline</b>; e a central já registrou <b>pesagens perdidas</b> e <b>pesagens cobradas duas vezes</b>.</p>
+<p>Você é a pessoa responsável pelo sistema das balanças. Em todos os itens, a justificativa vale mais do que a citação de técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>Hoje o interpretador lê a fórmula da esquerda para a direita, aplicando cada operador assim que o encontra. Um colega propõe
+que o parser monte a AST, gere a <b>notação polonesa reversa</b> pela pós-ordem e avalie a fórmula com uma pilha. Você concorda? Justifique
+mostrando a polonesa reversa da fórmula do cenário e calculando o extra de um caminhão com <b>6 eixos</b> e <b>20.000 kg</b> do jeito
+atual e com a pilha.</p>`,
+      esperado: `<p><b>Concordo.</b> A AST respeita a precedência: <code>+(*(−(eixos, 2), 5), /(peso, 1000))</code>. Em pós-ordem:</p>
+<pre><code>eixos 2 - 5 * peso 1000 / +</code></pre>
+<p><b>Com a pilha</b> (eixos = 6, peso = 20000): [6] → [6, 2] → − → [4] → [4, 5] → * → [20] → [20, 20000] → [20, 20000, 1000] → / →
+[20, 20] → + → <b>[40]</b>. O extra é <b>40</b>.</p>
+<p><b>Do jeito atual</b>, aplicando cada operador na ordem em que aparece: ((6 − 2) × 5 + 20000) ÷ 1000 = 20020 ÷ 1000 =
+<b>20,02</b>. A divisão pegou a soma inteira, e não só o peso: é por isso que aparecem cobranças erradas.</p>
+<p>Na polonesa reversa, parênteses e precedência já foram resolvidos pela árvore, e o avaliador só empilha e desempilha.</p>`,
+      rubrica: [
+        { criterio: 'Escreve a polonesa reversa correta: eixos 2 - 5 * peso 1000 / +.', pontos: 1.25 },
+        { criterio: 'Avalia com a pilha e chega a 40, mostrando a pilha ou os passos.', pontos: 1 },
+        { criterio: 'Mostra que a leitura da esquerda para a direita dá 20,02, porque ignora a precedência.', pontos: 0.75 },
+        { criterio: 'Concorda, justificando que a ordem das operações já vem fixada pela árvore e que a avaliação só precisa da pilha.', pontos: 0.5 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>Cada pesagem executa <b>1.000 instruções</b>. O processador atual, sem pipeline, gasta <b>5 ciclos</b> por instrução a
+<b>100 MHz</b>. O novo tem o mesmo clock e um <b>pipeline de 5 estágios</b>, sem paradas. O vendedor diz que "com o pipeline, cada instrução
+fica 5 vezes mais rápida". Você concorda com a frase? Justifique calculando o tempo de uma pesagem nos dois processadores e explicando o
+que o pipeline de fato melhora.</p>`,
+      esperado: `<p>Ciclo = 1 / 100 MHz = 10 ns.</p>
+<ul>
+<li><b>Sem pipeline:</b> 1000 × 5 = 5000 ciclos = <b>50 µs</b>.</li>
+<li><b>Com pipeline:</b> k + (N − 1) = 5 + 999 = 1004 ciclos ≈ <b>10 µs</b>.</li>
+</ul>
+<p><b>Discordo da frase.</b> Cada instrução continua passando pelos 5 estágios, ou seja, leva os mesmos 5 ciclos (50 ns): a latência de uma
+instrução não muda. O que melhora é a <b>vazão</b>: com 5 instruções em andamento ao mesmo tempo, termina uma por ciclo. A pesagem inteira fica
+quase 5 vezes mais rápida (50 / 10 ≈ 5), mas não cada instrução.</p>`,
+      rubrica: [
+        { criterio: 'Calcula 5000 ciclos = 50 µs sem pipeline.', pontos: 0.75 },
+        { criterio: 'Calcula 5 + 999 = 1004 ciclos ≈ 10 µs com pipeline.', pontos: 1.25 },
+        { criterio: 'Discorda: cada instrução ainda leva 5 ciclos (latência igual); o ganho é de vazão, uma instrução terminando por ciclo.', pontos: 1.5 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>A balança publica cada pesagem no tópico <code>pedagio/praca7/pesagem</code> com <b>QoS 0</b>. A central não pode perder
+pesagens, porque deixa de cobrar, e não pode cobrar a mesma pesagem duas vezes. Escolha o nível de QoS que a balança deve usar,
+justificando pelo que cada nível garante na entrega, e diga como a central evita a cobrança dupla.</p>`,
+      esperado: `<ul>
+<li><b>QoS 0</b> (no máximo uma vez): envia e não confirma. Se a rede falhar, a pesagem se perde, que é o problema de hoje.</li>
+<li><b>QoS 1</b> (pelo menos uma vez): reenvia até receber a confirmação. Não perde, mas pode entregar repetido.</li>
+<li><b>QoS 2</b> (exatamente uma vez): faz uma troca de confirmações a mais e entrega uma única vez, com mais mensagens na rede.</li>
+</ul>
+<p><b>Escolha:</b> QoS 2 resolve os dois problemas no próprio protocolo. Também vale <b>QoS 1</b> com um <b>identificador único por
+pesagem</b> (praça, balança e número sequencial): a central guarda os identificadores já cobrados e descarta a repetição. Essa segunda
+opção protege também contra repetições vindas de outras falhas, como a balança reiniciar e reenviar.</p>`,
+      rubrica: [
+        { criterio: 'Explica que QoS 0 pode perder a mensagem, o que causa as pesagens perdidas.', pontos: 0.75 },
+        { criterio: 'Diferencia QoS 1 (pelo menos uma vez, pode duplicar) de QoS 2 (exatamente uma vez).', pontos: 1 },
+        { criterio: 'Escolhe QoS 2, ou QoS 1 com identificador único, e explica como a central evita a cobrança dupla.', pontos: 1.25 }
+      ]
+    }
+  ]
+},
+{
+  id: 'disc-18',
+  titulo: 'Educação: o boletim que aprovou quem devia reprovar',
+  temas: ['código de três endereços', 'AST e pós-ordem', 'escalonamento FIFO × SJF', 'starvation', 'Promise.all', 'async/await'],
+  contexto: `<p>Uma rede de escolas criou uma linguagem simples para os coordenadores escreverem as regras do boletim. O compilador gera
+<b>código de três endereços</b> e depois Python. Exemplo de regra:</p>
+<pre><code>media = (p1 * 2 + p2 * 3) / 5;
+se (media &gt;= 6) { aprovado; }</code></pre>
+<p>Três problemas apareceram no fechamento do bimestre: alunos com nota baixa saíram <b>aprovados</b>; o servidor que fecha as notas deixa
+os <b>pedidos rápidos esperando atrás de um relatório demorado</b>; e o painel web da secretaria, que consulta as <b>catracas</b> das três
+portarias, está <b>lento</b> e às vezes fica travado esperando uma catraca desligada.</p>
+<p>Você é a pessoa responsável pela plataforma. Em todos os itens, a justificativa vale mais do que a citação de técnicas.</p>`,
+  itens: [
+    {
+      letra: 'a', area: 'Linguagens formais e compiladores',
+      enunciado: `<p>O gerador emitiu, para a primeira linha da regra:</p>
+<pre><code>t1 = p1 * 2
+t2 = t1 + p2
+t3 = t2 * 3
+t4 = t3 / 5
+media = t4</code></pre>
+<p>Um colega diz que esse código está certo porque "segue a ordem em que a fórmula foi escrita". Você concorda? Justifique com a AST da
+fórmula e a ordem em que a pós-ordem visita os nós, escreva o código de três endereços correto e mostre o efeito no aluno com
+<b>p1 = 4</b> e <b>p2 = 7</b>.</p>`,
+      esperado: `<p><b>Discordo.</b> A ordem de escrita não é a ordem de cálculo: a precedência faz as duas multiplicações acontecerem antes da soma.
+A AST é <code>/(+(*(p1, 2), *(p2, 3)), 5)</code>. A pós-ordem visita p1, 2, *, p2, 3, *, +, 5, /, e cada operador vira uma instrução:</p>
+<pre><code>t1 = p1 * 2
+t2 = p2 * 3
+t3 = t1 + t2
+t4 = t3 / 5
+media = t4</code></pre>
+<p><b>Aluno com p1 = 4 e p2 = 7:</b> correto, (8 + 21) / 5 = <b>5,8</b>, reprovado. Com o código errado, ((8 + 7) × 3) / 5 = 45 / 5 =
+<b>9</b>, aprovado. O gerador somou p2 antes de multiplicar por 3, como se a fórmula fosse ((p1 * 2 + p2) * 3) / 5.</p>`,
+      rubrica: [
+        { criterio: 'Discorda, explicando que a precedência (não a ordem de escrita) define a AST, com as multiplicações abaixo da soma.', pontos: 1 },
+        { criterio: 'Escreve o código de três endereços correto: as duas multiplicações, depois a soma e depois a divisão.', pontos: 1.5 },
+        { criterio: 'Calcula 5,8 (reprovado) com o código correto e 9 (aprovado) com o errado.', pontos: 1 }
+      ]
+    },
+    {
+      letra: 'b', area: 'Arquitetura de computadores e sistemas operacionais',
+      enunciado: `<p>No fechamento, três pedidos chegam juntos ao servidor, nesta ordem: <b>relatório geral (8 s)</b>, <b>boletim de um aluno (2 s)</b>
+e <b>média de uma turma (1 s)</b>. Hoje o servidor usa <b>FIFO</b>. A equipe propõe <b>SJF</b> (o mais curto primeiro, sem preempção).
+Escolha a política, justificando com o tempo médio de espera nas duas, e diga que risco a política escolhida traz para o relatório geral
+se pedidos curtos não pararem de chegar.</p>`,
+      esperado: `<ul>
+<li><b>FIFO</b> (relatório, boletim, média): esperas 0, 8 e 10 s. Média = 18 / 3 = <b>6 s</b>.</li>
+<li><b>SJF</b> (média, boletim, relatório): esperas 0, 1 e 3 s. Média = 4 / 3 ≈ <b>1,33 s</b>.</li>
+</ul>
+<p><b>Escolho SJF</b>: os pedidos curtos, que são a maioria dos que a secretaria faz, deixam de esperar atrás do relatório.</p>
+<p><b>Risco: starvation (inanição).</b> Se pedidos curtos chegam o tempo todo, o relatório de 8 s nunca é o mais curto e pode nunca rodar.
+A solução é o <b>envelhecimento (aging)</b>: a prioridade de quem espera aumenta com o tempo, até que ele seja atendido.</p>`,
+      rubrica: [
+        { criterio: 'Calcula a espera média de 6 s no FIFO e ≈ 1,33 s no SJF.', pontos: 1.5 },
+        { criterio: 'Escolhe SJF justificando pela menor espera média dos pedidos curtos.', pontos: 0.75 },
+        { criterio: 'Aponta o risco de starvation do relatório e cita aging (ou outra forma de garantir que ele rode).', pontos: 1.25 }
+      ]
+    },
+    {
+      letra: 'c', area: 'Sistemas embarcados e comunicação',
+      enunciado: `<p>O painel consulta as três catracas assim, e cada resposta leva até <b>200 ms</b>:</p>
+<pre><code>const a = await consultar('norte');
+const b = await consultar('sul');
+const c = await consultar('leste');</code></pre>
+<p>Um colega propõe trocar por <code>const [a, b, c] = await Promise.all([consultar('norte'), consultar('sul'), consultar('leste')]);</code>.
+Você concorda? Justifique com o tempo total nas duas versões e diga o que acontece com cada versão se uma catraca estiver desligada e nunca
+responder, propondo como tratar esse caso.</p>`,
+      esperado: `<p><b>Concordo com a troca.</b> Na versão atual, cada <code>await</code> só começa a próxima consulta depois que a anterior
+termina: até 3 × 200 = <b>600 ms</b>. Com <code>Promise.all</code>, as três consultas começam juntas e o painel espera só a mais lenta: até
+<b>200 ms</b>.</p>
+<p><b>Catraca desligada:</b> se a Promise nunca resolve, as duas versões ficam esperando para sempre. Na sequencial, as catracas seguintes
+nem são consultadas; no <code>Promise.all</code>, as respostas que chegaram ficam presas esperando a que falta.</p>
+<p><b>Tratamento:</b> dar a cada consulta um <b>tempo limite</b> (por exemplo, uma Promise que rejeita depois de 1 s, combinada com
+<code>Promise.race</code>) e usar <code>Promise.allSettled</code>: o painel mostra as catracas que responderam e marca a desligada como "sem
+resposta", sem travar.</p>`,
+      rubrica: [
+        { criterio: 'Compara os tempos: até 600 ms em sequência e até 200 ms com Promise.all, explicando que as consultas passam a acontecer ao mesmo tempo.', pontos: 1.25 },
+        { criterio: 'Explica que, sem resposta, as duas versões ficam esperando para sempre.', pontos: 0.75 },
+        { criterio: 'Propõe tempo limite por consulta (race com timeout) e allSettled, ou equivalente, para mostrar as catracas que responderam.', pontos: 1 }
+      ]
+    }
+  ]
 }
 );
